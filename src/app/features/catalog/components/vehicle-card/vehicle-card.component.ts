@@ -38,17 +38,18 @@ import { VehicleCardSummary } from '../../models/catalog.model';
             <span>{{ vehicle().brandName }}</span>
           </div>
         }
-        <span class="carcard__year">{{ vehicle().yearStart }}–{{ vehicle().yearEnd }}</span>
       </a>
 
       <div class="carcard__body">
         <div class="carcard__head">
-          <h3 class="carcard__title">
-            <a [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]">
-              {{ vehicle().brandName }} {{ cleanTitle() }}
-              <span class="carcard__title-year">{{ vehicle().yearStart }}–{{ vehicle().yearEnd }}</span>
-            </a>
-          </h3>
+          <div class="carcard__title-row">
+            <h3 class="carcard__title">
+              <a [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]">
+                {{ vehicle().brandName }} {{ cleanTitle() }}
+              </a>
+            </h3>
+            <span class="carcard__year-pill">{{ vehicle().yearStart }}–{{ vehicle().yearEnd }}</span>
+          </div>
           <p class="carcard__gen">
             @if (vehicle().engineCode) {
               <span>Motor {{ vehicle().engineCode }} · </span>
@@ -131,17 +132,23 @@ import { VehicleCardSummary } from '../../models/catalog.model';
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
-    .carcard__year {
-      position: absolute;
-      top: 11px;
-      left: 11px;
-      background: rgba(255, 255, 255, 0.96);
-      color: var(--cc-text);
-      font-size: 11px;
+    .carcard__title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .carcard__year-pill {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 4px 10px;
+      color: var(--cc-text-secondary);
+      background: var(--cc-surface-muted);
+      border: 1px solid var(--cc-border);
+      padding: 2px 7px;
       border-radius: 99px;
-      box-shadow: 0 2px 8px rgba(16, 44, 61, 0.12);
+      margin-top: 1px;
     }
     .carcard__body {
       padding: 16px;
@@ -152,20 +159,13 @@ import { VehicleCardSummary } from '../../models/catalog.model';
     }
     .carcard__title {
       margin: 0;
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: 800;
-      letter-spacing: -0.3px;
-      line-height: 1.25;
+      letter-spacing: -0.25px;
+      line-height: 1.28;
     }
     .carcard__title a:hover {
       color: var(--cc-primary);
-    }
-    .carcard__title-year {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--cc-text-muted);
-      margin-left: 4px;
-      white-space: nowrap;
     }
     .carcard__gen {
       margin: 2px 0 0;

@@ -49,7 +49,7 @@ import { MaintenanceBasketSnapshot } from '../../models/vehicle-detail.model';
         <div class="totalrow">
           <div>
             <strong>Total estimado da cesta</strong>
-            <span>Peças de referência, sem mão de obra</span>
+            <span>Valores de referência estimados · sem mão de obra</span>
           </div>
           <div class="totalrow__right">
             <strong class="totalrow__value">{{ basket().totalMedianBrl | brlCurrency }}</strong>

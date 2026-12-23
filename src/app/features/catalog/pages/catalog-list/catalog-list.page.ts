@@ -1,8 +1,12 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
+import {
+  formatTransmissionLabel,
+  formatUsageProfileLabel,
+} from '../../../../core/utils/formatters.util';
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
 import { VehicleCardComponent } from '../../components/vehicle-card/vehicle-card.component';
@@ -21,9 +25,13 @@ interface BudgetPreset {
 interface QuickMode {
   readonly id: string;
   readonly label: string;
-  readonly caption: string;
   readonly highlight?: boolean;
   readonly filters: Partial<VehicleSearchParams>;
+}
+
+interface ActiveFilterChip {
+  readonly key: string;
+  readonly label: string;
 }
 
 @Component({
@@ -97,7 +105,7 @@ interface QuickMode {
       </div>
 
       <div class="quickmodes" role="group" aria-label="Busca rápida por objetivo">
-        <span class="quickmodes__label">Busca rápida por objetivo:</span>
+        <span class="quickmodes__label">Atalhos:</span>
         <div class="quickmodes__list">
           @for (mode of quickModes; track mode.id) {
             <button
@@ -107,8 +115,10 @@ interface QuickMode {
               [class.selected]="selectedModeId() === mode.id"
               (click)="selectQuickMode(mode)"
             >
-              <strong>{{ mode.label }}</strong>
-              <span>{{ mode.caption }}</span>
+              @if (mode.highlight) {
+                <span class="modepill__dot" aria-hidden="true"></span>
+              }
+              {{ mode.label }}
             </button>
           }
         </div>
@@ -121,7 +131,7 @@ interface QuickMode {
           <h2>Modelos analisados</h2>
           <p>
             @if (!facade.loading() && !facade.error()) {
-              {{ facade.totalElements() }} geração(ões) encontrada(s)
+              {{ facade.totalElements() === 1 ? '1 modelo encontrado' : facade.totalElements() + ' modelos encontrados' }}
             } @else {
               Fichas isoladas por geração e motorização
             }
@@ -130,10 +140,25 @@ interface QuickMode {
 
         <cc-vehicle-filters
           [brands]="facade.brands()"
-          (filtersChange)="facade.applyFilters($event)"
+          [criteria]="facade.criteria()"
+          (filtersChange)="onFiltersChange($event)"
           (filtersReset)="resetAll()"
         />
       </div>
+
+      @if (activeFilterChips().length > 0) {
+        <div class="active-chips" aria-label="Filtros ativos">
+          @for (chip of activeFilterChips(); track chip.key) {
+            <button type="button" class="active-chip" (click)="removeFilterChip(chip.key)">
+              <span>{{ chip.label }}</span>
+              <span class="active-chip__x" aria-hidden="true">×</span>
+            </button>
+          }
+          <button type="button" class="active-chips__clear" (click)="resetAll()">
+            Limpar tudo
+          </button>
+        </div>
+      }
 
       @if (facade.loading()) {
         <cc-spinner label="Buscando fichas técnicas..." />
@@ -171,8 +196,8 @@ interface QuickMode {
       background: var(--cc-navy);
       color: #ffffff;
       border-radius: var(--cc-radius-xl);
-      padding: 46px 46px 38px;
-      margin-bottom: 30px;
+      padding: 30px 40px 26px;
+      margin-bottom: 20px;
     }
     .hero::after {
       content: '';
@@ -195,19 +220,19 @@ interface QuickMode {
       position: relative;
     }
     .hero__title {
-      margin: 0 0 12px;
+      margin: 0 0 8px;
       max-width: 680px;
-      font-size: clamp(28px, 4.1vw, 44px);
+      font-size: clamp(26px, 3.6vw, 38px);
       font-weight: 800;
       line-height: 1.12;
-      letter-spacing: -1.5px;
+      letter-spacing: -1.3px;
       position: relative;
     }
     .hero__subtitle {
-      margin: 0 0 24px;
+      margin: 0 0 18px;
       max-width: 580px;
       color: rgba(255, 255, 255, 0.78);
-      font-size: 15px;
+      font-size: 14.5px;
       position: relative;
     }
     .searchbig {
@@ -216,8 +241,8 @@ interface QuickMode {
       align-items: center;
       gap: 10px;
       max-width: 690px;
-      height: 58px;
-      padding: 6px 6px 6px 16px;
+      height: 52px;
+      padding: 5px 5px 5px 15px;
       border-radius: 13px;
       background: #ffffff;
       box-shadow: 0 14px 36px rgba(6, 20, 30, 0.28);
@@ -237,8 +262,8 @@ interface QuickMode {
       background: transparent;
     }
     .searchbig button {
-      height: 46px;
-      padding: 0 20px;
+      height: 42px;
+      padding: 0 18px;
       border-radius: 9px;
       white-space: nowrap;
     }
@@ -247,8 +272,8 @@ interface QuickMode {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
+      gap: 7px;
+      margin-top: 12px;
       font-size: 12.5px;
       color: rgba(255, 255, 255, 0.72);
     }
@@ -269,7 +294,7 @@ interface QuickMode {
       border-color: rgba(255, 255, 255, 0.45);
     }
     .budget-section {
-      margin-bottom: 32px;
+      margin-bottom: 22px;
     }
     .pricepills {
       display: grid;
@@ -281,7 +306,7 @@ interface QuickMode {
       background: var(--cc-surface);
       border: 1px solid var(--cc-border);
       border-radius: 12px;
-      padding: 15px 16px;
+      padding: 12px 14px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -312,64 +337,107 @@ interface QuickMode {
       color: var(--cc-blue);
     }
     .quickmodes {
-      margin-top: 16px;
+      margin-top: 12px;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
     }
     .quickmodes__label {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--cc-text-muted);
+      white-space: nowrap;
     }
     .quickmodes__list {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
     .modepill {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      padding: 10px 14px;
-      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 99px;
       border: 1px solid var(--cc-border);
       background: var(--cc-surface);
+      font-family: var(--cc-font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cc-text-secondary);
       cursor: pointer;
-      text-align: left;
-      transition: all 0.16s ease;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    .modepill strong {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--cc-text);
-    }
-    .modepill span {
-      font-size: 11.5px;
-      color: var(--cc-text-muted);
+    .modepill__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cc-primary);
+      flex-shrink: 0;
     }
     .modepill:hover {
       border-color: var(--cc-primary);
-      transform: translateY(-1px);
+      color: var(--cc-text);
     }
     .modepill--highlight {
-      background: #effaf4;
-      border-color: #a9dfc2;
-    }
-    .modepill--highlight strong {
-      color: var(--cc-primary);
+      border-color: #b7e4cc;
+      color: var(--cc-text);
     }
     .modepill.selected {
       background: var(--cc-primary);
       border-color: var(--cc-primary);
-      box-shadow: 0 6px 16px rgba(22, 132, 91, 0.22);
-    }
-    .modepill.selected strong,
-    .modepill.selected span {
       color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 132, 91, 0.22);
+    }
+    .modepill.selected .modepill__dot {
+      background: #ffffff;
+    }
+    .active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: -4px 0 14px;
+    }
+    .active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #c9d9fb;
+      background: var(--cc-blue-soft);
+      color: var(--cc-blue);
+      border-radius: 99px;
+      padding: 4px 10px 4px 12px;
+      font-family: var(--cc-font-body);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .active-chip:hover {
+      background: #dce6ff;
+    }
+    .active-chip__x {
+      font-size: 14px;
+      line-height: 1;
+      opacity: 0.75;
+    }
+    .active-chips__clear {
+      border: 0;
+      background: transparent;
+      color: var(--cc-text-muted);
+      font-family: var(--cc-font-body);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+    .active-chips__clear:hover {
+      color: var(--cc-text);
+      text-decoration: underline;
     }
     .cargrid {
       display: grid;
@@ -446,36 +514,64 @@ export class CatalogListPage implements OnInit {
   protected readonly quickModes: readonly QuickMode[] = [
     {
       id: 'locomocao-barata',
-      label: 'Locomoção barata (até R$ 28 mil)',
-      caption: 'Só manutenção baixa · menor preço',
+      label: 'Locomoção barata · até R$ 28 mil',
       highlight: true,
       filters: { maxPrice: 28000, maintenanceTier: 'LOW', sort: 'PRICE_ASC' },
     },
     {
       id: 'primeiro-carro',
-      label: 'Melhor primeiro carro',
-      caption: 'Fáceis de manter e revender',
+      label: 'Melhor 1º carro',
       filters: { usageProfile: 'PRIMEIRO_CARRO', maintenanceTier: 'LOW', sort: 'PRICE_ASC' },
     },
     {
       id: 'manutencao-minima',
-      label: 'Menor cesta de peças',
-      caption: 'Ordenado pela manutenção mais barata',
+      label: 'Menor manutenção',
       filters: { maintenanceTier: 'LOW', sort: 'MAINTENANCE_ASC' },
     },
     {
       id: 'automaticos',
-      label: 'Automáticos confiáveis',
-      caption: 'Conforto no trânsito pesado',
+      label: 'Automáticos',
       filters: { transmission: 'AUTOMATIC', sort: 'PRICE_ASC' },
     },
     {
       id: 'familia',
       label: 'Família e espaço',
-      caption: 'Porta-malas e conforto',
       filters: { usageProfile: 'FAMILIA', sort: 'PRICE_ASC' },
     },
   ];
+
+  protected readonly activeFilterChips = computed<readonly ActiveFilterChip[]>(() => {
+    const c = this.facade.criteria();
+    const chips: ActiveFilterChip[] = [];
+    if (c.q) {
+      chips.push({ key: 'q', label: `Busca: "${c.q}"` });
+    }
+    if (c.brandSlug) {
+      const brand = this.facade.brands().find((b) => b.slug === c.brandSlug);
+      chips.push({ key: 'brandSlug', label: `Marca: ${brand?.name ?? c.brandSlug}` });
+    }
+    if (c.minPrice !== undefined && c.maxPrice !== undefined) {
+      chips.push({
+        key: 'price',
+        label: `R$ ${(c.minPrice / 1000).toFixed(0)}k – R$ ${(c.maxPrice / 1000).toFixed(0)}k`,
+      });
+    } else if (c.maxPrice !== undefined) {
+      chips.push({ key: 'price', label: `Até R$ ${(c.maxPrice / 1000).toFixed(0)} mil` });
+    } else if (c.minPrice !== undefined) {
+      chips.push({ key: 'price', label: `Acima de R$ ${(c.minPrice / 1000).toFixed(0)} mil` });
+    }
+    if (c.transmission) {
+      chips.push({ key: 'transmission', label: `Câmbio: ${formatTransmissionLabel(c.transmission)}` });
+    }
+    if (c.maintenanceTier) {
+      const labels = { LOW: 'Baixa', MEDIUM: 'Média', HIGH: 'Alta' };
+      chips.push({ key: 'maintenanceTier', label: `Manutenção: ${labels[c.maintenanceTier]}` });
+    }
+    if (c.usageProfile) {
+      chips.push({ key: 'usageProfile', label: `Perfil: ${formatUsageProfileLabel(c.usageProfile)}` });
+    }
+    return chips;
+  });
 
   ngOnInit(): void {
     this.seo.updatePage({
@@ -493,6 +589,35 @@ export class CatalogListPage implements OnInit {
         this.facade.loadInitial();
       }
     });
+  }
+
+  protected onFiltersChange(filters: Partial<VehicleSearchParams>): void {
+    this.facade.applyFilters(filters);
+  }
+
+  protected removeFilterChip(key: string): void {
+    const next: Record<string, unknown> = { ...this.facade.criteria() };
+    if (key === 'price') {
+      delete next['minPrice'];
+      delete next['maxPrice'];
+      this.selectedBudgetId.set(null);
+      if (this.selectedModeId() === 'locomocao-barata') {
+        this.selectedModeId.set(null);
+      }
+    } else {
+      delete next[key];
+      if (key === 'q') {
+        this.heroQuery = '';
+      }
+      if (
+        (key === 'maintenanceTier' && this.selectedModeId() !== 'automaticos' && this.selectedModeId() !== 'familia') ||
+        (key === 'usageProfile' && (this.selectedModeId() === 'primeiro-carro' || this.selectedModeId() === 'familia')) ||
+        (key === 'transmission' && this.selectedModeId() === 'automaticos')
+      ) {
+        this.selectedModeId.set(null);
+      }
+    }
+    this.facade.applyFilters(next as Partial<VehicleSearchParams>);
   }
 
   protected submitHeroSearch(): void {

@@ -78,16 +78,21 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
                 <span>{{ detail.summary.brandName }} {{ detail.summary.modelName }}</span>
               </div>
             }
-            <span class="carhero__caption">Raio-X técnico · {{ detail.summary.yearStart }}–{{ detail.summary.yearEnd }}</span>
+            <span class="carhero__caption">Raio-X técnico verificado</span>
           </div>
 
           <div class="overview">
             <span class="overview__eyebrow">✓ RAIO-X VERIFICADO</span>
             <h1>{{ detail.summary.brandName }} {{ detail.summary.displayName }}</h1>
             <p class="overview__meta">
-              {{ detail.summary.yearStart }}–{{ detail.summary.yearEnd }} · {{ formatTransmission(detail.summary.transmission) }}
               @if (detail.summary.engineCode) {
-                <span> · Motor {{ detail.summary.engineCode }}</span>
+                <span>Motor {{ detail.summary.engineCode }}</span>
+              }
+              @if (detail.specs?.powerHp) {
+                <span>{{ detail.summary.engineCode ? ' · ' : '' }}{{ detail.specs!.powerHp }} cv</span>
+              }
+              @if (detail.specs?.trunkCapacityLiters) {
+                <span> · Porta-malas {{ detail.specs!.trunkCapacityLiters }}L</span>
               }
             </p>
 
@@ -105,7 +110,10 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
               </div>
               <div>
                 <strong>{{ detail.summary.ownerRating !== null ? 'Nota dos donos' : 'Pontos críticos mapeados' }}</strong>
-                <span>{{ detail.ownerReviews.length }} avaliação(ões) reais e {{ detail.chronicDefects.length }} crônicos mapeados</span>
+                <span>
+                  {{ detail.ownerReviews.length === 1 ? '1 avaliação real' : detail.ownerReviews.length + ' avaliações reais' }} e
+                  {{ detail.chronicDefects.length === 1 ? '1 crônico mapeado' : detail.chronicDefects.length + ' crônicos mapeados' }}
+                </span>
               </div>
             </div>
 
@@ -371,11 +379,15 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
     }
     .anchornav a,
     .anchornav button {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      line-height: 1;
       border: 0;
       background: transparent;
       font-family: var(--cc-font-body);
       cursor: pointer;
-      padding: 7px 14px;
+      padding: 0 14px;
       border-radius: 99px;
       font-size: 13px;
       font-weight: 700;
