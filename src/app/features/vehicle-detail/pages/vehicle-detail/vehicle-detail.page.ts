@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
@@ -16,6 +17,7 @@ import { DefectsListComponent } from '../../components/defects-list/defects-list
 import { FipeRangeCardComponent } from '../../components/fipe-range-card/fipe-range-card.component';
 import { MaintenanceBasketComponent } from '../../components/maintenance-basket/maintenance-basket.component';
 import { OwnerReviewsComponent } from '../../components/owner-reviews/owner-reviews.component';
+import { ReviewVideosComponent } from '../../components/review-videos/review-videos.component';
 import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
 
 @Component({
@@ -34,6 +36,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
     MaintenanceBasketComponent,
     FipeRangeCardComponent,
     OwnerReviewsComponent,
+    ReviewVideosComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -111,9 +114,9 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
             </p>
 
             <div class="overview__actions">
-              <a href="#precos" class="cc-btn cc-btn-primary" (click)="setActiveTab('precos')">
+              <button type="button" class="cc-btn cc-btn-primary" (click)="scrollToSection('precos')">
                 Comparar preços de mercado
-              </a>
+              </button>
               <a
                 class="cc-btn cc-btn-outline"
                 [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug, 'checklist']"
@@ -125,11 +128,12 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
         </header>
 
         <nav class="anchornav" aria-label="Seções da ficha">
-          <a href="#precos" [class.active]="activeTab() === 'precos'" (click)="setActiveTab('precos')">Preços</a>
-          <a href="#pecas" [class.active]="activeTab() === 'pecas'" (click)="setActiveTab('pecas')">Peças</a>
-          <a href="#defeitos" [class.active]="activeTab() === 'defeitos'" (click)="setActiveTab('defeitos')">Defeitos &amp; qualidades</a>
-          <a href="#reviews" [class.active]="activeTab() === 'reviews'" (click)="setActiveTab('reviews')">Reviews</a>
-          <a href="#consumo" [class.active]="activeTab() === 'consumo'" (click)="setActiveTab('consumo')">Consumo</a>
+          <button type="button" [class.active]="activeTab() === 'precos'" (click)="scrollToSection('precos')">Preços</button>
+          <button type="button" [class.active]="activeTab() === 'pecas'" (click)="scrollToSection('pecas')">Peças</button>
+          <button type="button" [class.active]="activeTab() === 'defeitos'" (click)="scrollToSection('defeitos')">Defeitos &amp; qualidades</button>
+          <button type="button" [class.active]="activeTab() === 'reviews'" (click)="scrollToSection('reviews')">Reviews</button>
+          <button type="button" [class.active]="activeTab() === 'videos'" (click)="scrollToSection('videos')">Vídeos</button>
+          <button type="button" [class.active]="activeTab() === 'consumo'" (click)="scrollToSection('consumo')">Consumo</button>
           <a
             [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug, 'checklist']"
           >
@@ -190,6 +194,10 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
             [consensus]="detail.reviewConsensus"
             [reviews]="detail.ownerReviews"
           />
+        }
+
+        @if (detail.reviewVideos.length > 0) {
+          <cc-review-videos [videos]="detail.reviewVideos" />
         }
 
         <section id="consumo">
@@ -361,7 +369,12 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
       border-bottom: 1px solid var(--cc-border);
       margin-top: -10px;
     }
-    .anchornav a {
+    .anchornav a,
+    .anchornav button {
+      border: 0;
+      background: transparent;
+      font-family: var(--cc-font-body);
+      cursor: pointer;
       padding: 7px 14px;
       border-radius: 99px;
       font-size: 13px;
@@ -371,7 +384,9 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
       transition: background-color 0.15s ease, color 0.15s ease;
     }
     .anchornav a:hover,
-    .anchornav a.active {
+    .anchornav a.active,
+    .anchornav button:hover,
+    .anchornav button.active {
       background: var(--cc-blue-soft);
       color: var(--cc-blue);
     }
@@ -476,6 +491,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
 })
 export class VehicleDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly document = inject(DOCUMENT);
   protected readonly facade = inject(VehicleDetailFacade);
 
   protected readonly activeTab = signal('precos');
@@ -490,8 +506,9 @@ export class VehicleDetailPage implements OnInit {
     this.facade.load(brandSlug, generationSlug);
   }
 
-  protected setActiveTab(tab: string): void {
-    this.activeTab.set(tab);
+  protected scrollToSection(sectionId: string): void {
+    this.activeTab.set(sectionId);
+    this.document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected formatOwnerRating(rating: number | null, fallbackCount: number): string {

@@ -75,6 +75,18 @@ export interface OwnerReview {
   readonly createdAt: string;
 }
 
+export type VideoVerdict = 'RECOMENDADO' | 'COM_RESSALVAS' | 'CAUTELA';
+
+export interface ReviewVideo {
+  readonly id: string;
+  readonly youtubeVideoId: string;
+  readonly channelName: string;
+  readonly title: string;
+  readonly channelOpinion: string;
+  readonly verdict: VideoVerdict;
+  readonly displayOrder: number;
+}
+
 export interface VehicleDetail {
   readonly summary: VehicleCardSummary;
   readonly specs: TechnicalSpecs | null;
@@ -87,5 +99,6 @@ export interface VehicleDetail {
   readonly checklistItems: readonly DetailChecklistItem[];
   readonly reviewConsensus: string | null;
   readonly ownerReviews: readonly OwnerReview[];
+  readonly reviewVideos: readonly ReviewVideo[];
   readonly updatedAt: string;
 }

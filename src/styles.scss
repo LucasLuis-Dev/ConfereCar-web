@@ -55,6 +55,10 @@ html {
   scroll-behavior: smooth;
 }
 
+section[id] {
+  scroll-margin-top: 136px;
+}
+
 html,
 body {
   margin: 0;
