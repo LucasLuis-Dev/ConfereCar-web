@@ -1,0 +1,108 @@
+:root {
+  --cc-bg: #f8fafc;
+  --cc-surface: #ffffff;
+  --cc-surface-muted: #f1f5f9;
+  --cc-border: #e2e8f0;
+  --cc-text: #0f172a;
+  --cc-text-muted: #475569;
+  --cc-primary: #2563eb;
+  --cc-primary-hover: #1d4ed8;
+  --cc-primary-soft: #dbeafe;
+  --cc-success: #15803d;
+  --cc-success-soft: #dcfce7;
+  --cc-warning: #b45309;
+  --cc-warning-soft: #fef3c7;
+  --cc-danger: #b91c1c;
+  --cc-danger-soft: #fee2e2;
+  --cc-radius: 12px;
+  --cc-radius-sm: 8px;
+  --cc-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --cc-shadow-md: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
+  --cc-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--cc-bg);
+  color: var(--cc-text);
+  font-family: var(--cc-font);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cc-container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.cc-card {
+  background: var(--cc-surface);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius);
+  box-shadow: var(--cc-shadow);
+  padding: 1.25rem;
+}
+
+.cc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--cc-radius-sm);
+  border: 1px solid transparent;
+  padding: 0.625rem 1.125rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cc-btn-primary {
+  background: var(--cc-primary);
+  color: #ffffff;
+}
+
+.cc-btn-primary:hover:not(:disabled) {
+  background: var(--cc-primary-hover);
+}
+
+.cc-btn-outline {
+  background: var(--cc-surface);
+  border-color: var(--cc-border);
+  color: var(--cc-text);
+}
+
+.cc-btn-outline:hover:not(:disabled) {
+  background: var(--cc-surface-muted);
+}
+
+.cc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
