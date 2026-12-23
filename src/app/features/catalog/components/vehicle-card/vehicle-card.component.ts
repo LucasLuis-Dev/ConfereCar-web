@@ -45,15 +45,15 @@ import { VehicleCardSummary } from '../../models/catalog.model';
         <div class="carcard__head">
           <h3 class="carcard__title">
             <a [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]">
-              {{ vehicle().brandName }} {{ vehicle().modelName }}
+              {{ vehicle().brandName }} {{ cleanTitle() }}
               <span class="carcard__title-year">{{ vehicle().yearStart }}–{{ vehicle().yearEnd }}</span>
             </a>
           </h3>
           <p class="carcard__gen">
-            {{ vehicle().displayName }}
             @if (vehicle().engineCode) {
-              <span> · {{ vehicle().engineCode }}</span>
+              <span>Motor {{ vehicle().engineCode }} · </span>
             }
+            <span>{{ transmissionLabel() }}</span>
           </p>
         </div>
 
@@ -225,6 +225,12 @@ export class VehicleCardComponent {
 
   protected readonly transmissionLabel = computed(() =>
     formatTransmissionLabel(this.vehicle().transmission),
+  );
+
+  protected readonly cleanTitle = computed(() =>
+    this.vehicle()
+      .displayName.replace(/\s*\(\d{4}[–-]\d{4}\)\s*$/, '')
+      .trim(),
   );
 
   protected readonly formattedRating = computed(() => {

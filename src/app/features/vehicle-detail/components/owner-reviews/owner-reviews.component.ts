@@ -38,7 +38,18 @@ import { OwnerReview } from '../../models/vehicle-detail.model';
                   <span class="star" aria-hidden="true">★</span>
                   {{ formatRating(review.rating) }}
                 </span>
-                <span class="review-card__source">{{ review.sourcePlatform }}</span>
+                @if (review.sourceUrl) {
+                  <a
+                    [href]="review.sourceUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="review-card__source review-card__source--link"
+                  >
+                    Fonte: {{ review.sourcePlatform }} ↗
+                  </a>
+                } @else {
+                  <span class="review-card__source">{{ review.sourcePlatform }}</span>
+                }
               </div>
               <blockquote class="review-card__quote">“{{ review.quote }}”</blockquote>
               <footer class="review-card__foot">
@@ -126,6 +137,11 @@ import { OwnerReview } from '../../models/vehicle-detail.model';
       background: var(--cc-blue-soft);
       padding: 3px 8px;
       border-radius: 99px;
+      text-decoration: none;
+    }
+    .review-card__source--link:hover {
+      background: #d7e3ff;
+      text-decoration: underline;
     }
     .review-card__quote {
       margin: 0;

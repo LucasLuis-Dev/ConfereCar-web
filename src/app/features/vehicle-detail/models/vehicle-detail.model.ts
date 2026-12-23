@@ -69,6 +69,7 @@ export interface OwnerReview {
   readonly id: string;
   readonly authorLabel: string;
   readonly sourcePlatform: string;
+  readonly sourceUrl: string | null;
   readonly rating: number;
   readonly quote: string;
   readonly helpfulCount: number;
