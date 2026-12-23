@@ -27,6 +27,7 @@ export interface VehicleCardSummary {
   readonly fipePriceBrl: number | null;
   readonly maintenanceBasketBrl: number | null;
   readonly maintenanceTier: MaintenanceTier;
+  readonly ownerRating: number | null;
   readonly usageProfiles: readonly UsageProfile[];
   readonly thumbnailUrl: string | null;
 }

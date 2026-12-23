@@ -70,8 +70,13 @@ import { VehicleCardSummary } from '../../models/catalog.model';
         </div>
 
         <div class="carcard__footer">
-          <span class="carcard__basket">
-            Cesta: <strong>{{ vehicle().maintenanceBasketBrl | brlCurrency }}</strong>
+          <span class="carcard__rating">
+            @if (vehicle().ownerRating !== null) {
+              <span class="star" aria-hidden="true">★</span>
+              <strong>{{ formattedRating() }}</strong> dos donos
+            } @else {
+              Cesta: <strong>{{ vehicle().maintenanceBasketBrl | brlCurrency }}</strong>
+            }
           </span>
           <a
             class="cc-link-cta"
@@ -193,8 +198,17 @@ import { VehicleCardSummary } from '../../models/catalog.model';
       font-size: 12px;
       color: var(--cc-text-muted);
     }
-    .carcard__basket strong {
+    .carcard__rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .carcard__rating strong {
       color: var(--cc-text);
+    }
+    .star {
+      color: var(--cc-gold);
+      font-size: 13px;
     }
   `,
 })
@@ -204,6 +218,11 @@ export class VehicleCardComponent {
   protected readonly transmissionLabel = computed(() =>
     formatTransmissionLabel(this.vehicle().transmission),
   );
+
+  protected readonly formattedRating = computed(() => {
+    const rating = this.vehicle().ownerRating;
+    return rating !== null ? rating.toFixed(1).replace('.', ',') : '—';
+  });
 
   protected readonly profileLabels = computed(() =>
     this.vehicle().usageProfiles.slice(0, 2).map(formatUsageProfileLabel),

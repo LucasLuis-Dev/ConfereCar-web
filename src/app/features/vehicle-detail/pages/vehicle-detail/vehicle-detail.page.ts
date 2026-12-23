@@ -15,6 +15,7 @@ import { MaintenanceTierPipe } from '../../../../shared/pipes/maintenance-tier.p
 import { DefectsListComponent } from '../../components/defects-list/defects-list.component';
 import { FipeRangeCardComponent } from '../../components/fipe-range-card/fipe-range-card.component';
 import { MaintenanceBasketComponent } from '../../components/maintenance-basket/maintenance-basket.component';
+import { OwnerReviewsComponent } from '../../components/owner-reviews/owner-reviews.component';
 import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
 
 @Component({
@@ -32,6 +33,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
     DefectsListComponent,
     MaintenanceBasketComponent,
     FipeRangeCardComponent,
+    OwnerReviewsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -96,11 +98,11 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
 
             <div class="bigscore">
               <div class="bigscore__ring">
-                {{ detail.chronicDefects.length }}
+                {{ formatOwnerRating(detail.summary.ownerRating, detail.chronicDefects.length) }}
               </div>
               <div>
-                <strong>Pontos críticos mapeados</strong>
-                <span>Baseado em relatos reais consolidados por consenso</span>
+                <strong>{{ detail.summary.ownerRating !== null ? 'Nota dos donos' : 'Pontos críticos mapeados' }}</strong>
+                <span>{{ detail.ownerReviews.length }} avaliação(ões) reais e {{ detail.chronicDefects.length }} crônicos mapeados</span>
               </div>
             </div>
 
@@ -126,6 +128,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
           <a href="#precos" [class.active]="activeTab() === 'precos'" (click)="setActiveTab('precos')">Preços</a>
           <a href="#pecas" [class.active]="activeTab() === 'pecas'" (click)="setActiveTab('pecas')">Peças</a>
           <a href="#defeitos" [class.active]="activeTab() === 'defeitos'" (click)="setActiveTab('defeitos')">Defeitos &amp; qualidades</a>
+          <a href="#reviews" [class.active]="activeTab() === 'reviews'" (click)="setActiveTab('reviews')">Reviews</a>
           <a href="#consumo" [class.active]="activeTab() === 'consumo'" (click)="setActiveTab('consumo')">Consumo</a>
           <a
             [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug, 'checklist']"
@@ -181,6 +184,13 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
             <cc-defects-list [defects]="detail.chronicDefects" />
           </div>
         </section>
+
+        @if (detail.reviewConsensus || detail.ownerReviews.length > 0) {
+          <cc-owner-reviews
+            [consensus]="detail.reviewConsensus"
+            [reviews]="detail.ownerReviews"
+          />
+        }
 
         <section id="consumo">
           <div class="cc-section-head">
@@ -482,5 +492,9 @@ export class VehicleDetailPage implements OnInit {
 
   protected setActiveTab(tab: string): void {
     this.activeTab.set(tab);
+  }
+
+  protected formatOwnerRating(rating: number | null, fallbackCount: number): string {
+    return rating !== null ? rating.toFixed(1).replace('.', ',') : String(fallbackCount);
   }
 }

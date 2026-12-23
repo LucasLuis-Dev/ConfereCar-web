@@ -65,6 +65,16 @@ export interface DetailChecklistItem {
   readonly displayOrder: number;
 }
 
+export interface OwnerReview {
+  readonly id: string;
+  readonly authorLabel: string;
+  readonly sourcePlatform: string;
+  readonly rating: number;
+  readonly quote: string;
+  readonly helpfulCount: number;
+  readonly createdAt: string;
+}
+
 export interface VehicleDetail {
   readonly summary: VehicleCardSummary;
   readonly specs: TechnicalSpecs | null;
@@ -75,5 +85,7 @@ export interface VehicleDetail {
   readonly maintenanceBasket: MaintenanceBasketSnapshot | null;
   readonly fipeReference: FipeReferenceSnapshot | null;
   readonly checklistItems: readonly DetailChecklistItem[];
+  readonly reviewConsensus: string | null;
+  readonly ownerReviews: readonly OwnerReview[];
   readonly updatedAt: string;
 }
