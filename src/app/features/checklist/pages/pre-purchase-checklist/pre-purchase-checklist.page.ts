@@ -20,17 +20,17 @@ import { ChecklistFacade } from '../../facades/checklist.facade';
         <a routerLink="/" class="cc-btn cc-btn-primary">Voltar ao catálogo</a>
       </cc-empty-state>
     } @else if (facade.checklist(); as checklist) {
-      <header class="checklist-header cc-card">
-        <div class="checklist-header__top">
+      <header class="checkhero">
+        <div class="checkhero__top">
           <div>
             <a
               class="back-link"
               [routerLink]="['/carros', checklist.brandSlug, checklist.generationSlug]"
             >
-              ← Voltar para a ficha técnica
+              ← Voltar ao Raio-X
             </a>
-            <h1 class="checklist-header__title">Checklist Pré-Compra</h1>
-            <p class="checklist-header__subtitle">{{ checklist.displayName }}</p>
+            <h1>Inspeção do veículo</h1>
+            <p class="checkhero__subtitle">{{ checklist.displayName }}</p>
           </div>
           <button
             type="button"
@@ -43,12 +43,18 @@ import { ChecklistFacade } from '../../facades/checklist.facade';
         </div>
 
         <div class="progress">
-          <div class="progress__meta">
-            <span>Progresso salvo no celular</span>
-            <strong>{{ facade.checkedCount() }}/{{ facade.totalItems() }} ({{ facade.progressPercent() }}%)</strong>
+          <div
+            class="progressline"
+            role="progressbar"
+            [attr.aria-valuenow]="facade.progressPercent()"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <div class="progressline__fill" [style.width.%]="facade.progressPercent()"></div>
           </div>
-          <div class="progress__track" role="progressbar" [attr.aria-valuenow]="facade.progressPercent()" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress__bar" [style.width.%]="facade.progressPercent()"></div>
+          <div class="progress__meta">
+            <span>{{ facade.checkedCount() }} de {{ facade.totalItems() }} itens verificados</span>
+            <strong>{{ facade.progressPercent() }}%</strong>
           </div>
         </div>
       </header>
@@ -65,36 +71,71 @@ import { ChecklistFacade } from '../../facades/checklist.facade';
     }
   `,
   styles: `
-    .checklist-header { margin-bottom: 1.25rem; }
-    .checklist-header__top {
+    .checkhero {
+      background: var(--cc-surface);
+      border: 1px solid var(--cc-border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .checkhero__top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 1rem;
+      gap: 12px;
       flex-wrap: wrap;
     }
-    .back-link { display: inline-block; font-size: 0.875rem; font-weight: 600; color: var(--cc-primary); margin-bottom: 0.375rem; }
-    .checklist-header__title { margin: 0; font-size: 1.5rem; }
-    .checklist-header__subtitle { margin: 0.125rem 0 0; color: var(--cc-text-muted); }
-    .progress { margin-top: 1.125rem; }
-    .progress__meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.875rem;
-      margin-bottom: 0.375rem;
+    .back-link {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cc-primary);
+      margin-bottom: 6px;
     }
-    .progress__track {
-      height: 10px;
-      border-radius: 999px;
-      background: var(--cc-surface-muted);
+    .back-link:hover { text-decoration: underline; }
+    .checkhero h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+    .checkhero__subtitle {
+      margin: 2px 0 0;
+      color: var(--cc-text-muted);
+      font-size: 13.5px;
+    }
+    .progress {
+      margin-top: 18px;
+    }
+    .progressline {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--cc-divider);
       overflow: hidden;
     }
-    .progress__bar {
+    .progressline__fill {
       height: 100%;
-      background: var(--cc-success);
+      background: var(--cc-primary);
+      border-radius: 99px;
       transition: width 0.2s ease;
     }
-    .checklist-groups { display: flex; flex-direction: column; gap: 1rem; }
+    .progress__meta {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--cc-text-muted);
+    }
+    .progress__meta strong {
+      color: var(--cc-primary);
+      font-family: var(--cc-font-display);
+      font-weight: 800;
+    }
+    .checklist-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
   `,
 })
 export class PrePurchaseChecklistPage implements OnInit {

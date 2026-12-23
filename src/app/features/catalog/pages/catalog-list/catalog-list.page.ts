@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
@@ -6,36 +8,103 @@ import { VehicleCardComponent } from '../../components/vehicle-card/vehicle-card
 import { VehicleFiltersComponent } from '../../components/vehicle-filters/vehicle-filters.component';
 import { CatalogFacade } from '../../facades/catalog.facade';
 
+interface BudgetPreset {
+  readonly id: string;
+  readonly label: string;
+  readonly caption: string;
+  readonly minPrice?: number;
+  readonly maxPrice?: number;
+}
+
 @Component({
   selector: 'cc-catalog-list-page',
   standalone: true,
   providers: [CatalogFacade],
-  imports: [VehicleFiltersComponent, VehicleCardComponent, SpinnerComponent, EmptyStateComponent],
+  imports: [
+    FormsModule,
+    VehicleFiltersComponent,
+    VehicleCardComponent,
+    SpinnerComponent,
+    EmptyStateComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="hero">
-      <p class="hero__eyebrow">Guia prático de usados no Brasil</p>
-      <h1 class="hero__title">Escolha seu usado sem surpresas na oficina</h1>
+      <p class="hero__eyebrow">COMPRAR USADO SEM SURPRESA</p>
+      <h1 class="hero__title">
+        Descubra o custo real e os defeitos crônicos antes de fechar negócio
+      </h1>
       <p class="hero__subtitle">
-        Fichas isoladas por geração e motorização com defeitos crônicos reais, cesta de manutenção
-        atualizada, preço justo FIPE e checklist mobile-first para a visita.
+        Fichas técnicas práticas por geração e motorização, cesta de peças confiáveis, referência
+        FIPE e checklist interativo para levar no celular.
       </p>
+
+      <form class="searchbig" (ngSubmit)="submitHeroSearch()" role="search">
+        <svg class="searchbig__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          type="search"
+          name="heroQuery"
+          [(ngModel)]="heroQuery"
+          placeholder="Qual carro você está procurando?"
+          aria-label="Qual carro você está procurando?"
+        />
+        <button type="submit" class="cc-btn cc-btn-primary">Buscar carro</button>
+      </form>
+
+      <div class="suggestions" aria-label="Sugestões rápidas">
+        <span>Populares:</span>
+        @for (term of quickSuggestions; track term) {
+          <button type="button" class="suggestion-chip" (click)="applyQuickSearch(term)">
+            {{ term }}
+          </button>
+        }
+      </div>
     </section>
 
-    <cc-vehicle-filters
-      [brands]="facade.brands()"
-      (filtersChange)="facade.applyFilters($event)"
-      (filtersReset)="facade.resetFilters()"
-    />
+    <section class="budget-section" id="orcamento">
+      <div class="cc-section-head">
+        <div>
+          <h2>Encontre pelo seu orçamento</h2>
+          <p>Filtre modelos compatíveis com o valor disponível à vista.</p>
+        </div>
+      </div>
 
-    <section class="catalog-results">
-      <div class="catalog-results__header">
-        <h2 class="catalog-results__title">Modelos analisados</h2>
-        @if (!facade.loading() && !facade.error()) {
-          <span class="catalog-results__count">
-            {{ facade.totalElements() }} resultado(s)
-          </span>
+      <div class="pricepills" role="group" aria-label="Faixas de orçamento">
+        @for (preset of budgetPresets; track preset.id) {
+          <button
+            type="button"
+            class="pricepill"
+            [class.selected]="selectedBudgetId() === preset.id"
+            (click)="selectBudget(preset)"
+          >
+            <strong>{{ preset.label }}</strong>
+            <span>{{ preset.caption }}</span>
+          </button>
         }
+      </div>
+    </section>
+
+    <section class="catalog-results" id="modelos">
+      <div class="cc-section-head">
+        <div>
+          <h2>Modelos analisados</h2>
+          <p>
+            @if (!facade.loading() && !facade.error()) {
+              {{ facade.totalElements() }} geração(ões) encontrada(s)
+            } @else {
+              Fichas isoladas por geração e motorização
+            }
+          </p>
+        </div>
+
+        <cc-vehicle-filters
+          [brands]="facade.brands()"
+          (filtersChange)="facade.applyFilters($event)"
+          (filtersReset)="resetAll()"
+        />
       </div>
 
       @if (facade.loading()) {
@@ -52,14 +121,14 @@ import { CatalogFacade } from '../../facades/catalog.facade';
       } @else if (facade.isEmpty()) {
         <cc-empty-state
           title="Nenhum modelo encontrado"
-          description="Ajuste os filtros de preço, câmbio ou perfil de uso para ver outras opções."
+          description="Ajuste a faixa de orçamento, câmbio ou perfil de uso para ver outras opções."
         >
-          <button type="button" class="cc-btn cc-btn-outline" (click)="facade.resetFilters()">
+          <button type="button" class="cc-btn cc-btn-outline" (click)="resetAll()">
             Limpar filtros
           </button>
         </cc-empty-state>
       } @else {
-        <div class="catalog-grid">
+        <div class="cargrid">
           @for (vehicle of facade.vehicles(); track vehicle.id) {
             <cc-vehicle-card [vehicle]="vehicle" />
           }
@@ -69,62 +138,267 @@ import { CatalogFacade } from '../../facades/catalog.facade';
   `,
   styles: `
     .hero {
-      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      background: var(--cc-navy);
+      color: #ffffff;
+      border-radius: var(--cc-radius-xl);
+      padding: 46px 46px 38px;
+      margin-bottom: 30px;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      right: -110px;
+      top: -110px;
+      border-radius: 50%;
+      border: 42px solid rgba(131, 214, 177, 0.11);
+      box-shadow: 0 0 0 55px rgba(131, 214, 177, 0.05);
+      pointer-events: none;
     }
     .hero__eyebrow {
-      margin: 0 0 0.25rem;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--cc-primary);
+      margin: 0 0 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      color: var(--cc-mint);
+      position: relative;
     }
     .hero__title {
-      margin: 0 0 0.5rem;
-      font-size: clamp(1.625rem, 3vw, 2.25rem);
-      letter-spacing: -0.025em;
-      line-height: 1.15;
+      margin: 0 0 12px;
+      max-width: 680px;
+      font-size: clamp(28px, 4.1vw, 44px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -1.5px;
+      position: relative;
     }
     .hero__subtitle {
-      margin: 0;
-      max-width: 68ch;
-      color: var(--cc-text-muted);
-      font-size: 1rem;
+      margin: 0 0 24px;
+      max-width: 580px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 15px;
+      position: relative;
     }
-    .catalog-results {
-      margin-top: 2rem;
-    }
-    .catalog-results__header {
+    .searchbig {
+      position: relative;
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 1rem;
+      align-items: center;
+      gap: 10px;
+      max-width: 690px;
+      height: 58px;
+      padding: 6px 6px 6px 16px;
+      border-radius: 13px;
+      background: #ffffff;
+      box-shadow: 0 14px 36px rgba(6, 20, 30, 0.28);
     }
-    .catalog-results__title {
-      margin: 0;
-      font-size: 1.25rem;
+    .searchbig__icon {
+      color: var(--cc-text-muted);
+      flex-shrink: 0;
     }
-    .catalog-results__count {
-      font-size: 0.875rem;
+    .searchbig input {
+      border: 0;
+      outline: 0;
+      flex: 1;
+      min-width: 0;
+      font-family: var(--cc-font-body);
+      font-size: 15px;
+      color: var(--cc-text);
+      background: transparent;
+    }
+    .searchbig button {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    .suggestions {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .suggestion-chip {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-family: var(--cc-font-body);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .suggestion-chip:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .budget-section {
+      margin-bottom: 32px;
+    }
+    .pricepills {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pricepill {
+      text-align: left;
+      background: var(--cc-surface);
+      border: 1px solid var(--cc-border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: var(--cc-font-body);
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+    .pricepill strong {
+      font-family: var(--cc-font-display);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cc-text);
+    }
+    .pricepill span {
+      font-size: 12px;
       color: var(--cc-text-muted);
     }
-    .catalog-grid {
+    .pricepill:hover {
+      border-color: var(--cc-blue-border);
+      transform: translateY(-1px);
+    }
+    .pricepill.selected {
+      background: var(--cc-blue-soft);
+      border-color: var(--cc-blue-border);
+    }
+    .pricepill.selected strong,
+    .pricepill.selected span {
+      color: var(--cc-blue);
+    }
+    .cargrid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+    @media (max-width: 1040px) {
+      .cargrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 900px) {
+      .cargrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pricepills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 650px) {
+      .hero {
+        padding: 30px 22px 26px;
+        border-radius: 18px;
+      }
+      .searchbig {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+      }
+      .searchbig button {
+        width: 100%;
+      }
+      .cargrid {
+        grid-template-columns: 1fr;
+      }
     }
   `,
 })
 export class CatalogListPage implements OnInit {
   protected readonly facade = inject(CatalogFacade);
   private readonly seo = inject(SeoService);
+  private readonly route = inject(ActivatedRoute);
+
+  protected heroQuery = '';
+  protected readonly selectedBudgetId = signal<string | null>(null);
+  protected readonly quickSuggestions = ['Sandero', 'Onix', 'Fit', 'HB20'];
+
+  protected readonly budgetPresets: readonly BudgetPreset[] = [
+    { id: 'up-to-30k', label: 'Até R$ 30 mil', caption: 'Opções econômicas', maxPrice: 30000 },
+    {
+      id: '30k-45k',
+      label: 'R$ 30 mil a R$ 45 mil',
+      caption: 'Bom equilíbrio',
+      minPrice: 30000,
+      maxPrice: 45000,
+    },
+    {
+      id: '45k-60k',
+      label: 'R$ 45 mil a R$ 60 mil',
+      caption: 'Mais conforto',
+      minPrice: 45000,
+      maxPrice: 60000,
+    },
+    {
+      id: 'above-60k',
+      label: 'Acima de R$ 60 mil',
+      caption: 'Novos e completos',
+      minPrice: 60000,
+    },
+  ];
 
   ngOnInit(): void {
     this.seo.updatePage({
       title: 'ConfereCar — Fichas de Carros Usados, Defeitos Crônicos e Manutenção',
       description:
-        'Compare carros usados por geração e motorização: defeitos crônicos reais, consumo, cesta de manutenção atualizada e referência FIPE.',
+        'Descubra o custo real e os defeitos crônicos antes de fechar negócio. Compare por geração, motorização, cesta de peças e FIPE.',
     });
-    this.facade.loadInitial();
+
+    this.route.queryParamMap.subscribe((params) => {
+      const q = params.get('q')?.trim() ?? '';
+      this.heroQuery = q;
+      if (q) {
+        this.facade.applyFilters({ q });
+      } else {
+        this.facade.loadInitial();
+      }
+    });
+  }
+
+  protected submitHeroSearch(): void {
+    const trimmed = this.heroQuery.trim();
+    this.facade.applyFilters({ q: trimmed || undefined });
+  }
+
+  protected applyQuickSearch(term: string): void {
+    this.heroQuery = term;
+    this.facade.applyFilters({ q: term });
+  }
+
+  protected selectBudget(preset: BudgetPreset): void {
+    if (this.selectedBudgetId() === preset.id) {
+      this.selectedBudgetId.set(null);
+      this.facade.applyFilters({ q: this.heroQuery.trim() || undefined });
+      return;
+    }
+
+    this.selectedBudgetId.set(preset.id);
+    this.facade.applyFilters({
+      q: this.heroQuery.trim() || undefined,
+      minPrice: preset.minPrice,
+      maxPrice: preset.maxPrice,
+    });
+  }
+
+  protected resetAll(): void {
+    this.heroQuery = '';
+    this.selectedBudgetId.set(null);
+    this.facade.resetFilters();
   }
 }

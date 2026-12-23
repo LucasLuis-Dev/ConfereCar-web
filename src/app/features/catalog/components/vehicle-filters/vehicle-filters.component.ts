@@ -15,134 +15,100 @@ import { BrandSummary, VehicleSearchParams } from '../../models/catalog.model';
   imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form class="filters cc-card" [formGroup]="form" (ngSubmit)="submitFilters()" novalidate>
-      <div class="filters__grid">
-        <label class="filters__field">
-          <span>Buscar modelo ou motor</span>
-          <input type="search" formControlName="q" placeholder="Ex.: Sandero, D4D, Civic" />
-        </label>
+    <form class="filterbar" [formGroup]="form" (ngSubmit)="submitFilters()" novalidate>
+      <div class="filterbar__controls">
+        <select formControlName="brandSlug" aria-label="Filtrar por marca" (change)="submitFilters()">
+          <option value="">Todas as marcas</option>
+          @for (brand of brands(); track brand.id) {
+            <option [value]="brand.slug">{{ brand.name }} ({{ brand.vehicleCount }})</option>
+          }
+        </select>
 
-        <label class="filters__field">
-          <span>Marca</span>
-          <select formControlName="brandSlug">
-            <option value="">Todas as marcas</option>
-            @for (brand of brands(); track brand.id) {
-              <option [value]="brand.slug">{{ brand.name }} ({{ brand.vehicleCount }})</option>
-            }
-          </select>
-        </label>
+        <select formControlName="transmission" aria-label="Filtrar por câmbio" (change)="submitFilters()">
+          <option value="">Todos os câmbios</option>
+          <option value="MANUAL">Manual</option>
+          <option value="AUTOMATIC">Automático</option>
+          <option value="CVT">CVT</option>
+          <option value="AUTOMATED">Automatizado</option>
+        </select>
 
-        <label class="filters__field">
-          <span>Câmbio</span>
-          <select formControlName="transmission">
-            <option value="">Todos</option>
-            <option value="MANUAL">Manual</option>
-            <option value="AUTOMATIC">Automático</option>
-            <option value="CVT">CVT</option>
-            <option value="AUTOMATED">Automatizado</option>
-          </select>
-        </label>
+        <select formControlName="maintenanceTier" aria-label="Filtrar por manutenção" (change)="submitFilters()">
+          <option value="">Qualquer manutenção</option>
+          <option value="LOW">Manutenção baixa</option>
+          <option value="MEDIUM">Manutenção média</option>
+          <option value="HIGH">Manutenção alta</option>
+        </select>
 
-        <label class="filters__field">
-          <span>Custo de manutenção</span>
-          <select formControlName="maintenanceTier">
-            <option value="">Qualquer</option>
-            <option value="LOW">Baixa</option>
-            <option value="MEDIUM">Média</option>
-            <option value="HIGH">Alta</option>
-          </select>
-        </label>
+        <select formControlName="usageProfile" aria-label="Filtrar por perfil de uso" (change)="submitFilters()">
+          <option value="">Todos os perfis</option>
+          <option value="PRIMEIRO_CARRO">Primeiro carro</option>
+          <option value="URBANO">Urbano</option>
+          <option value="ESTRADA">Estrada</option>
+          <option value="FAMILIA">Família</option>
+        </select>
 
-        <label class="filters__field">
-          <span>Perfil de uso</span>
-          <select formControlName="usageProfile">
-            <option value="">Todos os perfis</option>
-            <option value="PRIMEIRO_CARRO">Primeiro carro</option>
-            <option value="URBANO">Urbano</option>
-            <option value="ESTRADA">Estrada</option>
-            <option value="FAMILIA">Família</option>
-          </select>
-        </label>
+        <select formControlName="sort" aria-label="Ordenar resultados" (change)="submitFilters()">
+          <option value="POPULARITY_DESC">Mais buscados</option>
+          <option value="MAINTENANCE_ASC">Menor manutenção</option>
+          <option value="PRICE_ASC">Menor preço FIPE</option>
+          <option value="PRICE_DESC">Maior preço FIPE</option>
+        </select>
 
-        <label class="filters__field">
-          <span>Preço mínimo (R$)</span>
-          <input type="number" formControlName="minPrice" min="0" step="1000" placeholder="25000" />
-        </label>
-
-        <label class="filters__field">
-          <span>Preço máximo (R$)</span>
-          <input type="number" formControlName="maxPrice" min="0" step="1000" placeholder="70000" />
-        </label>
-
-        <label class="filters__field">
-          <span>Ordenar por</span>
-          <select formControlName="sort">
-            <option value="POPULARITY_DESC">Mais procurados</option>
-            <option value="PRICE_ASC">Menor preço FIPE</option>
-            <option value="PRICE_DESC">Maior preço FIPE</option>
-            <option value="MAINTENANCE_ASC">Menor cesta de peças</option>
-          </select>
-        </label>
+        <button type="button" class="filterbar__reset" (click)="clear()">Limpar</button>
       </div>
 
       @if (form.hasError('invalidPriceRange')) {
-        <p class="filters__error" role="alert">
+        <p class="filterbar__error" role="alert">
           O preço mínimo não pode ser maior que o preço máximo.
         </p>
       }
-
-      <div class="filters__actions">
-        <button type="button" class="cc-btn cc-btn-outline" (click)="clear()">Limpar filtros</button>
-        <button type="submit" class="cc-btn cc-btn-primary" [disabled]="form.invalid">
-          Aplicar filtros
-        </button>
-      </div>
     </form>
   `,
   styles: `
-    .filters {
+    .filterbar {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 8px;
     }
-    .filters__grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 0.875rem;
-    }
-    .filters__field {
+    .filterbar__controls {
       display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--cc-text-muted);
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
-    .filters__field input,
-    .filters__field select {
+    .filterbar select {
       border: 1px solid var(--cc-border);
-      border-radius: var(--cc-radius-sm);
-      padding: 0.55rem 0.75rem;
-      font-size: 0.9375rem;
-      color: var(--cc-text);
+      border-radius: var(--cc-radius-xs);
       background: var(--cc-surface);
+      color: var(--cc-text);
+      font-family: var(--cc-font-body);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      cursor: pointer;
     }
-    .filters__field input:focus,
-    .filters__field select:focus {
-      outline: 2px solid var(--cc-primary-soft);
-      border-color: var(--cc-primary);
+    .filterbar select:focus {
+      outline: 2px solid var(--cc-blue-soft);
+      border-color: var(--cc-blue-border);
     }
-    .filters__error {
+    .filterbar__reset {
+      border: 0;
+      background: transparent;
+      color: var(--cc-primary);
+      font-family: var(--cc-font-body);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .filterbar__reset:hover {
+      text-decoration: underline;
+    }
+    .filterbar__error {
       margin: 0;
-      font-size: 0.875rem;
+      font-size: 12.5px;
       color: var(--cc-danger);
       font-weight: 600;
-    }
-    .filters__actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.625rem;
-      flex-wrap: wrap;
     }
   `,
 })

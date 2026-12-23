@@ -8,10 +8,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     <footer class="cc-footer">
       <div class="cc-container cc-footer__inner">
         <p class="cc-footer__brand">
-          <strong>ConfereCar</strong> — Inteligência prática para comprar carros usados no Brasil.
+          <strong>Confere<span class="accent">Car</span></strong> · informação prática antes da compra de usados no Brasil.
         </p>
         <p class="cc-footer__note">
-          Preços de peças e Tabela FIPE são referências informativas atualizadas periodicamente.
+          Preços de peças e Tabela FIPE são referências informativas atualizadas periodicamente. Não substituem inspeção mecânica presencial.
         </p>
       </div>
     </footer>
@@ -20,22 +20,25 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     .cc-footer {
       border-top: 1px solid var(--cc-border);
       background: var(--cc-surface);
-      padding: 1.5rem 0;
-      margin-top: 3rem;
+      padding: 22px 0;
+      margin-top: 48px;
     }
     .cc-footer__inner {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
-      font-size: 0.875rem;
+      gap: 4px;
+      font-size: 13px;
       color: var(--cc-text-muted);
     }
     .cc-footer__brand,
     .cc-footer__note {
       margin: 0;
     }
+    .accent {
+      color: var(--cc-primary);
+    }
     .cc-footer__note {
-      font-size: 0.8125rem;
+      font-size: 12px;
     }
   `,
 })

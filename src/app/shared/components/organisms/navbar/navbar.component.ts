@@ -1,72 +1,191 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'cc-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="cc-nav">
-      <div class="cc-container cc-nav__inner">
-        <a routerLink="/" class="cc-nav__brand">
-          <span class="cc-nav__logo" aria-hidden="true">CC</span>
-          <span>ConfereCar</span>
+    <header class="topbar">
+      <div class="cc-container topbar__inner">
+        <a routerLink="/" class="brand" aria-label="ConfereCar início">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="brand__text">Confere<span class="brand__accent">Car</span></span>
         </a>
-        <nav class="cc-nav__links" aria-label="Navegação principal">
+
+        <form class="navsearch" (ngSubmit)="onSearch()" role="search">
+          <svg class="navsearch__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            type="search"
+            name="q"
+            [(ngModel)]="query"
+            placeholder="Buscar marca ou modelo"
+            aria-label="Buscar marca ou modelo"
+          />
+        </form>
+
+        <nav class="navlinks" aria-label="Navegação principal">
           <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
-            Catálogo
+            Descobrir
           </a>
+          <a routerLink="/" fragment="orcamento">Orçamento</a>
+          <a routerLink="/" fragment="modelos">Mais buscados</a>
         </nav>
+
+        <a routerLink="/carros/renault/sandero-1-0-16v-2012" class="viewpick">
+          Exemplo de Raio-X
+        </a>
       </div>
     </header>
   `,
   styles: `
-    .cc-nav {
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--cc-border);
     }
-    .cc-nav__inner {
+    .topbar__inner {
+      min-height: 72px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      height: 60px;
+      gap: 24px;
+      padding-top: 8px;
+      padding-bottom: 8px;
     }
-    .cc-nav__brand {
+    .brand {
       display: inline-flex;
       align-items: center;
-      gap: 0.625rem;
-      font-size: 1.125rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      gap: 10px;
+      flex-shrink: 0;
     }
-    .cc-nav__logo {
+    .brand__mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--cc-primary);
+      color: #ffffff;
       display: grid;
       place-items: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--cc-text);
-      color: #ffffff;
-      font-size: 0.8125rem;
+    }
+    .brand__text {
+      font-family: var(--cc-font-display);
       font-weight: 800;
+      font-size: 21px;
+      letter-spacing: -0.8px;
+      color: var(--cc-text);
     }
-    .cc-nav__links a {
-      font-size: 0.9375rem;
-      font-weight: 600;
-      color: var(--cc-text-muted);
-      padding: 0.375rem 0.625rem;
-      border-radius: var(--cc-radius-sm);
-    }
-    .cc-nav__links a.is-active,
-    .cc-nav__links a:hover {
+    .brand__accent {
       color: var(--cc-primary);
-      background: var(--cc-primary-soft);
+    }
+    .navsearch {
+      flex: 1;
+      max-width: 290px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--cc-border);
+      background: var(--cc-surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .navsearch:focus-within {
+      border-color: var(--cc-primary);
+      box-shadow: 0 0 0 3px var(--cc-primary-soft);
+    }
+    .navsearch__icon {
+      color: var(--cc-text-muted);
+      flex-shrink: 0;
+    }
+    .navsearch input {
+      border: 0;
+      outline: 0;
+      width: 100%;
+      font-family: var(--cc-font-body);
+      font-size: 13.5px;
+      color: var(--cc-text);
+      background: transparent;
+    }
+    .navlinks {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-left: auto;
+    }
+    .navlinks a {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--cc-text-secondary);
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .navlinks a:hover,
+    .navlinks a.is-active {
+      color: var(--cc-primary);
+    }
+    .viewpick {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cc-text);
+      border: 1px solid var(--cc-border);
+      background: var(--cc-surface-muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .viewpick:hover {
+      border-color: var(--cc-primary);
+      color: var(--cc-primary);
+    }
+    @media (max-width: 900px) {
+      .navlinks {
+        display: none;
+      }
+      .navsearch {
+        margin-left: auto;
+      }
+    }
+    @media (max-width: 650px) {
+      .topbar__inner {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .navsearch {
+        order: 3;
+        max-width: 100%;
+        flex-basis: 100%;
+        margin-left: 0;
+      }
+      .viewpick {
+        margin-left: auto;
+      }
     }
   `,
 })
-export class NavbarComponent {}
+export class NavbarComponent {
+  private readonly router = inject(Router);
+  protected query = '';
+
+  protected onSearch(): void {
+    const trimmed = this.query.trim();
+    this.router.navigate(['/'], {
+      queryParams: trimmed ? { q: trimmed } : {},
+    });
+  }
+}

@@ -15,111 +15,186 @@ import { VehicleCardSummary } from '../../models/catalog.model';
   imports: [RouterLink, BadgeComponent, BrlCurrencyPipe, MaintenanceTierPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="v-card cc-card">
-      <div class="v-card__header">
-        <div>
-          <span class="v-card__brand">{{ vehicle().brandName }}</span>
-          <h3 class="v-card__title">{{ vehicle().displayName }}</h3>
-        </div>
-        <cc-badge [tone]="tierTone()">{{ vehicle().maintenanceTier | maintenanceTier }}</cc-badge>
-      </div>
-
-      <div class="v-card__tags">
-        <cc-badge tone="neutral">{{ transmissionLabel() }}</cc-badge>
-        @if (vehicle().engineCode) {
-          <cc-badge tone="neutral">Motor {{ vehicle().engineCode }}</cc-badge>
+    <article class="carcard">
+      <a
+        class="carcard__media"
+        [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
+        [attr.aria-label]="'Ver Raio-X de ' + vehicle().brandName + ' ' + vehicle().displayName"
+      >
+        @if (vehicle().thumbnailUrl) {
+          <img
+            [src]="vehicle().thumbnailUrl!"
+            [alt]="vehicle().brandName + ' ' + vehicle().displayName"
+            loading="lazy"
+          />
+        } @else {
+          <div class="carcard__placeholder" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+              <circle cx="7" cy="17" r="2"/>
+              <path d="M9 17h6"/>
+              <circle cx="17" cy="17" r="2"/>
+            </svg>
+            <span>{{ vehicle().brandName }}</span>
+          </div>
         }
-        @for (profile of profileLabels(); track profile) {
-          <cc-badge tone="primary">{{ profile }}</cc-badge>
-        }
-      </div>
+        <span class="carcard__year">{{ vehicle().yearStart }}–{{ vehicle().yearEnd }}</span>
+      </a>
 
-      <dl class="v-card__metrics">
-        <div>
-          <dt>FIPE referência</dt>
-          <dd>{{ vehicle().fipePriceBrl | brlCurrency }}</dd>
+      <div class="carcard__body">
+        <div class="carcard__head">
+          <h3 class="carcard__title">
+            <a [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]">
+              {{ vehicle().brandName }} {{ vehicle().modelName }}
+            </a>
+          </h3>
+          <p class="carcard__gen">
+            {{ vehicle().displayName }}
+            @if (vehicle().engineCode) {
+              <span> · {{ vehicle().engineCode }}</span>
+            }
+          </p>
         </div>
-        <div>
-          <dt>Cesta de manutenção</dt>
-          <dd>{{ vehicle().maintenanceBasketBrl | brlCurrency }}</dd>
-        </div>
-      </dl>
 
-      <div class="v-card__actions">
-        <a
-          class="cc-btn cc-btn-primary"
-          [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
-        >
-          Ver ficha completa
-        </a>
-        <a
-          class="cc-btn cc-btn-outline"
-          [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug, 'checklist']"
-        >
-          Checklist
-        </a>
+        <div class="carcard__price-row">
+          <strong class="carcard__price">{{ vehicle().fipePriceBrl | brlCurrency }}</strong>
+          <span class="carcard__price-label">FIPE</span>
+        </div>
+
+        <div class="carcard__tags">
+          <cc-badge [tone]="tierTone()">{{ vehicle().maintenanceTier | maintenanceTier }}</cc-badge>
+          <cc-badge tone="primary">{{ transmissionLabel() }}</cc-badge>
+          @for (profile of profileLabels(); track profile) {
+            <cc-badge tone="neutral">{{ profile }}</cc-badge>
+          }
+        </div>
+
+        <div class="carcard__footer">
+          <span class="carcard__basket">
+            Cesta: <strong>{{ vehicle().maintenanceBasketBrl | brlCurrency }}</strong>
+          </span>
+          <a
+            class="cc-link-cta"
+            [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
+          >
+            Ver Raio-X →
+          </a>
+        </div>
       </div>
     </article>
   `,
   styles: `
-    .v-card {
+    .carcard {
+      background: var(--cc-surface);
+      border: 1px solid var(--cc-border);
+      border-radius: 15px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 0.875rem;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .v-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--cc-shadow-md);
+    .carcard:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--cc-shadow);
+      border-color: #d1dce5;
     }
-    .v-card__header {
+    .carcard__media {
+      position: relative;
+      height: 156px;
+      background: linear-gradient(135deg, #102c3d 0%, #1c475f 65%, #16845b 140%);
+      display: block;
+      overflow: hidden;
+    }
+    .carcard__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .carcard__placeholder {
+      height: 100%;
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-    .v-card__brand {
-      font-size: 0.75rem;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: var(--cc-font-display);
       font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+    }
+    .carcard__year {
+      position: absolute;
+      top: 11px;
+      left: 11px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--cc-text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      box-shadow: 0 2px 8px rgba(16, 44, 61, 0.12);
+    }
+    .carcard__body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .carcard__title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+    }
+    .carcard__title a:hover {
+      color: var(--cc-primary);
+    }
+    .carcard__gen {
+      margin: 2px 0 0;
+      font-size: 11.5px;
       color: var(--cc-text-muted);
     }
-    .v-card__title {
-      margin: 0.125rem 0 0;
-      font-size: 1.0625rem;
-      line-height: 1.3;
+    .carcard__price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
     }
-    .v-card__tags {
+    .carcard__price {
+      font-family: var(--cc-font-display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--cc-text);
+    }
+    .carcard__price-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cc-text-muted);
+      text-transform: uppercase;
+    }
+    .carcard__tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.375rem;
+      gap: 5px;
     }
-    .v-card__metrics {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
-      margin: 0;
-      padding: 0.75rem;
-      background: var(--cc-surface-muted);
-      border-radius: var(--cc-radius-sm);
-    }
-    .v-card__metrics dt {
-      font-size: 0.75rem;
+    .carcard__footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--cc-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
       color: var(--cc-text-muted);
     }
-    .v-card__metrics dd {
-      margin: 0.125rem 0 0;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-    .v-card__actions {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: auto;
-    }
-    .v-card__actions .cc-btn-primary {
-      flex: 1;
+    .carcard__basket strong {
+      color: var(--cc-text);
     }
   `,
 })
@@ -131,7 +206,7 @@ export class VehicleCardComponent {
   );
 
   protected readonly profileLabels = computed(() =>
-    this.vehicle().usageProfiles.map(formatUsageProfileLabel),
+    this.vehicle().usageProfiles.slice(0, 2).map(formatUsageProfileLabel),
   );
 
   protected readonly tierTone = computed<BadgeTone>(() => {

@@ -11,19 +11,34 @@ export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
     .cc-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.25rem;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      line-height: 1.3;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.25;
       white-space: nowrap;
     }
-    .cc-badge--neutral { background: var(--cc-surface-muted); color: var(--cc-text-muted); }
-    .cc-badge--primary { background: var(--cc-primary-soft); color: var(--cc-primary-hover); }
-    .cc-badge--success { background: var(--cc-success-soft); color: var(--cc-success); }
-    .cc-badge--warning { background: var(--cc-warning-soft); color: var(--cc-warning); }
-    .cc-badge--danger { background: var(--cc-danger-soft); color: var(--cc-danger); }
+    .cc-badge--neutral {
+      background: #eef2f6;
+      color: #526678;
+    }
+    .cc-badge--primary {
+      background: var(--cc-blue-soft);
+      color: var(--cc-blue);
+    }
+    .cc-badge--success {
+      background: var(--cc-primary-soft);
+      color: var(--cc-primary);
+    }
+    .cc-badge--warning {
+      background: var(--cc-amber-soft);
+      color: var(--cc-amber);
+    }
+    .cc-badge--danger {
+      background: var(--cc-danger-soft);
+      color: var(--cc-danger);
+    }
   `,
 })
 export class BadgeComponent {

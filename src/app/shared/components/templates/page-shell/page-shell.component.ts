@@ -26,7 +26,7 @@ import { NavbarComponent } from '../../organisms/navbar/navbar.component';
     }
     .cc-shell__main {
       flex: 1;
-      padding: 1.75rem 0 2rem;
+      padding: 28px 0 40px;
     }
   `,
 })

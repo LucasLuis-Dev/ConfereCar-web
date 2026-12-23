@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   formatFuelTypeLabel,
@@ -10,6 +10,7 @@ import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
 import { StatCardComponent } from '../../../../shared/components/molecules/stat-card/stat-card.component';
+import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { MaintenanceTierPipe } from '../../../../shared/pipes/maintenance-tier.pipe';
 import { DefectsListComponent } from '../../components/defects-list/defects-list.component';
 import { FipeRangeCardComponent } from '../../components/fipe-range-card/fipe-range-card.component';
@@ -26,6 +27,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
     SpinnerComponent,
     EmptyStateComponent,
     StatCardComponent,
+    BrlCurrencyPipe,
     MaintenanceTierPipe,
     DefectsListComponent,
     MaintenanceBasketComponent,
@@ -33,136 +35,440 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a routerLink="/">Catálogo</a>
-      <span aria-hidden="true">/</span>
-      <span>Ficha técnica</span>
-    </nav>
-
     @if (facade.loading()) {
-      <cc-spinner label="Carregando ficha completa..." />
+      <cc-spinner label="Carregando Raio-X completo..." />
     } @else if (facade.error()) {
       <cc-empty-state title="Ficha indisponível" [description]="facade.error()!">
         <a routerLink="/" class="cc-btn cc-btn-primary">Voltar ao catálogo</a>
       </cc-empty-state>
     } @else if (facade.detail(); as detail) {
+      <div class="detail-top">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a routerLink="/">Início</a>
+          <span>›</span>
+          <a [routerLink]="['/']" [queryParams]="{ q: detail.summary.brandName }">{{ detail.summary.brandName }}</a>
+          <span>›</span>
+          <span>{{ detail.summary.modelName }}</span>
+          <span>›</span>
+          <strong>{{ detail.summary.yearStart }}–{{ detail.summary.yearEnd }}</strong>
+        </nav>
+      </div>
+
       <article class="detail">
-        <header class="detail__header cc-card">
-          <div>
-            <span class="detail__brand">{{ detail.summary.brandName }}</span>
-            <h1 class="detail__title">{{ detail.summary.displayName }}</h1>
-            <div class="detail__badges">
-              <cc-badge tone="neutral">{{ formatTransmission(detail.summary.transmission) }}</cc-badge>
+        <header class="carhero">
+          <div class="carhero__media">
+            @if (detail.summary.thumbnailUrl) {
+              <img
+                [src]="detail.summary.thumbnailUrl"
+                [alt]="detail.summary.brandName + ' ' + detail.summary.displayName"
+              />
+            } @else {
+              <div class="carhero__placeholder" aria-hidden="true">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                  <circle cx="7" cy="17" r="2"/>
+                  <path d="M9 17h6"/>
+                  <circle cx="17" cy="17" r="2"/>
+                </svg>
+                <span>{{ detail.summary.brandName }} {{ detail.summary.modelName }}</span>
+              </div>
+            }
+            <span class="carhero__caption">Raio-X técnico · {{ detail.summary.yearStart }}–{{ detail.summary.yearEnd }}</span>
+          </div>
+
+          <div class="overview">
+            <span class="overview__eyebrow">✓ RAIO-X VERIFICADO</span>
+            <h1>{{ detail.summary.brandName }} {{ detail.summary.displayName }}</h1>
+            <p class="overview__meta">
+              {{ detail.summary.yearStart }}–{{ detail.summary.yearEnd }} · {{ formatTransmission(detail.summary.transmission) }}
+              @if (detail.summary.engineCode) {
+                <span> · Motor {{ detail.summary.engineCode }}</span>
+              }
+            </p>
+
+            <div class="overview__pills">
               <cc-badge tone="success">{{ detail.summary.maintenanceTier | maintenanceTier }}</cc-badge>
+              <cc-badge tone="primary">Câmbio {{ formatTransmission(detail.summary.transmission) }}</cc-badge>
               @if (detail.specs?.fuelType) {
-                <cc-badge tone="primary">{{ formatFuel(detail.specs!.fuelType!) }}</cc-badge>
+                <cc-badge tone="warning">{{ formatFuel(detail.specs!.fuelType!) }}</cc-badge>
               }
             </div>
+
+            <div class="bigscore">
+              <div class="bigscore__ring">
+                {{ detail.chronicDefects.length }}
+              </div>
+              <div>
+                <strong>Pontos críticos mapeados</strong>
+                <span>Baseado em relatos reais consolidados por consenso</span>
+              </div>
+            </div>
+
+            <p class="overview__fipe">
+              FIPE: <strong>{{ detail.summary.fipePriceBrl | brlCurrency }}</strong>
+            </p>
+
+            <div class="overview__actions">
+              <a href="#precos" class="cc-btn cc-btn-primary" (click)="setActiveTab('precos')">
+                Comparar preços de mercado
+              </a>
+              <a
+                class="cc-btn cc-btn-outline"
+                [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug, 'checklist']"
+              >
+                Abrir checklist ({{ detail.checklistItems.length }})
+              </a>
+            </div>
           </div>
-          <a
-            class="cc-btn cc-btn-primary"
-            [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug, 'checklist']"
-          >
-            Abrir checklist pré-compra ({{ detail.checklistItems.length }})
-          </a>
         </header>
 
-        <section class="detail__stats">
-          <cc-stat-card
-            label="Consumo urbano real"
-            [value]="formatConsumption(detail.realConsumption?.urbanKmL)"
-          />
-          <cc-stat-card
-            label="Consumo estrada real"
-            [value]="formatConsumption(detail.realConsumption?.highwayKmL)"
-          />
-          <cc-stat-card
-            label="Potência"
-            [value]="detail.specs?.powerHp ? detail.specs!.powerHp + ' cv' : '—'"
-          />
-          <cc-stat-card
-            label="Sincronismo"
-            [value]="detail.specs?.timingType ? formatTiming(detail.specs!.timingType!) : '—'"
-          />
-        </section>
+        <nav class="anchornav" aria-label="Seções da ficha">
+          <a href="#precos" [class.active]="activeTab() === 'precos'" (click)="setActiveTab('precos')">Preços</a>
+          <a href="#pecas" [class.active]="activeTab() === 'pecas'" (click)="setActiveTab('pecas')">Peças</a>
+          <a href="#defeitos" [class.active]="activeTab() === 'defeitos'" (click)="setActiveTab('defeitos')">Defeitos &amp; qualidades</a>
+          <a href="#consumo" [class.active]="activeTab() === 'consumo'" (click)="setActiveTab('consumo')">Consumo</a>
+          <a
+            [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug, 'checklist']"
+          >
+            Checklist ({{ detail.checklistItems.length }})
+          </a>
+        </nav>
 
         @if (detail.fipeReference) {
           <cc-fipe-range-card [fipe]="detail.fipeReference" />
         }
 
-        <section class="pros-cons">
-          <div class="cc-card">
-            <h2 class="section-title pros-title">Pontos positivos</h2>
-            <ul class="bullet-list">
-              @for (item of detail.pros; track item) {
-                <li>{{ item }}</li>
-              }
-            </ul>
+        @if (detail.maintenanceBasket) {
+          <cc-maintenance-basket
+            [basket]="detail.maintenanceBasket"
+            [fipePriceBrl]="detail.fipeReference?.fipePriceBrl ?? detail.summary.fipePriceBrl"
+          />
+        }
+
+        <section id="defeitos">
+          <div class="cc-section-head">
+            <div>
+              <h2>Qualidades vs. defeitos crônicos</h2>
+              <p>O que costuma agradar os donos e o que exigir atenção antes de fechar negócio.</p>
+            </div>
           </div>
-          <div class="cc-card">
-            <h2 class="section-title cons-title">Pontos de atenção</h2>
-            <ul class="bullet-list">
-              @for (item of detail.cons; track item) {
-                <li>{{ item }}</li>
+
+          <div class="columns">
+            <section class="qualitypanel">
+              <h3 class="panel-title">
+                <span class="panel-icon" aria-hidden="true">✓</span>
+                Pontos fortes
+              </h3>
+              <ul class="quality-list">
+                @for (pro of detail.pros; track pro) {
+                  <li>
+                    <span class="quality-check" aria-hidden="true">✓</span>
+                    <span>{{ pro }}</span>
+                  </li>
+                }
+              </ul>
+
+              @if (detail.cons.length > 0) {
+                <h4 class="sub-title">Pontos de atenção</h4>
+                <ul class="cons-list">
+                  @for (con of detail.cons; track con) {
+                    <li>{{ con }}</li>
+                  }
+                </ul>
               }
-            </ul>
+            </section>
+
+            <cc-defects-list [defects]="detail.chronicDefects" />
           </div>
         </section>
 
-        <cc-defects-list [defects]="detail.chronicDefects" />
+        <section id="consumo">
+          <div class="cc-section-head">
+            <div>
+              <h2>Consumo real e ficha resumida</h2>
+              <p>{{ detail.realConsumption?.notes ?? 'Médias reportadas por proprietários em uso real.' }}</p>
+            </div>
+          </div>
 
-        @if (detail.maintenanceBasket) {
-          <cc-maintenance-basket [basket]="detail.maintenanceBasket" />
-        }
+          <div class="stats-grid">
+            <cc-stat-card
+              label="Consumo urbano real"
+              [value]="formatConsumption(detail.realConsumption?.urbanKmL)"
+            />
+            <cc-stat-card
+              label="Consumo estrada real"
+              [value]="formatConsumption(detail.realConsumption?.highwayKmL)"
+            />
+            <cc-stat-card
+              label="Potência"
+              [value]="detail.specs?.powerHp ? detail.specs!.powerHp + ' cv' : '—'"
+            />
+            <cc-stat-card
+              label="Sincronismo"
+              [value]="detail.specs?.timingType ? formatTiming(detail.specs!.timingType!) : '—'"
+            />
+          </div>
+        </section>
+
+        <section class="checklist-cta cc-card">
+          <div>
+            <h2>Vai visitar este carro?</h2>
+            <p>
+              Leve o checklist interativo com {{ detail.checklistItems.length }} pontos específicos
+              do {{ detail.summary.modelName }} e marque direto pelo celular.
+            </p>
+          </div>
+          <a
+            class="cc-btn cc-btn-primary"
+            [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug, 'checklist']"
+          >
+            Abrir checklist pré-compra →
+          </a>
+        </section>
       </article>
     }
   `,
   styles: `
-    .breadcrumb {
-      display: flex;
-      gap: 0.5rem;
-      font-size: 0.875rem;
-      color: var(--cc-text-muted);
-      margin-bottom: 1rem;
-    }
-    .breadcrumb a { color: var(--cc-primary); font-weight: 600; }
-    .detail { display: flex; flex-direction: column; gap: 1.25rem; }
-    .detail__header {
+    .detail-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
-    .detail__brand {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12.5px;
       color: var(--cc-text-muted);
     }
-    .detail__title { margin: 0.125rem 0 0.625rem; font-size: clamp(1.375rem, 2.5vw, 1.875rem); }
-    .detail__badges { display: flex; flex-wrap: wrap; gap: 0.375rem; }
-    .detail__stats {
+    .breadcrumb a:hover { color: var(--cc-primary); }
+    .breadcrumb strong { color: var(--cc-text); }
+    .detail { display: flex; flex-direction: column; gap: 28px; }
+    .carhero {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.875rem;
+      grid-template-columns: 1.02fr 0.98fr;
+      background: var(--cc-surface);
+      border: 1px solid var(--cc-border);
+      border-radius: 18px;
+      overflow: hidden;
     }
-    .pros-cons {
+    .carhero__media {
+      position: relative;
+      min-height: 315px;
+      background: linear-gradient(135deg, #102c3d 0%, #1c475f 65%, #16845b 145%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carhero__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .carhero__placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255, 255, 255, 0.88);
+      font-family: var(--cc-font-display);
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .carhero__caption {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(16, 44, 61, 0.8);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+    }
+    .overview {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .overview__eyebrow {
+      align-self: flex-start;
+      background: var(--cc-primary-soft);
+      color: var(--cc-primary);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .overview h1 {
+      margin: 0;
+      font-size: clamp(22px, 2.8vw, 31px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.15;
+    }
+    .overview__meta { margin: -4px 0 0; font-size: 13px; color: var(--cc-text-muted); }
+    .overview__pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bigscore {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .bigscore__ring {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      border: 4px solid var(--cc-ring);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1rem;
+      place-items: center;
+      font-family: var(--cc-font-display);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--cc-primary);
+      flex-shrink: 0;
     }
-    .section-title { margin: 0 0 0.75rem; font-size: 1.125rem; }
-    .pros-title { color: var(--cc-success); }
-    .cons-title { color: var(--cc-warning); }
-    .bullet-list { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .bigscore strong { display: block; font-size: 13.5px; }
+    .bigscore span { font-size: 12px; color: var(--cc-text-muted); }
+    .overview__fipe {
+      margin: 0;
+      font-family: var(--cc-font-display);
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .overview__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .anchornav {
+      position: sticky;
+      top: 72px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0;
+      background: rgba(245, 248, 250, 0.93);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--cc-border);
+      margin-top: -10px;
+    }
+    .anchornav a {
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cc-text-secondary);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .anchornav a:hover,
+    .anchornav a.active {
+      background: var(--cc-blue-soft);
+      color: var(--cc-blue);
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .qualitypanel {
+      background: var(--cc-surface);
+      border: 1px solid var(--cc-border);
+      border-radius: 15px;
+      padding: 20px;
+    }
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-icon {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--cc-primary-soft);
+      color: var(--cc-primary);
+      font-size: 13px;
+    }
+    .quality-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quality-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    .quality-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--cc-primary-soft);
+      color: var(--cc-primary);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .sub-title {
+      margin: 18px 0 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cc-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cons-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--cc-text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .checklist-cta {
+      background: var(--cc-blue-soft);
+      border-color: var(--cc-blue-panel);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .checklist-cta h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: var(--cc-text); }
+    .checklist-cta p { margin: 0; font-size: 13.5px; color: var(--cc-text-secondary); }
+    @media (max-width: 900px) {
+      .carhero { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .columns { grid-template-columns: 1fr; }
+      .anchornav { top: 108px; }
+    }
   `,
 })
 export class VehicleDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   protected readonly facade = inject(VehicleDetailFacade);
 
+  protected readonly activeTab = signal('precos');
   protected readonly formatTransmission = formatTransmissionLabel;
   protected readonly formatFuel = formatFuelTypeLabel;
   protected readonly formatTiming = formatTimingTypeLabel;
@@ -172,5 +478,9 @@ export class VehicleDetailPage implements OnInit {
     const brandSlug = this.route.snapshot.paramMap.get('brandSlug') ?? '';
     const generationSlug = this.route.snapshot.paramMap.get('generationSlug') ?? '';
     this.facade.load(brandSlug, generationSlug);
+  }
+
+  protected setActiveTab(tab: string): void {
+    this.activeTab.set(tab);
   }
 }
