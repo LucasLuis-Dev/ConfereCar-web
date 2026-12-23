@@ -46,6 +46,7 @@ import { VehicleCardSummary } from '../../models/catalog.model';
           <h3 class="carcard__title">
             <a [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]">
               {{ vehicle().brandName }} {{ vehicle().modelName }}
+              <span class="carcard__title-year">{{ vehicle().yearStart }}–{{ vehicle().yearEnd }}</span>
             </a>
           </h3>
           <p class="carcard__gen">
@@ -158,6 +159,13 @@ import { VehicleCardSummary } from '../../models/catalog.model';
     }
     .carcard__title a:hover {
       color: var(--cc-primary);
+    }
+    .carcard__title-year {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cc-text-muted);
+      margin-left: 4px;
+      white-space: nowrap;
     }
     .carcard__gen {
       margin: 2px 0 0;
