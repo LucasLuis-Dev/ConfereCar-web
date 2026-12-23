@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -7,6 +8,7 @@ import { EmptyStateComponent } from '../../../../shared/components/molecules/emp
 import { VehicleCardComponent } from '../../components/vehicle-card/vehicle-card.component';
 import { VehicleFiltersComponent } from '../../components/vehicle-filters/vehicle-filters.component';
 import { CatalogFacade } from '../../facades/catalog.facade';
+import { VehicleSearchParams } from '../../models/catalog.model';
 
 interface BudgetPreset {
   readonly id: string;
@@ -14,6 +16,14 @@ interface BudgetPreset {
   readonly caption: string;
   readonly minPrice?: number;
   readonly maxPrice?: number;
+}
+
+interface QuickMode {
+  readonly id: string;
+  readonly label: string;
+  readonly caption: string;
+  readonly highlight?: boolean;
+  readonly filters: Partial<VehicleSearchParams>;
 }
 
 @Component({
@@ -84,6 +94,24 @@ interface BudgetPreset {
             <span>{{ preset.caption }}</span>
           </button>
         }
+      </div>
+
+      <div class="quickmodes" role="group" aria-label="Busca rápida por objetivo">
+        <span class="quickmodes__label">Busca rápida por objetivo:</span>
+        <div class="quickmodes__list">
+          @for (mode of quickModes; track mode.id) {
+            <button
+              type="button"
+              class="modepill"
+              [class.modepill--highlight]="mode.highlight"
+              [class.selected]="selectedModeId() === mode.id"
+              (click)="selectQuickMode(mode)"
+            >
+              <strong>{{ mode.label }}</strong>
+              <span>{{ mode.caption }}</span>
+            </button>
+          }
+        </div>
       </div>
     </section>
 
@@ -283,6 +311,66 @@ interface BudgetPreset {
     .pricepill.selected span {
       color: var(--cc-blue);
     }
+    .quickmodes {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quickmodes__label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cc-text-muted);
+    }
+    .quickmodes__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .modepill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--cc-border);
+      background: var(--cc-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .modepill strong {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cc-text);
+    }
+    .modepill span {
+      font-size: 11.5px;
+      color: var(--cc-text-muted);
+    }
+    .modepill:hover {
+      border-color: var(--cc-primary);
+      transform: translateY(-1px);
+    }
+    .modepill--highlight {
+      background: #effaf4;
+      border-color: #a9dfc2;
+    }
+    .modepill--highlight strong {
+      color: var(--cc-primary);
+    }
+    .modepill.selected {
+      background: var(--cc-primary);
+      border-color: var(--cc-primary);
+      box-shadow: 0 6px 16px rgba(22, 132, 91, 0.22);
+    }
+    .modepill.selected strong,
+    .modepill.selected span {
+      color: #ffffff;
+    }
     .cargrid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -324,18 +412,20 @@ export class CatalogListPage implements OnInit {
   protected readonly facade = inject(CatalogFacade);
   private readonly seo = inject(SeoService);
   private readonly route = inject(ActivatedRoute);
+  private readonly document = inject(DOCUMENT);
 
   protected heroQuery = '';
   protected readonly selectedBudgetId = signal<string | null>(null);
-  protected readonly quickSuggestions = ['Sandero', 'Onix', 'Fit', 'HB20'];
+  protected readonly selectedModeId = signal<string | null>(null);
+  protected readonly quickSuggestions = ['Celta', 'Corsa', 'Uno', 'Palio', 'Clio', 'Gol', 'Onix', 'HB20'];
 
   protected readonly budgetPresets: readonly BudgetPreset[] = [
-    { id: 'up-to-30k', label: 'Até R$ 30 mil', caption: 'Opções econômicas', maxPrice: 30000 },
+    { id: 'up-to-28k', label: 'Até R$ 28 mil', caption: 'Locomoção barata · 1º carro', maxPrice: 28000 },
     {
-      id: '30k-45k',
-      label: 'R$ 30 mil a R$ 45 mil',
+      id: '28k-45k',
+      label: 'R$ 28 mil a R$ 45 mil',
       caption: 'Bom equilíbrio',
-      minPrice: 30000,
+      minPrice: 28000,
       maxPrice: 45000,
     },
     {
@@ -348,8 +438,42 @@ export class CatalogListPage implements OnInit {
     {
       id: 'above-60k',
       label: 'Acima de R$ 60 mil',
-      caption: 'Novos e completos',
+      caption: 'Seminovos e completos',
       minPrice: 60000,
+    },
+  ];
+
+  protected readonly quickModes: readonly QuickMode[] = [
+    {
+      id: 'locomocao-barata',
+      label: 'Locomoção barata (até R$ 28 mil)',
+      caption: 'Só manutenção baixa · menor preço',
+      highlight: true,
+      filters: { maxPrice: 28000, maintenanceTier: 'LOW', sort: 'PRICE_ASC' },
+    },
+    {
+      id: 'primeiro-carro',
+      label: 'Melhor primeiro carro',
+      caption: 'Fáceis de manter e revender',
+      filters: { usageProfile: 'PRIMEIRO_CARRO', maintenanceTier: 'LOW', sort: 'PRICE_ASC' },
+    },
+    {
+      id: 'manutencao-minima',
+      label: 'Menor cesta de peças',
+      caption: 'Ordenado pela manutenção mais barata',
+      filters: { maintenanceTier: 'LOW', sort: 'MAINTENANCE_ASC' },
+    },
+    {
+      id: 'automaticos',
+      label: 'Automáticos confiáveis',
+      caption: 'Conforto no trânsito pesado',
+      filters: { transmission: 'AUTOMATIC', sort: 'PRICE_ASC' },
+    },
+    {
+      id: 'familia',
+      label: 'Família e espaço',
+      caption: 'Porta-malas e conforto',
+      filters: { usageProfile: 'FAMILIA', sort: 'PRICE_ASC' },
     },
   ];
 
@@ -372,16 +496,20 @@ export class CatalogListPage implements OnInit {
   }
 
   protected submitHeroSearch(): void {
+    this.selectedModeId.set(null);
     const trimmed = this.heroQuery.trim();
     this.facade.applyFilters({ q: trimmed || undefined });
   }
 
   protected applyQuickSearch(term: string): void {
+    this.selectedModeId.set(null);
+    this.selectedBudgetId.set(null);
     this.heroQuery = term;
     this.facade.applyFilters({ q: term });
   }
 
   protected selectBudget(preset: BudgetPreset): void {
+    this.selectedModeId.set(null);
     if (this.selectedBudgetId() === preset.id) {
       this.selectedBudgetId.set(null);
       this.facade.applyFilters({ q: this.heroQuery.trim() || undefined });
@@ -396,9 +524,26 @@ export class CatalogListPage implements OnInit {
     });
   }
 
+  protected selectQuickMode(mode: QuickMode): void {
+    if (this.selectedModeId() === mode.id) {
+      this.selectedModeId.set(null);
+      this.selectedBudgetId.set(null);
+      this.heroQuery = '';
+      this.facade.resetFilters();
+      return;
+    }
+
+    this.selectedModeId.set(mode.id);
+    this.selectedBudgetId.set(mode.id === 'locomocao-barata' ? 'up-to-28k' : null);
+    this.heroQuery = '';
+    this.facade.applyFilters(mode.filters);
+    this.document.getElementById('modelos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   protected resetAll(): void {
     this.heroQuery = '';
     this.selectedBudgetId.set(null);
+    this.selectedModeId.set(null);
     this.facade.resetFilters();
   }
 }
