@@ -5,6 +5,7 @@ type ChannelCategory = 'all' | 'reviews' | 'mecanica' | 'humor';
 interface AutomotiveChannel {
   readonly name: string;
   readonly handle: string;
+  readonly avatarUrl: string;
   readonly subscribers: string;
   readonly description: string;
   readonly category: Exclude<ChannelCategory, 'all'>;
@@ -20,6 +21,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Carro Chefe',
     handle: '@CarroChefe',
+    avatarUrl: '/images/channels/carrochefe.jpg',
     subscribers: '1,75 mi',
     description: 'Avaliações diárias e análises do mercado automotivo.',
     category: 'reviews',
@@ -28,6 +30,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Generoso TV',
     handle: '@GenerosoTV',
+    avatarUrl: '/images/channels/generosotv.jpg',
     subscribers: '499 mil',
     description: 'Custo-benefício, manutenção, problemas crônicos e comparativos de novos e usados.',
     category: 'reviews',
@@ -36,6 +39,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'carro de review',
     handle: '@carrodereview',
+    avatarUrl: '/images/channels/carrodereview.jpg',
     subscribers: '176 mil',
     description: 'Reviews de carros comuns.',
     category: 'reviews',
@@ -44,6 +48,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Tudo de carro',
     handle: '@Tudodecarro',
+    avatarUrl: '/images/channels/tudodecarro.jpg',
     subscribers: '112 mil',
     description: 'Avaliações, histórias e curiosidades automotivas.',
     category: 'reviews',
@@ -52,6 +57,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Superfast',
     handle: '@Superfastbr',
+    avatarUrl: '/images/channels/superfastbr.jpg',
     subscribers: '112 mil',
     description: 'Análises e conteúdo automotivo geral.',
     category: 'reviews',
@@ -60,6 +66,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'MCars Oficial',
     handle: '@Mcarsoficial',
+    avatarUrl: '/images/channels/mcarsoficial.jpg',
     subscribers: '1,42 mil',
     description: 'Carros usados que valem a pena, custos reais e dicas de manutenção.',
     category: 'reviews',
@@ -68,6 +75,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Edumartins Car',
     handle: '@edumartinscar',
+    avatarUrl: '/images/channels/edumartinscar.jpg',
     subscribers: '337 mil',
     description: 'Conteúdo automotivo, avaliações e mercado.',
     category: 'reviews',
@@ -76,6 +84,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Auto Super',
     handle: '@AutosuperBr',
+    avatarUrl: '/images/channels/autosuperbr.jpg',
     subscribers: '1,61 mi',
     description: 'Conteúdo para entusiastas de carros.',
     category: 'mecanica',
@@ -84,6 +93,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'ACF',
     handle: '@acfperformance',
+    avatarUrl: '/images/channels/acfperformance.jpg',
     subscribers: '1,46 mi',
     description: 'Oficina preparadora paulistana, diários de bordo e projetos.',
     category: 'mecanica',
@@ -92,6 +102,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Ivan Cobacho',
     handle: '@IvanluisCobacho',
+    avatarUrl: '/images/channels/ivanluiscobacho.jpg',
     subscribers: '6,74 mil',
     description: 'Manutenção, preparação, guias de pré-compra e bastidores de oficinas.',
     category: 'mecanica',
@@ -100,6 +111,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Erechim Rally Brasil',
     handle: '@ErechimRallyBrasil',
+    avatarUrl: '/images/channels/erechimrallybrasil.jpg',
     subscribers: '5,94 mil',
     description: 'Conteúdo de rally e pilotagem.',
     category: 'mecanica',
@@ -108,6 +120,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
   {
     name: 'Alfa Morreu',
     handle: '@alfamorreu',
+    avatarUrl: '/images/channels/alfamorreu.jpg',
     subscribers: '104 mil',
     description: 'Vídeos de humor sobre carros.',
     category: 'humor',
@@ -152,11 +165,12 @@ const CHANNELS: readonly AutomotiveChannel[] = [
             rel="noopener noreferrer"
           >
             <div class="ch-card__top">
-              <span class="ch-card__icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                </svg>
-              </span>
+              <img
+                class="ch-card__avatar"
+                [src]="channel.avatarUrl"
+                [alt]="'Logo do canal ' + channel.name"
+                loading="lazy"
+              />
 
               <div class="ch-card__identity">
                 <h3>{{ channel.name }}</h3>
@@ -257,14 +271,13 @@ const CHANNELS: readonly AutomotiveChannel[] = [
       align-items: center;
       gap: 11px;
     }
-    .ch-card__icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: #fdecec;
-      color: #d92d20;
-      display: grid;
-      place-items: center;
+    .ch-card__avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #e6edf2;
+      background: #f1f5f8;
       flex-shrink: 0;
     }
     .ch-card__identity {

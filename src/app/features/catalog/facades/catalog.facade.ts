@@ -7,7 +7,7 @@ import { CatalogApiService } from '../services/catalog-api.service';
 const DEFAULT_CRITERIA: VehicleSearchParams = {
   sort: 'POPULARITY_DESC',
   page: 0,
-  size: 100,
+  size: 12,
 };
 
 @Injectable()
@@ -26,6 +26,8 @@ export class CatalogFacade {
   readonly vehicles = this.vehiclesState.asReadonly();
   readonly totalElements = this.totalElementsState.asReadonly();
   readonly totalPages = this.totalPagesState.asReadonly();
+  readonly currentPage = computed(() => this.criteriaState().page ?? 0);
+  readonly pageSize = computed(() => this.criteriaState().size ?? 12);
   readonly criteria = this.criteriaState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();

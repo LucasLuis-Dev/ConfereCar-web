@@ -335,6 +335,47 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
               <cc-vehicle-card [vehicle]="vehicle" />
             }
           </div>
+
+          @if (facade.totalPages() > 1) {
+            <nav class="pagination" aria-label="Paginação do catálogo">
+              <p class="pagination__info">
+                Mostrando <strong>{{ pageStart() }}–{{ pageEnd() }}</strong> de
+                <strong>{{ facade.totalElements() }}</strong> veículos
+              </p>
+
+              <div class="pagination__controls">
+                <button
+                  type="button"
+                  class="pagination__btn"
+                  [disabled]="facade.currentPage() === 0"
+                  (click)="changePage(facade.currentPage() - 1)"
+                >
+                  ← Anterior
+                </button>
+
+                @for (p of pageNumbers(); track p) {
+                  <button
+                    type="button"
+                    class="pagination__btn pagination__btn--num"
+                    [class.is-active]="p === facade.currentPage()"
+                    [attr.aria-current]="p === facade.currentPage() ? 'page' : null"
+                    (click)="changePage(p)"
+                  >
+                    {{ p + 1 }}
+                  </button>
+                }
+
+                <button
+                  type="button"
+                  class="pagination__btn"
+                  [disabled]="facade.currentPage() >= facade.totalPages() - 1"
+                  (click)="changePage(facade.currentPage() + 1)"
+                >
+                  Próxima →
+                </button>
+              </div>
+            </nav>
+          }
         }
       </section>
 
@@ -411,6 +452,57 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 22px;
+    }
+    .pagination {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--cc-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .pagination__info {
+      margin: 0;
+      font-size: 13px;
+      color: var(--cc-text-muted);
+    }
+    .pagination__info strong {
+      color: #0d2430;
+    }
+    .pagination__controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pagination__btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid #e3eaf0;
+      background: #ffffff;
+      color: #334155;
+      font-family: var(--cc-font-body);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .pagination__btn:hover:not(:disabled) {
+      border-color: #0d2430;
+      color: #0d2430;
+    }
+    .pagination__btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .pagination__btn.is-active {
+      background: #0d2430;
+      border-color: #0d2430;
+      color: #ffffff;
     }
     @media (max-width: 1000px) {
       .cargrid {
@@ -644,8 +736,31 @@ export class CatalogListPage implements OnInit {
     });
   }
 
+  protected readonly pageStart = computed(() =>
+    this.facade.totalElements() === 0
+      ? 0
+      : this.facade.currentPage() * this.facade.pageSize() + 1,
+  );
+  protected readonly pageEnd = computed(() =>
+    Math.min(
+      (this.facade.currentPage() + 1) * this.facade.pageSize(),
+      this.facade.totalElements(),
+    ),
+  );
+  protected readonly pageNumbers = computed(() =>
+    Array.from({ length: this.facade.totalPages() }, (_, idx) => idx),
+  );
+
   protected scrollToModels(): void {
     this.document.getElementById('modelos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  protected changePage(page: number): void {
+    if (page < 0 || page >= this.facade.totalPages() || page === this.facade.currentPage()) {
+      return;
+    }
+    this.facade.goToPage(page);
+    this.scrollToModels();
   }
 
   protected resetAll(): void {
