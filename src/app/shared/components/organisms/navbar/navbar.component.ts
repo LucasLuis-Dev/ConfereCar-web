@@ -1,7 +1,17 @@
-import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnInit,
+  PLATFORM_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'cc-navbar',
@@ -9,7 +19,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
   imports: [RouterLink, RouterLinkActive, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="topbar">
+    <header class="topbar" [class.topbar--transparent]="isTransparent()">
       <div class="cc-container topbar__inner">
         <a routerLink="/" class="brand" aria-label="ConfereCar início">
           <span class="brand__mark" aria-hidden="true">
@@ -51,12 +61,24 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
   `,
   styles: `
     .topbar {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.93);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--cc-border);
+      box-shadow: 0 4px 18px rgba(16, 44, 61, 0.06);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .topbar--transparent {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom-color: transparent;
+      box-shadow: none;
     }
     .topbar__inner {
       min-height: 72px;
@@ -87,9 +109,18 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
       font-size: 21px;
       letter-spacing: -0.8px;
       color: var(--cc-text);
+      transition: color 0.25s ease;
     }
     .brand__accent {
       color: var(--cc-primary);
+      transition: color 0.25s ease;
+    }
+    .topbar--transparent .brand__text {
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+    .topbar--transparent .brand__accent {
+      color: var(--cc-mint);
     }
     .navsearch {
       flex: 1;
@@ -102,7 +133,12 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
       border-radius: 11px;
       border: 1px solid var(--cc-border);
       background: var(--cc-surface);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease, transform 0.2s ease;
+    }
+    .topbar--transparent .navsearch {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
     }
     .navsearch:focus-within {
       border-color: var(--cc-primary);
@@ -134,7 +170,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
       font-weight: 600;
       color: var(--cc-text-secondary);
       white-space: nowrap;
-      transition: color 0.15s ease;
+      transition: color 0.2s ease;
     }
     .navlinks a::after {
       content: '';
@@ -147,7 +183,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
       background: var(--cc-primary);
       transform: scaleX(0);
       transform-origin: center;
-      transition: transform 0.18s ease;
+      transition: transform 0.18s ease, background-color 0.2s ease;
     }
     .navlinks a:hover,
     .navlinks a.is-active {
@@ -156,6 +192,17 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
     .navlinks a:hover::after,
     .navlinks a.is-active::after {
       transform: scaleX(1);
+    }
+    .topbar--transparent .navlinks a {
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.28);
+    }
+    .topbar--transparent .navlinks a:hover,
+    .topbar--transparent .navlinks a.is-active {
+      color: #ffffff;
+    }
+    .topbar--transparent .navlinks a::after {
+      background: #ffffff;
     }
     @media (max-width: 900px) {
       .navlinks {
@@ -176,13 +223,48 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
         flex-basis: 100%;
         margin-left: 0;
       }
+      .topbar--transparent .navsearch {
+        display: none;
+      }
     }
   `,
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
   protected query = '';
+
+  private readonly isHome = signal(false);
+  private readonly isScrolled = signal(false);
+  protected readonly isTransparent = computed(() => this.isHome() && !this.isScrolled());
+
+  ngOnInit(): void {
+    this.syncRouteState(this.router.url);
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.syncRouteState(event.urlAfterRedirects);
+        this.syncScrollState();
+      });
+    this.syncScrollState();
+  }
+
+  @HostListener('window:scroll')
+  protected onWindowScroll(): void {
+    this.syncScrollState();
+  }
+
+  private syncRouteState(url: string): void {
+    const path = url.split('?')[0].split('#')[0];
+    this.isHome.set(path === '/' || path === '');
+  }
+
+  private syncScrollState(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.isScrolled.set(window.scrollY > 24);
+    }
+  }
 
   protected onSearch(): void {
     const trimmed = this.query.trim();

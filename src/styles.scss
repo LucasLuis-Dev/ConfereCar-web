@@ -187,7 +187,7 @@ a {
 }
 
 .cc-page-pad {
-  padding-top: 28px;
+  padding-top: 100px;
   padding-bottom: 48px;
 }
 
@@ -197,13 +197,19 @@ a {
   width: 100%;
   background:
     linear-gradient(
-      180deg,
-      rgba(16, 44, 61, 0.76) 0%,
-      rgba(16, 44, 61, 0.52) 48%,
-      rgba(16, 44, 61, 0.74) 100%
+      90deg,
+      rgba(15, 23, 42, 0.52) 0%,
+      rgba(15, 23, 42, 0.22) 55%,
+      rgba(15, 23, 42, 0.06) 100%
     ),
-    url('/images/hero-road.jpg') center 38% / cover no-repeat;
-  padding: 54px 0 68px;
+    linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.44) 0%,
+      rgba(15, 23, 42, 0.26) 50%,
+      rgba(15, 23, 42, 0.56) 100%
+    ),
+    url('/images/hero-road.jpg') center center / cover no-repeat;
+  padding: 128px 0 72px;
 }
 
 .cc-hero-band::after {
@@ -239,8 +245,8 @@ a {
   max-width: 560px;
   font-size: 16px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.86);
-  text-shadow: 0 2px 12px rgba(6, 20, 30, 0.25);
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 14px rgba(10, 18, 28, 0.5);
 }
 
 .cc-glass-search {
@@ -648,7 +654,7 @@ a {
 
 @media (max-width: 650px) {
   .cc-hero-band {
-    padding: 36px 0 12px;
+    padding: 108px 0 56px;
   }
   .cc-showcase-grid {
     grid-template-columns: 1fr;
