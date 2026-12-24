@@ -532,7 +532,19 @@ export class CatalogListPage implements OnInit {
     effect(() => {
       const list = this.facade.vehicles();
       if (this.cachedFeatured().length === 0 && list.length >= 4 && this.activeFilterChips().length === 0) {
-        this.cachedFeatured.set(list.slice(0, 4));
+        const seen = new Set<string>();
+        const distinct: VehicleCardSummary[] = [];
+        for (const car of list) {
+          const key = `${car.brandSlug}-${car.modelName}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            distinct.push(car);
+            if (distinct.length === 4) {
+              break;
+            }
+          }
+        }
+        this.cachedFeatured.set(distinct.length > 0 ? distinct : list.slice(0, 4));
       }
     });
   }

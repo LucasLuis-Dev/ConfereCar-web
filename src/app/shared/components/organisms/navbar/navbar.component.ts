@@ -59,16 +59,15 @@ import { Router, RouterLink } from '@angular/router';
       left: 0;
       right: 0;
       z-index: 50;
-      background: rgba(13, 36, 48, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      background: rgba(13, 36, 48, 0.32);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: none;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
     }
     .topbar--scrolled {
-      background: rgba(13, 36, 48, 0.86);
-      border-bottom-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 8px 28px rgba(5, 16, 24, 0.28);
+      background: rgba(13, 36, 48, 0.56);
+      box-shadow: 0 8px 28px rgba(5, 16, 24, 0.18);
     }
     .topbar__inner {
       height: 68px;

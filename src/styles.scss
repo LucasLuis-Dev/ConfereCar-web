@@ -330,6 +330,8 @@ a {
 .cc-cat-strip {
   display: flex;
   align-items: stretch;
+  justify-content: space-between;
+  width: 100%;
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 4px;
