@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -38,13 +39,13 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
           <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
             Descobrir
           </a>
-          <a routerLink="/" fragment="orcamento">Orçamento</a>
-          <a routerLink="/" fragment="modelos">Mais buscados</a>
+          <a routerLink="/" fragment="orcamento" (click)="scrollIfHome($event, 'orcamento')">
+            Orçamento
+          </a>
+          <a routerLink="/" fragment="modelos" (click)="scrollIfHome($event, 'modelos')">
+            Mais buscados
+          </a>
         </nav>
-
-        <a routerLink="/carros/renault/sandero-1-0-16v-2012" class="viewpick">
-          Exemplo de Raio-X
-        </a>
       </div>
     </header>
   `,
@@ -137,22 +138,6 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
     .navlinks a.is-active {
       color: var(--cc-primary);
     }
-    .viewpick {
-      flex-shrink: 0;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--cc-text);
-      border: 1px solid var(--cc-border);
-      background: var(--cc-surface-muted);
-      padding: 8px 12px;
-      border-radius: 10px;
-      white-space: nowrap;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .viewpick:hover {
-      border-color: var(--cc-primary);
-      color: var(--cc-primary);
-    }
     @media (max-width: 900px) {
       .navlinks {
         display: none;
@@ -172,14 +157,12 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
         flex-basis: 100%;
         margin-left: 0;
       }
-      .viewpick {
-        margin-left: auto;
-      }
     }
   `,
 })
 export class NavbarComponent {
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
   protected query = '';
 
   protected onSearch(): void {
@@ -187,5 +170,16 @@ export class NavbarComponent {
     this.router.navigate(['/'], {
       queryParams: trimmed ? { q: trimmed } : {},
     });
+  }
+
+  protected scrollIfHome(event: Event, sectionId: string): void {
+    const path = this.router.url.split('?')[0].split('#')[0];
+    if (path === '/' || path === '') {
+      const target = this.document.getElementById(sectionId);
+      if (target) {
+        event.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
   }
 }

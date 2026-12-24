@@ -295,6 +295,10 @@ interface ActiveFilterChip {
     }
     .budget-section {
       margin-bottom: 22px;
+      scroll-margin-top: 88px;
+    }
+    .catalog-results {
+      scroll-margin-top: 88px;
     }
     .pricepills {
       display: grid;
