@@ -11,6 +11,7 @@ import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/sp
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
 import { TransmissionType, UsageProfile } from '../../../../shared/models/vehicle-enums.model';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
+import { AboutOriginComponent } from '../../components/about-origin/about-origin.component';
 import { EnthusiastChannelsComponent } from '../../components/enthusiast-channels/enthusiast-channels.component';
 import { VehicleCardComponent } from '../../components/vehicle-card/vehicle-card.component';
 import { VehicleFiltersComponent } from '../../components/vehicle-filters/vehicle-filters.component';
@@ -90,6 +91,7 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
     VehicleFiltersComponent,
     VehicleCardComponent,
     EnthusiastChannelsComponent,
+    AboutOriginComponent,
     SpinnerComponent,
     EmptyStateComponent,
     BrlCurrencyPipe,
@@ -380,6 +382,7 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
       </section>
 
       <cc-enthusiast-channels />
+      <cc-about-origin />
     </div>
   `,
   styles: `

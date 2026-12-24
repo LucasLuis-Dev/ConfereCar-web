@@ -45,6 +45,7 @@ import { Router, RouterLink } from '@angular/router';
 
           <div class="cc-footer__col">
             <h3>Sobre</h3>
+            <a routerLink="/" fragment="sobre" (click)="scrollIfHome($event, 'sobre')">Sobre o projeto</a>
             <a routerLink="/carros/toyota/corolla-2-0-xei-2013/checklist">Checklist pré-compra</a>
             <a routerLink="/carros/honda/fit-1-4-ivtec-2012">Raio-X de exemplo</a>
             <span class="cc-footer__muted">Dados FIPE e cestas de referência</span>
