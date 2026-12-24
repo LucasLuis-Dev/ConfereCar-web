@@ -7,6 +7,11 @@ export const routes: Routes = [
       import('./features/catalog/catalog.routes').then((m) => m.CATALOG_ROUTES),
   },
   {
+    path: 'guia-de-compra',
+    loadChildren: () =>
+      import('./features/buying-guide/buying-guide.routes').then((m) => m.BUYING_GUIDE_ROUTES),
+  },
+  {
     path: 'carros/:brandSlug/:generationSlug/checklist',
     loadChildren: () =>
       import('./features/checklist/checklist.routes').then((m) => m.CHECKLIST_ROUTES),

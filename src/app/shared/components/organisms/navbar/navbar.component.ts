@@ -50,6 +50,7 @@ import { filter } from 'rxjs';
           <a routerLink="/" fragment="modelos" (click)="scrollIfHome($event, 'modelos')">
             Mais buscados
           </a>
+          <a routerLink="/guia-de-compra">Guia de compra</a>
         </nav>
       </div>
     </header>
