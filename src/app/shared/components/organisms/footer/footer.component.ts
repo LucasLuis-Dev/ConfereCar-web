@@ -31,6 +31,7 @@ import { Router, RouterLink } from '@angular/router';
             <a routerLink="/">Descobrir modelos</a>
             <a routerLink="/" fragment="orcamento" (click)="scrollIfHome($event, 'orcamento')">Por orçamento</a>
             <a routerLink="/" fragment="modelos" (click)="scrollIfHome($event, 'modelos')">Mais buscados</a>
+            <a routerLink="/" fragment="canais" (click)="scrollIfHome($event, 'canais')">Canais recomendados</a>
           </div>
 
           <div class="cc-footer__col">
