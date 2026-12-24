@@ -8,7 +8,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'cc-navbar',
@@ -16,7 +17,11 @@ import { Router, RouterLink } from '@angular/router';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="topbar" [class.topbar--scrolled]="isScrolled()">
+    <header
+      class="topbar"
+      [class.topbar--scrolled]="isScrolled()"
+      [class.topbar--light]="!isHome()"
+    >
       <div class="cc-container topbar__inner">
         <a routerLink="/" class="brand" aria-label="ConfereCar início">
           <svg
@@ -63,11 +68,20 @@ import { Router, RouterLink } from '@angular/router';
       backdrop-filter: blur(20px) saturate(160%);
       -webkit-backdrop-filter: blur(20px) saturate(160%);
       border-bottom: none;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
     .topbar--scrolled {
       background: rgba(13, 36, 48, 0.56);
       box-shadow: 0 8px 28px rgba(5, 16, 24, 0.18);
+    }
+    .topbar--light {
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid #e6edf2;
+      box-shadow: none;
+    }
+    .topbar--light.topbar--scrolled {
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 6px 22px rgba(13, 36, 48, 0.06);
     }
     .topbar__inner {
       height: 68px;
@@ -86,6 +100,7 @@ import { Router, RouterLink } from '@angular/router';
     .brand__icon {
       color: #ffffff;
       opacity: 0.94;
+      transition: color 0.2s ease;
     }
     .brand__text {
       font-family: var(--cc-font-display);
@@ -93,9 +108,20 @@ import { Router, RouterLink } from '@angular/router';
       font-size: 19px;
       letter-spacing: -0.5px;
       color: #ffffff;
+      transition: color 0.2s ease;
     }
     .brand__dot {
       color: var(--cc-mint);
+      transition: color 0.2s ease;
+    }
+    .topbar--light .brand__icon {
+      color: var(--cc-primary);
+    }
+    .topbar--light .brand__text {
+      color: #0d2430;
+    }
+    .topbar--light .brand__dot {
+      color: var(--cc-primary);
     }
     .navlinks {
       display: flex;
@@ -111,6 +137,12 @@ import { Router, RouterLink } from '@angular/router';
     }
     .navlinks a:hover {
       color: #ffffff;
+    }
+    .topbar--light .navlinks a {
+      color: #334155;
+    }
+    .topbar--light .navlinks a:hover {
+      color: #0d2430;
     }
     @media (max-width: 650px) {
       .navlinks {
@@ -130,15 +162,28 @@ export class NavbarComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
 
+  protected readonly isHome = signal(true);
   protected readonly isScrolled = signal(false);
 
   ngOnInit(): void {
+    this.syncRouteState(this.router.url);
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.syncRouteState(event.urlAfterRedirects);
+        this.syncScrollState();
+      });
     this.syncScrollState();
   }
 
   @HostListener('window:scroll')
   protected onWindowScroll(): void {
     this.syncScrollState();
+  }
+
+  private syncRouteState(url: string): void {
+    const path = url.split('?')[0].split('#')[0];
+    this.isHome.set(path === '/' || path === '');
   }
 
   private syncScrollState(): void {
@@ -148,16 +193,14 @@ export class NavbarComponent implements OnInit {
   }
 
   protected scrollToTopIfHome(event: Event): void {
-    const path = this.router.url.split('?')[0].split('#')[0];
-    if ((path === '/' || path === '') && isPlatformBrowser(this.platformId)) {
+    if (this.isHome() && isPlatformBrowser(this.platformId)) {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
   protected scrollIfHome(event: Event, sectionId: string): void {
-    const path = this.router.url.split('?')[0].split('#')[0];
-    if (path === '/' || path === '') {
+    if (this.isHome()) {
       const target = this.document.getElementById(sectionId);
       if (target) {
         event.preventDefault();

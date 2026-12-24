@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { formatDefectSeverityLabel } from '../../../../core/utils/formatters.util';
-import { BadgeComponent, BadgeTone } from '../../../../shared/components/atoms/badge/badge.component';
 import { DefectSeverity } from '../../../../shared/models/vehicle-enums.model';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { ChronicDefect } from '../../models/vehicle-detail.model';
@@ -8,14 +7,23 @@ import { ChronicDefect } from '../../models/vehicle-detail.model';
 @Component({
   selector: 'cc-defects-list',
   standalone: true,
-  imports: [BadgeComponent, BrlCurrencyPipe],
+  imports: [BrlCurrencyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="issuepanel">
-      <h3 class="panel-title">
-        <span class="panel-icon" aria-hidden="true">⚠</span>
-        Defeitos crônicos
-      </h3>
+    <section class="cc-panel-card defects-card" id="defeitos">
+      <div class="cc-panel-head">
+        <span class="cc-panel-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </span>
+        <h2>Defeitos crônicos</h2>
+      </div>
+      <p class="defects-card__lead">
+        Pontos recorrentes para investigar na vistoria antes de fechar negócio.
+      </p>
 
       @if (defects().length === 0) {
         <p class="empty-msg">Nenhum defeito crônico recorrente registrado até o momento.</p>
@@ -24,20 +32,22 @@ import { ChronicDefect } from '../../models/vehicle-detail.model';
           @for (defect of defects(); track defect.id) {
             <li class="issue">
               <div class="issue__head">
-                <h4>{{ defect.title }}</h4>
-                <cc-badge [tone]="recurrenceTone(defect.recurrenceScore)">
-                  {{ recurrenceLabel(defect.recurrenceScore) }}
-                </cc-badge>
+                <h3>{{ defect.title }}</h3>
+                <span class="severity-pill" [class]="severityClass(defect.severity)">
+                  {{ severityLabel(defect.severity) }}
+                </span>
               </div>
               <p class="issue__desc">{{ defect.description }}</p>
               <div class="issue__meta">
-                <span>Gravidade {{ severityLabel(defect.severity) }}</span>
-                <span>{{ defect.sourceCount }} relatos</span>
+                <span>Recorrência: <strong>{{ recurrenceLabel(defect.recurrenceScore) }}</strong></span>
                 @if (defect.estimatedRepairCostBrl !== null) {
-                  <span class="issue__chip">
-                    Reparo médio {{ defect.estimatedRepairCostBrl | brlCurrency }}
+                  <span>
+                    Reparo estimado: <strong>{{ defect.estimatedRepairCostBrl | brlCurrency }}</strong>
                   </span>
                 }
+                <span>
+                  {{ defect.sourceCount === 1 ? '1 fonte verificada' : defect.sourceCount + ' fontes verificadas' }}
+                </span>
               </div>
             </li>
           }
@@ -46,30 +56,10 @@ import { ChronicDefect } from '../../models/vehicle-detail.model';
     </section>
   `,
   styles: `
-    .issuepanel {
-      background: var(--cc-surface);
-      border: 1px solid var(--cc-border);
-      border-radius: 15px;
-      padding: 20px;
-    }
-    .panel-title {
-      margin: 0 0 14px;
-      font-size: 16px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--cc-text);
-    }
-    .panel-icon {
-      display: grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: var(--cc-amber-soft);
-      color: var(--cc-amber);
+    .defects-card__lead {
+      margin: 6px 0 18px;
       font-size: 13px;
+      color: var(--cc-text-muted);
     }
     .empty-msg {
       margin: 0;
@@ -82,48 +72,64 @@ import { ChronicDefect } from '../../models/vehicle-detail.model';
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     .issue {
-      background: var(--cc-amber-card);
-      border: 1px solid var(--cc-amber-border);
-      border-radius: 11px;
-      padding: 14px 15px;
+      background: #ffffff;
+      border: 1px solid #e6edf2;
+      border-radius: 12px;
+      padding: 16px 20px;
     }
     .issue__head {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
       flex-wrap: wrap;
+      gap: 10px;
     }
-    .issue__head h4 {
+    .issue__head h3 {
       margin: 0;
       font-family: var(--cc-font-display);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
-      color: var(--cc-text);
+      color: #0d2430;
+    }
+    .severity-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .severity-pill.is-low {
+      background: #e8f6ef;
+      color: #147a52;
+    }
+    .severity-pill.is-medium {
+      background: #fff3db;
+      color: #9e5d10;
+    }
+    .severity-pill.is-high {
+      background: #fdecec;
+      color: #bd5350;
     }
     .issue__desc {
-      margin: 6px 0 10px;
-      font-size: 13px;
-      color: var(--cc-amber-text);
+      margin: 8px 0 10px;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
     }
     .issue__meta {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--cc-amber-text);
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--cc-text-muted);
     }
-    .issue__chip {
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--cc-amber-border);
-      border-radius: 99px;
-      padding: 2px 9px;
-      color: var(--cc-text);
+    .issue__meta strong {
+      color: #0d2430;
+      font-weight: 700;
     }
   `,
 })
@@ -134,20 +140,25 @@ export class DefectsListComponent {
     return formatDefectSeverityLabel(severity);
   }
 
-  protected recurrenceLabel(score: number): string {
-    if (score >= 0.75) {
-      return 'Recorrência Alta';
+  protected severityClass(severity: DefectSeverity): string {
+    switch (severity) {
+      case 'LOW':
+        return 'is-low';
+      case 'MEDIUM':
+        return 'is-medium';
+      case 'HIGH':
+      case 'CRITICAL':
+        return 'is-high';
     }
-    if (score >= 0.45) {
-      return 'Recorrência Média';
-    }
-    return 'Recorrência Baixa';
   }
 
-  protected recurrenceTone(score: number): BadgeTone {
+  protected recurrenceLabel(score: number): string {
     if (score >= 0.75) {
-      return 'warning';
+      return 'Alta';
     }
-    return 'primary';
+    if (score >= 0.45) {
+      return 'Média';
+    }
+    return 'Baixa';
   }
 }
