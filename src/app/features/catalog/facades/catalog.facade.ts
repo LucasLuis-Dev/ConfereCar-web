@@ -7,7 +7,7 @@ import { CatalogApiService } from '../services/catalog-api.service';
 const DEFAULT_CRITERIA: VehicleSearchParams = {
   sort: 'POPULARITY_DESC',
   page: 0,
-  size: 48,
+  size: 50,
 };
 
 @Injectable()
