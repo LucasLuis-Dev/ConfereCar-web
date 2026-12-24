@@ -4,7 +4,6 @@ import {
   formatTransmissionLabel,
   formatUsageProfileLabel,
 } from '../../../../core/utils/formatters.util';
-import { BadgeComponent, BadgeTone } from '../../../../shared/components/atoms/badge/badge.component';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { MaintenanceTierPipe } from '../../../../shared/pipes/maintenance-tier.pipe';
 import { VehicleCardSummary } from '../../models/catalog.model';
@@ -12,7 +11,7 @@ import { VehicleCardSummary } from '../../models/catalog.model';
 @Component({
   selector: 'cc-vehicle-card',
   standalone: true,
-  imports: [RouterLink, BadgeComponent, BrlCurrencyPipe, MaintenanceTierPipe],
+  imports: [RouterLink, BrlCurrencyPipe, MaintenanceTierPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="carcard">
@@ -29,62 +28,81 @@ import { VehicleCardSummary } from '../../models/catalog.model';
           />
         } @else {
           <div class="carcard__placeholder" aria-hidden="true">
-            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
-              <circle cx="7" cy="17" r="2"/>
-              <path d="M9 17h6"/>
-              <circle cx="17" cy="17" r="2"/>
-            </svg>
             <span>{{ vehicle().brandName }}</span>
           </div>
+        }
+
+        <span class="carcard__pill carcard__pill--tier" [class]="tierClass()">
+          <span class="dot" aria-hidden="true"></span>
+          {{ vehicle().maintenanceTier | maintenanceTier }}
+        </span>
+
+        @if (vehicle().ownerRating !== null) {
+          <span class="carcard__pill carcard__pill--rating">
+            <span class="star" aria-hidden="true">★</span>
+            {{ formattedRating() }}
+          </span>
         }
       </a>
 
       <div class="carcard__body">
         <div class="carcard__head">
-          <div class="carcard__title-row">
-            <h3 class="carcard__title">
-              <a [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]">
-                {{ vehicle().brandName }} {{ cleanTitle() }}
-              </a>
-            </h3>
-            <span class="carcard__year-pill">{{ vehicle().yearStart }}–{{ vehicle().yearEnd }}</span>
+          <h3 class="carcard__title">
+            <a [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]">
+              {{ vehicle().brandName }} {{ vehicle().modelName }}
+            </a>
+          </h3>
+          <p class="carcard__subtitle">{{ versionLabel() }}</p>
+        </div>
+
+        <div class="carcard__meta">
+          <span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            {{ vehicle().yearStart }}–{{ vehicle().yearEnd }}
+          </span>
+          <span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="5" cy="6" r="2" />
+              <circle cx="12" cy="6" r="2" />
+              <circle cx="19" cy="6" r="2" />
+              <path d="M5 8v8M12 8v8M19 8v4H5" />
+            </svg>
+            {{ transmissionLabel() }}
+          </span>
+        </div>
+
+        <div class="carcard__prices">
+          <div>
+            <span class="carcard__price-label">Preço FIPE</span>
+            <strong class="carcard__price carcard__price--fipe">
+              {{ vehicle().fipePriceBrl | brlCurrency }}
+            </strong>
           </div>
-          <p class="carcard__gen">
-            @if (vehicle().engineCode) {
-              <span>Motor {{ vehicle().engineCode }} · </span>
-            }
-            <span>{{ transmissionLabel() }}</span>
-          </p>
-        </div>
-
-        <div class="carcard__price-row">
-          <strong class="carcard__price">{{ vehicle().fipePriceBrl | brlCurrency }}</strong>
-          <span class="carcard__price-label">FIPE</span>
-        </div>
-
-        <div class="carcard__tags">
-          <cc-badge [tone]="tierTone()">{{ vehicle().maintenanceTier | maintenanceTier }}</cc-badge>
-          <cc-badge tone="primary">{{ transmissionLabel() }}</cc-badge>
-          @for (profile of profileLabels(); track profile) {
-            <cc-badge tone="neutral">{{ profile }}</cc-badge>
-          }
+          <div>
+            <span class="carcard__price-label">Cesta de peças</span>
+            <strong class="carcard__price carcard__price--basket">
+              {{ vehicle().maintenanceBasketBrl | brlCurrency }}
+            </strong>
+          </div>
         </div>
 
         <div class="carcard__footer">
-          <span class="carcard__rating">
-            @if (vehicle().ownerRating !== null) {
-              <span class="star" aria-hidden="true">★</span>
-              <strong>{{ formattedRating() }}</strong> dos donos
-            } @else {
-              Cesta: <strong>{{ vehicle().maintenanceBasketBrl | brlCurrency }}</strong>
+          <div class="carcard__tags">
+            @for (profile of profileLabels(); track profile) {
+              <span class="carcard__tag">{{ profile }}</span>
             }
-          </span>
+          </div>
           <a
-            class="cc-link-cta"
+            class="carcard__arrow"
             [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
+            [attr.aria-label]="'Abrir Raio-X de ' + vehicle().brandName + ' ' + vehicle().modelName"
           >
-            Ver Raio-X →
+            →
           </a>
         </div>
       </div>
@@ -92,24 +110,24 @@ import { VehicleCardSummary } from '../../models/catalog.model';
   `,
   styles: `
     .carcard {
-      background: var(--cc-surface);
-      border: 1px solid var(--cc-border);
-      border-radius: 18px;
-      box-shadow: 0 6px 22px rgba(16, 44, 61, 0.05);
+      background: #ffffff;
+      border: 1px solid #e6edf2;
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 4px 16px rgba(13, 36, 48, 0.04);
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .carcard:hover {
       transform: translateY(-3px);
-      box-shadow: var(--cc-shadow);
-      border-color: #d1dce5;
+      box-shadow: 0 14px 32px rgba(13, 36, 48, 0.09);
+      border-color: #d0dce5;
     }
     .carcard__media {
       position: relative;
-      height: 156px;
-      background: linear-gradient(135deg, #102c3d 0%, #1c475f 65%, #16845b 140%);
+      height: 188px;
+      background: #eef2f5;
       display: block;
       overflow: hidden;
     }
@@ -121,103 +139,155 @@ import { VehicleCardSummary } from '../../models/catalog.model';
     }
     .carcard__placeholder {
       height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: rgba(255, 255, 255, 0.85);
+      display: grid;
+      place-items: center;
+      color: var(--cc-text-muted);
       font-family: var(--cc-font-display);
-      font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .carcard__title-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .carcard__year-pill {
-      flex-shrink: 0;
-      white-space: nowrap;
-      font-size: 10.5px;
       font-weight: 800;
-      color: var(--cc-text-secondary);
-      background: var(--cc-surface-muted);
-      border: 1px solid var(--cc-border);
-      padding: 2px 7px;
-      border-radius: 99px;
-      margin-top: 1px;
+      font-size: 14px;
+    }
+    .carcard__pill {
+      position: absolute;
+      top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(10, 24, 34, 0.12);
+    }
+    .carcard__pill--tier {
+      left: 12px;
+    }
+    .carcard__pill--tier .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .carcard__pill--tier.is-low {
+      color: #147a52;
+    }
+    .carcard__pill--tier.is-low .dot {
+      background: #16845b;
+    }
+    .carcard__pill--tier.is-medium {
+      color: #9e5d10;
+    }
+    .carcard__pill--tier.is-medium .dot {
+      background: #d18b25;
+    }
+    .carcard__pill--tier.is-high {
+      color: #a83c39;
+    }
+    .carcard__pill--tier.is-high .dot {
+      background: #bd5350;
+    }
+    .carcard__pill--rating {
+      right: 12px;
+      color: #0d2430;
+    }
+    .star {
+      color: #d18b25;
+      font-size: 12px;
+      line-height: 1;
     }
     .carcard__body {
-      padding: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       flex: 1;
     }
     .carcard__title {
       margin: 0;
-      font-size: 14.5px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: -0.25px;
-      line-height: 1.28;
+      letter-spacing: -0.35px;
+      color: #0d2430;
     }
     .carcard__title a:hover {
       color: var(--cc-primary);
     }
-    .carcard__gen {
+    .carcard__subtitle {
       margin: 2px 0 0;
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--cc-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .carcard__price-row {
+    .carcard__meta {
       display: flex;
-      align-items: baseline;
-      gap: 6px;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--cc-text-secondary);
     }
-    .carcard__price {
-      font-family: var(--cc-font-display);
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-      color: var(--cc-text);
+    .carcard__meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .carcard__prices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--cc-divider);
     }
     .carcard__price-label {
+      display: block;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--cc-text-muted);
-      text-transform: uppercase;
+      margin-bottom: 2px;
     }
-    .carcard__tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+    .carcard__price {
+      display: block;
+      font-family: var(--cc-font-display);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.35px;
+    }
+    .carcard__price--fipe {
+      color: var(--cc-blue);
+    }
+    .carcard__price--basket {
+      color: #0d2430;
     }
     .carcard__footer {
       margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--cc-divider);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
+    }
+    .carcard__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .carcard__tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cc-text-secondary);
+      background: #f1f5f8;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .carcard__arrow {
+      font-size: 16px;
+      font-weight: 700;
       color: var(--cc-text-muted);
+      transition: transform 0.15s ease, color 0.15s ease;
     }
-    .carcard__rating {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .carcard__rating strong {
-      color: var(--cc-text);
-    }
-    .star {
-      color: var(--cc-gold);
-      font-size: 13px;
+    .carcard:hover .carcard__arrow {
+      color: #0d2430;
+      transform: translateX(3px);
     }
   `,
 })
@@ -228,11 +298,18 @@ export class VehicleCardComponent {
     formatTransmissionLabel(this.vehicle().transmission),
   );
 
-  protected readonly cleanTitle = computed(() =>
-    this.vehicle()
+  protected readonly versionLabel = computed(() => {
+    const raw = this.vehicle()
       .displayName.replace(/\s*\(\d{4}[–-]\d{4}\)\s*$/, '')
-      .trim(),
-  );
+      .trim();
+    const model = this.vehicle().modelName;
+    const stripped = raw.startsWith(model) ? raw.slice(model.length).trim() : raw;
+    const engine = this.vehicle().engineCode;
+    if (stripped && engine && !stripped.toLowerCase().includes(engine.toLowerCase())) {
+      return `${stripped} · ${engine}`;
+    }
+    return stripped || (engine ? `Motor ${engine}` : this.transmissionLabel());
+  });
 
   protected readonly formattedRating = computed(() => {
     const rating = this.vehicle().ownerRating;
@@ -243,14 +320,14 @@ export class VehicleCardComponent {
     this.vehicle().usageProfiles.slice(0, 2).map(formatUsageProfileLabel),
   );
 
-  protected readonly tierTone = computed<BadgeTone>(() => {
+  protected readonly tierClass = computed(() => {
     switch (this.vehicle().maintenanceTier) {
       case 'LOW':
-        return 'success';
+        return 'is-low';
       case 'MEDIUM':
-        return 'warning';
+        return 'is-medium';
       case 'HIGH':
-        return 'danger';
+        return 'is-high';
     }
   });
 }

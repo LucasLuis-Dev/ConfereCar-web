@@ -17,15 +17,24 @@ import { BrandSummary, VehicleSearchParams } from '../../models/catalog.model';
   template: `
     <form class="filterbar" [formGroup]="form" (ngSubmit)="submitFilters()" novalidate>
       <div class="filterbar__controls">
+        <span class="filterbar__label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="7" y1="12" x2="17" y2="12" />
+            <line x1="10" y1="18" x2="14" y2="18" />
+          </svg>
+          Filtros
+        </span>
+
         <select formControlName="brandSlug" aria-label="Filtrar por marca" (change)="submitFilters()">
-          <option value="">Todas as marcas</option>
+          <option value="">Marca</option>
           @for (brand of brands(); track brand.id) {
             <option [value]="brand.slug">{{ brand.name }} ({{ brand.vehicleCount }})</option>
           }
         </select>
 
         <select formControlName="transmission" aria-label="Filtrar por câmbio" (change)="submitFilters()">
-          <option value="">Todos os câmbios</option>
+          <option value="">Câmbio</option>
           <option value="MANUAL">Manual</option>
           <option value="AUTOMATIC">Automático</option>
           <option value="CVT">CVT</option>
@@ -33,14 +42,14 @@ import { BrandSummary, VehicleSearchParams } from '../../models/catalog.model';
         </select>
 
         <select formControlName="maintenanceTier" aria-label="Filtrar por manutenção" (change)="submitFilters()">
-          <option value="">Qualquer manutenção</option>
-          <option value="LOW">Manutenção baixa</option>
-          <option value="MEDIUM">Manutenção média</option>
-          <option value="HIGH">Manutenção alta</option>
+          <option value="">Manutenção</option>
+          <option value="LOW">Baixa</option>
+          <option value="MEDIUM">Média</option>
+          <option value="HIGH">Alta</option>
         </select>
 
         <select formControlName="usageProfile" aria-label="Filtrar por perfil de uso" (change)="submitFilters()">
-          <option value="">Todos os perfis</option>
+          <option value="">Perfil de uso</option>
           <option value="PRIMEIRO_CARRO">Primeiro carro</option>
           <option value="URBANO">Urbano</option>
           <option value="ESTRADA">Estrada</option>
@@ -48,9 +57,11 @@ import { BrandSummary, VehicleSearchParams } from '../../models/catalog.model';
         </select>
 
         <div class="filterbar__sort">
-          <span class="filterbar__sort-label">Ordenar:</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7 15 5 5 5-5M7 9l5-5 5 5" />
+          </svg>
           <select formControlName="sort" aria-label="Ordenar resultados" (change)="submitFilters()">
-            <option value="POPULARITY_DESC">Mais buscados</option>
+            <option value="POPULARITY_DESC">Mais relevantes</option>
             <option value="MAINTENANCE_ASC">Menor manutenção</option>
             <option value="PRICE_ASC">Menor preço FIPE</option>
             <option value="PRICE_DESC">Maior preço FIPE</option>
@@ -72,47 +83,63 @@ import { BrandSummary, VehicleSearchParams } from '../../models/catalog.model';
       display: flex;
       flex-direction: column;
       gap: 8px;
+      width: 100%;
     }
     .filterbar__controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+    }
+    .filterbar__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cc-text-secondary);
+      margin-right: 4px;
     }
     .filterbar select {
-      border: 1px solid var(--cc-border);
-      border-radius: var(--cc-radius-xs);
-      background: var(--cc-surface);
+      border: 1px solid #e3eaf0;
+      border-radius: 10px;
+      background: #ffffff;
       color: var(--cc-text);
       font-family: var(--cc-font-body);
       font-size: 13px;
       font-weight: 600;
-      padding: 8px 12px;
+      padding: 8px 13px;
       cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .filterbar select:hover {
+      border-color: #cbd5e1;
     }
     .filterbar select:focus {
-      outline: 2px solid var(--cc-blue-soft);
+      outline: none;
       border-color: var(--cc-blue-border);
+      box-shadow: 0 0 0 3px var(--cc-blue-soft);
     }
     .filterbar__sort {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding-left: 10px;
-      margin-left: 2px;
-      border-left: 1px solid var(--cc-border);
+      margin-left: auto;
+      color: var(--cc-text-secondary);
     }
-    .filterbar__sort-label {
-      font-size: 12px;
+    .filterbar__sort select {
+      border-color: transparent;
+      background: transparent;
+      padding: 6px 4px;
       font-weight: 700;
-      color: var(--cc-text-muted);
-      white-space: nowrap;
+    }
+    .filterbar__sort select:hover {
+      border-color: #e3eaf0;
+      background: #f8fafc;
     }
     @media (max-width: 720px) {
       .filterbar__sort {
-        padding-left: 0;
         margin-left: 0;
-        border-left: 0;
       }
     }
     .filterbar__reset {

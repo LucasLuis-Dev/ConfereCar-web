@@ -9,7 +9,7 @@ import {
 } from '../../../../core/utils/formatters.util';
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
-import { TransmissionType } from '../../../../shared/models/vehicle-enums.model';
+import { TransmissionType, UsageProfile } from '../../../../shared/models/vehicle-enums.model';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { VehicleCardComponent } from '../../components/vehicle-card/vehicle-card.component';
 import { VehicleFiltersComponent } from '../../components/vehicle-filters/vehicle-filters.component';
@@ -19,22 +19,65 @@ import { VehicleCardSummary, VehicleSearchParams } from '../../models/catalog.mo
 interface BudgetPreset {
   readonly id: string;
   readonly label: string;
-  readonly caption: string;
   readonly minPrice?: number;
   readonly maxPrice?: number;
 }
 
-interface CategoryItem {
+interface ProfileItem {
   readonly id: string;
   readonly label: string;
   readonly icon: string;
   readonly filters: Partial<VehicleSearchParams>;
 }
 
+interface ShowcaseCard {
+  readonly id: string;
+  readonly title: string;
+  readonly fipePriceBrl: number | null;
+  readonly thumbnailUrl: string;
+  readonly brandSlug: string;
+  readonly generationSlug: string;
+}
+
 interface ActiveFilterChip {
   readonly key: string;
   readonly label: string;
 }
+
+const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
+  {
+    id: 'fallback-corolla',
+    title: 'Toyota Corolla',
+    fipePriceBrl: 68900,
+    thumbnailUrl: '/images/cars/corolla-2-0-xei-2013.jpg',
+    brandSlug: 'toyota',
+    generationSlug: 'corolla-2-0-xei-2013',
+  },
+  {
+    id: 'fallback-hb20',
+    title: 'Hyundai HB20',
+    fipePriceBrl: 45900,
+    thumbnailUrl: '/images/cars/hb20-1-0-kappa-2015.jpg',
+    brandSlug: 'hyundai',
+    generationSlug: 'hb20-1-0-kappa-2015',
+  },
+  {
+    id: 'fallback-civic',
+    title: 'Honda Civic',
+    fipePriceBrl: 72500,
+    thumbnailUrl: '/images/cars/civic-2-0-lxr-2015.jpg',
+    brandSlug: 'honda',
+    generationSlug: 'civic-2-0-lxr-2015',
+  },
+  {
+    id: 'fallback-onix',
+    title: 'Chevrolet Onix',
+    fipePriceBrl: 43900,
+    thumbnailUrl: '/images/cars/onix-1-0-spe4-2017.jpg',
+    brandSlug: 'chevrolet',
+    generationSlug: 'onix-1-0-spe4-2017',
+  },
+];
 
 @Component({
   selector: 'cc-catalog-list-page',
@@ -54,16 +97,15 @@ interface ActiveFilterChip {
     <section class="cc-hero-band">
       <div class="cc-container cc-hero-band__inner">
         <h1 class="cc-hero-band__title">
-          Escolha seu usado<br />sem surpresas.
+          Comprar usado<br />sem surpresa.
         </h1>
         <p class="cc-hero-band__subtitle">
-          Raio-X por geração e motorização com defeitos crônicos, cesta de peças confiáveis,
-          Tabela FIPE e checklist interativo no celular.
+          Confira a FIPE, o custo de manutenção e os pontos de atenção antes de fechar negócio.
         </p>
 
         <form class="cc-glass-search" (ngSubmit)="submitHeroSearch()" role="search">
           <label class="cc-glass-search__field">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.3-4.3" />
             </svg>
@@ -71,23 +113,19 @@ interface ActiveFilterChip {
               type="search"
               name="heroQuery"
               [(ngModel)]="heroQuery"
-              placeholder="Marca ou modelo (ex: Onix, Punto)"
-              aria-label="Qual marca ou modelo?"
+              placeholder="Buscar marca ou modelo"
+              aria-label="Buscar marca ou modelo"
             />
           </label>
 
           <span class="cc-glass-search__sep" aria-hidden="true"></span>
 
           <label class="cc-glass-search__field">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="12" y1="1" x2="12" y2="23" />
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-            <select name="heroBudget" [(ngModel)]="heroBudget" aria-label="Faixa de orçamento">
-              <option value="">Qualquer orçamento</option>
+            <select name="heroBudget" [(ngModel)]="heroBudget" aria-label="Faixa de preço">
+              <option value="">Faixa de preço</option>
               <option value="up-to-28k">Até R$ 28 mil</option>
-              <option value="28k-45k">R$ 28k – R$ 45k</option>
-              <option value="45k-60k">R$ 45k – R$ 60k</option>
+              <option value="28k-45k">R$ 28 a 45 mil</option>
+              <option value="45k-60k">R$ 45 a 60 mil</option>
               <option value="above-60k">Acima de R$ 60 mil</option>
             </select>
           </label>
@@ -95,216 +133,158 @@ interface ActiveFilterChip {
           <span class="cc-glass-search__sep" aria-hidden="true"></span>
 
           <label class="cc-glass-search__field">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="5" cy="6" r="2" />
-              <circle cx="12" cy="6" r="2" />
-              <circle cx="19" cy="6" r="2" />
-              <circle cx="5" cy="18" r="2" />
-              <circle cx="12" cy="18" r="2" />
-              <path d="M5 8v8M12 8v8M19 8v4H5" />
-            </svg>
             <select name="heroTransmission" [(ngModel)]="heroTransmission" aria-label="Câmbio">
-              <option value="">Qualquer câmbio</option>
+              <option value="">Câmbio</option>
               <option value="MANUAL">Manual</option>
               <option value="AUTOMATIC">Automático</option>
               <option value="CVT">CVT</option>
             </select>
           </label>
 
-          <button type="submit" class="cc-glass-search__btn">Buscar</button>
+          <span class="cc-glass-search__sep" aria-hidden="true"></span>
+
+          <label class="cc-glass-search__field">
+            <select name="heroProfile" [(ngModel)]="heroProfile" aria-label="Perfil de uso">
+              <option value="">Perfil de uso</option>
+              <option value="PRIMEIRO_CARRO">Primeiro carro</option>
+              <option value="URBANO">Urbano</option>
+              <option value="ESTRADA">Estrada</option>
+              <option value="FAMILIA">Família</option>
+            </select>
+          </label>
+
+          <button type="submit" class="cc-glass-search__btn">Buscar carro</button>
         </form>
 
         <div class="cc-cat-block">
-          <p class="cc-cat-block__label">Principais categorias</p>
-          <div class="cc-cat-strip" role="group" aria-label="Categorias rápidas">
-            @for (cat of categories; track cat.id) {
+          <p class="cc-cat-block__label">Explore por perfil</p>
+          <div class="cc-cat-strip" role="group" aria-label="Explore por perfil">
+            @for (item of profileItems; track item.id) {
               <button
                 type="button"
                 class="cc-cat-item"
-                [class.is-active]="selectedCategoryId() === cat.id"
-                (click)="selectCategory(cat)"
+                [class.is-active]="selectedProfileId() === item.id"
+                (click)="selectProfile(item)"
               >
-                @switch (cat.icon) {
-                  @case ('key') {
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="7.5" cy="15.5" r="4.5" />
-                      <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
+                @switch (item.icon) {
+                  @case ('all') {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 17h14M6 12l2-5h8l2 5M5 12h14v5H5z" />
+                      <circle cx="8" cy="17" r="1.5" />
+                      <circle cx="16" cy="17" r="1.5" />
                     </svg>
                   }
-                  @case ('wallet') {
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
-                      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                  @case ('shield') {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="m9 12 2 2 4-4" />
                     </svg>
                   }
-                  @case ('wrench') {
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  @case ('urban') {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 3v18h18" />
+                      <path d="m7 14 4-4 4 4 5-5" />
                     </svg>
                   }
-                  @case ('auto') {
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v5l3 2" />
-                    </svg>
-                  }
-                  @case ('cvt') {
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                      <path d="M3 3v5h5" />
+                  @case ('road') {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
                     </svg>
                   }
                   @case ('family') {
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                    </svg>
-                  }
-                  @case ('city') {
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="4" y="2" width="16" height="20" rx="2" />
-                      <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" />
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 17h14M6 12l2-5h8l2 5M5 12h14v5H5z" />
+                      <path d="M12 7v5" />
                     </svg>
                   }
                   @default {
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M4 19 8 5h8l4 14" />
-                      <path d="M12 8v3M12 14v3" />
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
                     </svg>
                   }
                 }
-                <span>{{ cat.label }}</span>
+                <span>{{ item.label }}</span>
               </button>
             }
           </div>
         </div>
 
-        @if (featuredVehicles().length > 0) {
-          <div class="cc-showcase-block">
-            <h2 class="cc-showcase-block__title">Mais procurados nos marketplaces</h2>
-            <div class="cc-showcase-grid">
-              @for (car of featuredVehicles(); track car.id) {
-                <a
-                  class="cc-showcase-card"
-                  [routerLink]="['/carros', car.brandSlug, car.generationSlug]"
-                >
-                  @if (car.thumbnailUrl) {
-                    <img
-                      [src]="car.thumbnailUrl"
-                      [alt]="car.brandName + ' ' + car.displayName"
-                      loading="eager"
-                    />
-                  }
-                  <div class="cc-showcase-card__meta">
-                    <div>
-                      <h3 class="cc-showcase-card__name">{{ car.brandName }} {{ car.modelName }}</h3>
-                      <span class="cc-showcase-card__year">{{ car.yearStart }}–{{ car.yearEnd }}</span>
-                    </div>
-                    <span class="cc-showcase-card__fipe">{{ car.fipePriceBrl | brlCurrency }}</span>
-                  </div>
-                </a>
-              }
-            </div>
+        <div class="cc-showcase-block">
+          <div class="cc-showcase-head">
+            <h2 class="cc-showcase-block__title">Modelos mais buscados</h2>
+            <button type="button" class="cc-showcase-head__link" (click)="scrollToModels()">
+              Ver catálogo →
+            </button>
           </div>
-        }
+          <div class="cc-showcase-grid">
+            @for (car of showcaseCards(); track car.id) {
+              <a
+                class="cc-showcase-card"
+                [routerLink]="['/carros', car.brandSlug, car.generationSlug]"
+              >
+                <img [src]="car.thumbnailUrl" [alt]="car.title" loading="eager" />
+                <div class="cc-showcase-card__meta">
+                  <div>
+                    <h3 class="cc-showcase-card__name">{{ car.title }}</h3>
+                    <span class="cc-showcase-card__fipe">
+                      {{ car.fipePriceBrl | brlCurrency }} FIPE
+                    </span>
+                  </div>
+                  <span class="cc-showcase-card__arrow" aria-hidden="true">→</span>
+                </div>
+              </a>
+            }
+          </div>
+        </div>
       </div>
     </section>
 
     <div class="cc-container">
-      <section class="cc-home-section" aria-label="Destaques editoriais">
-        <div class="cc-section-head">
-          <div>
-            <h2>Destaques para decidir rápido</h2>
-            <p>Atalhos curados com base em custo real de manutenção e liquidez.</p>
-          </div>
-        </div>
-
-        <div class="cc-offers-grid">
-          <article class="cc-offer-card">
-            <img
-              class="cc-offer-card__img"
-              src="/images/cars/celta-1-0-vhce-2011.jpg"
-              alt="Chevrolet Celta — locomoção barata até R$ 28 mil"
-              loading="lazy"
-            />
-            <div class="cc-offer-card__body">
-              <p class="cc-offer-card__eyebrow">Locomoção barata</p>
-              <h3 class="cc-offer-card__title">Primeiros carros até R$ 28 mil</h3>
-              <p class="cc-offer-card__desc">
-                Modelos de manutenção simples e peças baratas para rodar gastando pouco.
-              </p>
-              <button
-                type="button"
-                class="cc-btn cc-btn-primary cc-offer-card__btn"
-                (click)="applyHighlight('up-to-28k', { maxPrice: 28000, maintenanceTier: 'LOW', sort: 'PRICE_ASC' })"
-              >
-                Ver econômicos →
-              </button>
-            </div>
-          </article>
-
-          <article class="cc-offer-card">
-            <img
-              class="cc-offer-card__img"
-              src="/images/cars/corolla-2-0-xei-2013.jpg"
-              alt="Toyota Corolla — automáticos e CVT confiáveis"
-              loading="lazy"
-            />
-            <div class="cc-offer-card__body">
-              <p class="cc-offer-card__eyebrow">Conforto sem surpresa</p>
-              <h3 class="cc-offer-card__title">Automáticos e CVT confiáveis</h3>
-              <p class="cc-offer-card__desc">
-                Fuja de automatizados problemáticos com fichas que mostram câmbio e revisão.
-              </p>
-              <button
-                type="button"
-                class="cc-btn cc-btn-primary cc-offer-card__btn"
-                (click)="applyHighlight('automaticos', { transmission: 'AUTOMATIC', sort: 'PRICE_ASC' })"
-              >
-                Ver automáticos →
-              </button>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="cc-home-section budget-section" id="orcamento">
-        <div class="cc-section-head">
+      <section class="cc-budget-strip" id="orcamento" aria-label="Encontre pelo seu orçamento">
+        <div class="cc-budget-strip__info">
+          <span class="cc-budget-strip__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+            </svg>
+          </span>
           <div>
             <h2>Encontre pelo seu orçamento</h2>
-            <p>Filtre modelos compatíveis com o valor disponível à vista.</p>
+            <p>Selecione a faixa de valor à vista</p>
           </div>
         </div>
 
-        <div class="pricepills" role="group" aria-label="Faixas de orçamento">
+        <div class="cc-budget-strip__pills" role="group" aria-label="Faixas de valor à vista">
           @for (preset of budgetPresets; track preset.id) {
             <button
               type="button"
-              class="pricepill"
+              class="cc-budget-pill"
               [class.selected]="selectedBudgetId() === preset.id"
               (click)="selectBudget(preset)"
             >
-              <strong>{{ preset.label }}</strong>
-              <span>{{ preset.caption }}</span>
+              {{ preset.label }}
             </button>
           }
         </div>
       </section>
 
       <section class="cc-home-section catalog-results" id="modelos">
-        <div class="cc-section-head">
-          <div>
-            <h2>Modelos analisados</h2>
-            <p>
-              @if (!facade.loading() && !facade.error()) {
-                {{ facade.totalElements() === 1 ? '1 modelo encontrado' : facade.totalElements() + ' modelos encontrados' }}
-              } @else {
-                Fichas isoladas por geração e motorização
-              }
-            </p>
-          </div>
+        <div class="catalog-head">
+          <h2>Explore os modelos</h2>
+          <p>
+            @if (!facade.loading() && !facade.error()) {
+              <strong>{{ facade.totalElements() }}</strong>
+              {{ facade.totalElements() === 1 ? 'veículo encontrado' : 'veículos encontrados' }}
+            } @else {
+              Fichas isoladas por geração e motorização
+            }
+          </p>
+        </div>
 
+        <div class="catalog-filters">
           <cc-vehicle-filters
             [brands]="facade.brands()"
             [criteria]="facade.criteria()"
@@ -355,88 +335,37 @@ interface ActiveFilterChip {
           </div>
         }
       </section>
-
-      <section class="cc-home-section" aria-label="Checklist pré-compra no celular">
-        <div class="cc-expert-banner">
-          <p class="cc-expert-banner__eyebrow">Na hora da visita</p>
-          <h2 class="cc-expert-banner__title">
-            Leve o checklist pré-compra no celular
-          </h2>
-          <p class="cc-expert-banner__desc">
-            Cada geração tem um roteiro objetivo com pontos de motor, câmbio, suspensão, elétrica e
-            documentação para marcar item por item enquanto avalia o carro.
-          </p>
-          <div class="cc-expert-banner__actions">
-            <a
-              class="cc-btn cc-btn-primary cc-expert-banner__btn"
-              routerLink="/carros/toyota/corolla-2-0-xei-2013/checklist"
-            >
-              Ver checklist de exemplo →
-            </a>
-            <button
-              type="button"
-              class="cc-btn cc-expert-banner__ghost"
-              (click)="scrollToModels()"
-            >
-              Escolher meu modelo
-            </button>
-          </div>
-        </div>
-      </section>
     </div>
   `,
   styles: `
-    .budget-section,
-    .catalog-results {
-      scroll-margin-top: 88px;
+    .catalog-results,
+    #orcamento {
+      scroll-margin-top: 84px;
     }
-    .pricepills {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .pricepill {
-      text-align: left;
-      background: var(--cc-surface);
-      border: 1px solid var(--cc-border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      font-family: var(--cc-font-body);
-      box-shadow: 0 4px 14px rgba(16, 44, 61, 0.03);
-      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
-    }
-    .pricepill strong {
-      font-family: var(--cc-font-display);
-      font-size: 15px;
+    .catalog-head h2 {
+      margin: 0;
+      font-size: 24px;
       font-weight: 800;
-      color: var(--cc-text);
+      letter-spacing: -0.6px;
+      color: #0d2430;
     }
-    .pricepill span {
-      font-size: 12px;
+    .catalog-head p {
+      margin: 3px 0 0;
+      font-size: 13px;
       color: var(--cc-text-muted);
     }
-    .pricepill:hover {
-      border-color: var(--cc-blue-border);
-      transform: translateY(-1px);
+    .catalog-head strong {
+      color: #0d2430;
     }
-    .pricepill.selected {
-      background: var(--cc-blue-soft);
-      border-color: var(--cc-blue-border);
-    }
-    .pricepill.selected strong,
-    .pricepill.selected span {
-      color: var(--cc-blue);
+    .catalog-filters {
+      margin: 14px 0 20px;
     }
     .active-chips {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin: -4px 0 14px;
+      margin: -8px 0 18px;
     }
     .active-chip {
       display: inline-flex;
@@ -476,19 +405,11 @@ interface ActiveFilterChip {
     }
     .cargrid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
     }
-    @media (max-width: 1040px) {
+    @media (max-width: 1000px) {
       .cargrid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-    @media (max-width: 900px) {
-      .cargrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .pricepills {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
@@ -508,67 +429,57 @@ export class CatalogListPage implements OnInit {
   protected heroQuery = '';
   protected heroBudget = '';
   protected heroTransmission = '';
+  protected heroProfile = '';
   protected readonly selectedBudgetId = signal<string | null>(null);
-  protected readonly selectedCategoryId = signal<string | null>(null);
+  protected readonly selectedProfileId = signal<string>('all');
   private readonly cachedFeatured = signal<readonly VehicleCardSummary[]>([]);
-  protected readonly featuredVehicles = computed(() =>
-    this.cachedFeatured().length > 0 ? this.cachedFeatured() : this.facade.vehicles().slice(0, 4),
-  );
+
+  protected readonly showcaseCards = computed<readonly ShowcaseCard[]>(() => {
+    const source =
+      this.cachedFeatured().length > 0
+        ? this.cachedFeatured()
+        : this.facade.vehicles().slice(0, 4);
+
+    if (source.length === 0) {
+      return FALLBACK_SHOWCASE;
+    }
+
+    return source.map((car) => ({
+      id: car.id,
+      title: `${car.brandName} ${car.modelName}`,
+      fipePriceBrl: car.fipePriceBrl,
+      thumbnailUrl: car.thumbnailUrl ?? '/images/cars/corolla-2-0-xei-2013.jpg',
+      brandSlug: car.brandSlug,
+      generationSlug: car.generationSlug,
+    }));
+  });
 
   protected readonly budgetPresets: readonly BudgetPreset[] = [
-    { id: 'up-to-28k', label: 'Até R$ 28 mil', caption: 'Locomoção barata · 1º carro', maxPrice: 28000 },
-    {
-      id: '28k-45k',
-      label: 'R$ 28 mil a R$ 45 mil',
-      caption: 'Bom equilíbrio',
-      minPrice: 28000,
-      maxPrice: 45000,
-    },
-    {
-      id: '45k-60k',
-      label: 'R$ 45 mil a R$ 60 mil',
-      caption: 'Mais conforto',
-      minPrice: 45000,
-      maxPrice: 60000,
-    },
-    {
-      id: 'above-60k',
-      label: 'Acima de R$ 60 mil',
-      caption: 'Seminovos e completos',
-      minPrice: 60000,
-    },
+    { id: 'up-to-28k', label: 'Até R$ 28 mil', maxPrice: 28000 },
+    { id: '28k-45k', label: 'R$ 28 a 45 mil', minPrice: 28000, maxPrice: 45000 },
+    { id: '45k-60k', label: 'R$ 45 a 60 mil', minPrice: 45000, maxPrice: 60000 },
+    { id: 'above-60k', label: 'Acima de R$ 60 mil', minPrice: 60000 },
   ];
 
-  protected readonly categories: readonly CategoryItem[] = [
+  protected readonly profileItems: readonly ProfileItem[] = [
+    { id: 'all', label: 'Todos os modelos', icon: 'all', filters: {} },
     {
       id: 'primeiro-carro',
-      label: '1º Carro',
-      icon: 'key',
-      filters: { usageProfile: 'PRIMEIRO_CARRO', maintenanceTier: 'LOW', sort: 'PRICE_ASC' },
+      label: 'Primeiro carro',
+      icon: 'shield',
+      filters: { usageProfile: 'PRIMEIRO_CARRO', sort: 'PRICE_ASC' },
     },
     {
-      id: 'up-to-28k',
-      label: 'Até R$ 28k',
-      icon: 'wallet',
-      filters: { maxPrice: 28000, maintenanceTier: 'LOW', sort: 'PRICE_ASC' },
+      id: 'urbano',
+      label: 'Urbano',
+      icon: 'urban',
+      filters: { usageProfile: 'URBANO', sort: 'POPULARITY_DESC' },
     },
     {
-      id: 'manutencao-baixa',
-      label: 'Manutenção baixa',
-      icon: 'wrench',
-      filters: { maintenanceTier: 'LOW', sort: 'MAINTENANCE_ASC' },
-    },
-    {
-      id: 'automaticos',
-      label: 'Automáticos',
-      icon: 'auto',
-      filters: { transmission: 'AUTOMATIC', sort: 'PRICE_ASC' },
-    },
-    {
-      id: 'cvt',
-      label: 'CVT',
-      icon: 'cvt',
-      filters: { transmission: 'CVT', sort: 'PRICE_ASC' },
+      id: 'estrada',
+      label: 'Estrada',
+      icon: 'road',
+      filters: { usageProfile: 'ESTRADA', sort: 'POPULARITY_DESC' },
     },
     {
       id: 'familia',
@@ -577,16 +488,10 @@ export class CatalogListPage implements OnInit {
       filters: { usageProfile: 'FAMILIA', sort: 'PRICE_ASC' },
     },
     {
-      id: 'urbano',
-      label: 'Urbano',
-      icon: 'city',
-      filters: { usageProfile: 'URBANO', sort: 'POPULARITY_DESC' },
-    },
-    {
-      id: 'estrada',
-      label: 'Estrada',
-      icon: 'road',
-      filters: { usageProfile: 'ESTRADA', sort: 'POPULARITY_DESC' },
+      id: 'baixa-manutencao',
+      label: 'Baixa manutenção',
+      icon: 'wrench',
+      filters: { maintenanceTier: 'LOW', sort: 'MAINTENANCE_ASC' },
     },
   ];
 
@@ -634,9 +539,9 @@ export class CatalogListPage implements OnInit {
 
   ngOnInit(): void {
     this.seo.updatePage({
-      title: 'ConfereCar — Fichas de Carros Usados, Defeitos Crônicos e Manutenção',
+      title: 'ConfereCar — Comprar usado sem surpresa',
       description:
-        'Descubra o custo real e os defeitos crônicos antes de fechar negócio. Compare por geração, motorização, cesta de peças e FIPE.',
+        'Confira a FIPE, o custo de manutenção e os pontos de atenção antes de fechar negócio.',
     });
 
     this.route.queryParamMap.subscribe((params) => {
@@ -651,7 +556,7 @@ export class CatalogListPage implements OnInit {
   }
 
   protected onFiltersChange(filters: Partial<VehicleSearchParams>): void {
-    this.selectedCategoryId.set(null);
+    this.selectedProfileId.set('all');
     this.facade.applyFilters(filters);
   }
 
@@ -662,9 +567,6 @@ export class CatalogListPage implements OnInit {
       delete next['maxPrice'];
       this.selectedBudgetId.set(null);
       this.heroBudget = '';
-      if (this.selectedCategoryId() === 'up-to-28k') {
-        this.selectedCategoryId.set(null);
-      }
     } else {
       delete next[key];
       if (key === 'q') {
@@ -673,13 +575,16 @@ export class CatalogListPage implements OnInit {
       if (key === 'transmission') {
         this.heroTransmission = '';
       }
-      this.selectedCategoryId.set(null);
+      if (key === 'usageProfile') {
+        this.heroProfile = '';
+      }
+      this.selectedProfileId.set('all');
     }
     this.facade.applyFilters(next as Partial<VehicleSearchParams>);
   }
 
   protected submitHeroSearch(): void {
-    this.selectedCategoryId.set(null);
+    this.selectedProfileId.set('all');
     const preset = this.budgetPresets.find((p) => p.id === this.heroBudget);
     this.selectedBudgetId.set(preset?.id ?? null);
     this.facade.applyFilters({
@@ -687,36 +592,27 @@ export class CatalogListPage implements OnInit {
       minPrice: preset?.minPrice,
       maxPrice: preset?.maxPrice,
       transmission: (this.heroTransmission || undefined) as TransmissionType | undefined,
+      usageProfile: (this.heroProfile || undefined) as UsageProfile | undefined,
     });
     this.scrollToModels();
   }
 
-  protected selectCategory(cat: CategoryItem): void {
-    if (this.selectedCategoryId() === cat.id) {
+  protected selectProfile(item: ProfileItem): void {
+    this.selectedProfileId.set(item.id);
+    if (item.id === 'all') {
       this.resetAll();
       return;
     }
-    this.selectedCategoryId.set(cat.id);
-    this.selectedBudgetId.set(cat.id === 'up-to-28k' ? 'up-to-28k' : null);
-    this.heroBudget = cat.id === 'up-to-28k' ? 'up-to-28k' : '';
-    this.heroTransmission = cat.filters.transmission ?? '';
+    this.selectedBudgetId.set(null);
+    this.heroBudget = '';
+    this.heroTransmission = '';
+    this.heroProfile = item.filters.usageProfile ?? '';
     this.heroQuery = '';
-    this.facade.applyFilters(cat.filters);
-    this.scrollToModels();
-  }
-
-  protected applyHighlight(id: string, filters: Partial<VehicleSearchParams>): void {
-    this.selectedCategoryId.set(id);
-    this.selectedBudgetId.set(id === 'up-to-28k' ? 'up-to-28k' : null);
-    this.heroBudget = id === 'up-to-28k' ? 'up-to-28k' : '';
-    this.heroTransmission = filters.transmission ?? '';
-    this.heroQuery = '';
-    this.facade.applyFilters(filters);
+    this.facade.applyFilters(item.filters);
     this.scrollToModels();
   }
 
   protected selectBudget(preset: BudgetPreset): void {
-    this.selectedCategoryId.set(null);
     if (this.selectedBudgetId() === preset.id) {
       this.selectedBudgetId.set(null);
       this.heroBudget = '';
@@ -740,8 +636,9 @@ export class CatalogListPage implements OnInit {
     this.heroQuery = '';
     this.heroBudget = '';
     this.heroTransmission = '';
+    this.heroProfile = '';
     this.selectedBudgetId.set(null);
-    this.selectedCategoryId.set(null);
+    this.selectedProfileId.set('all');
     this.facade.resetFilters();
   }
 }
