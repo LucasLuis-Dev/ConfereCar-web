@@ -94,7 +94,8 @@ import { VehicleCardSummary } from '../../models/catalog.model';
     .carcard {
       background: var(--cc-surface);
       border: 1px solid var(--cc-border);
-      border-radius: 15px;
+      border-radius: 18px;
+      box-shadow: 0 6px 22px rgba(16, 44, 61, 0.05);
       overflow: hidden;
       display: flex;
       flex-direction: column;

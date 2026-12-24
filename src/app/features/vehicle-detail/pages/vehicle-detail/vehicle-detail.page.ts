@@ -40,6 +40,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <div class="cc-container cc-page-pad">
     @if (facade.loading()) {
       <cc-spinner label="Carregando Raio-X completo..." />
     } @else if (facade.error()) {
@@ -253,6 +254,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
         </section>
       </article>
     }
+    </div>
   `,
   styles: `
     .detail-top {

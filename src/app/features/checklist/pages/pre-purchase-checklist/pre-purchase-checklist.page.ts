@@ -13,6 +13,7 @@ import { ChecklistFacade } from '../../facades/checklist.facade';
   imports: [RouterLink, SpinnerComponent, EmptyStateComponent, ChecklistGroupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <div class="cc-container cc-page-pad">
     @if (facade.loading()) {
       <cc-spinner label="Carregando checklist..." />
     } @else if (facade.error()) {
@@ -69,6 +70,7 @@ import { ChecklistFacade } from '../../facades/checklist.facade';
         }
       </div>
     }
+    </div>
   `,
   styles: `
     .checkhero {

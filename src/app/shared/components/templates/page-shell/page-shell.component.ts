@@ -11,9 +11,7 @@ import { NavbarComponent } from '../../organisms/navbar/navbar.component';
     <div class="cc-shell">
       <cc-navbar />
       <main class="cc-shell__main">
-        <div class="cc-container">
-          <ng-content />
-        </div>
+        <ng-content />
       </main>
       <cc-footer />
     </div>
@@ -26,7 +24,6 @@ import { NavbarComponent } from '../../organisms/navbar/navbar.component';
     }
     .cc-shell__main {
       flex: 1;
-      padding: 28px 0 40px;
     }
   `,
 })

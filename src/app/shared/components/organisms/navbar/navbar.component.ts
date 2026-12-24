@@ -128,15 +128,34 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
       margin-left: auto;
     }
     .navlinks a {
+      position: relative;
+      padding: 6px 0;
       font-size: 13.5px;
       font-weight: 600;
       color: var(--cc-text-secondary);
       white-space: nowrap;
       transition: color 0.15s ease;
     }
+    .navlinks a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--cc-primary);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.18s ease;
+    }
     .navlinks a:hover,
     .navlinks a.is-active {
       color: var(--cc-primary);
+    }
+    .navlinks a:hover::after,
+    .navlinks a.is-active::after {
+      transform: scaleX(1);
     }
     @media (max-width: 900px) {
       .navlinks {
