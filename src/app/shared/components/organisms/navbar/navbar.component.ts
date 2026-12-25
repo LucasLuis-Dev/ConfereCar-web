@@ -51,6 +51,7 @@ import { filter } from 'rxjs';
             Mais buscados
           </a>
           <a routerLink="/guia-de-compra">Guia de compra</a>
+          <a routerLink="/guia-de-motores">Guia de motores</a>
         </nav>
       </div>
     </header>

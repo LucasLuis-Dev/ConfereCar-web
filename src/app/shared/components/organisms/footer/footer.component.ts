@@ -30,6 +30,7 @@ import { Router, RouterLink } from '@angular/router';
             <h3>Explorar</h3>
             <a routerLink="/">Descobrir modelos</a>
             <a routerLink="/guia-de-compra">Guia de compra</a>
+            <a routerLink="/guia-de-motores">Guia de motores</a>
             <a routerLink="/" fragment="orcamento" (click)="scrollIfHome($event, 'orcamento')">Por orçamento</a>
             <a routerLink="/" fragment="modelos" (click)="scrollIfHome($event, 'modelos')">Mais buscados</a>
             <a routerLink="/" fragment="canais" (click)="scrollIfHome($event, 'canais')">Canais recomendados</a>
