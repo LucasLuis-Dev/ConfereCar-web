@@ -1,7 +1,8 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
+import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 
 interface NavStep {
   readonly id: string;
@@ -19,7 +20,7 @@ interface SourceVideo {
 @Component({
   selector: 'cc-buying-guide-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, BrlCurrencyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cc-detail-page">
@@ -58,8 +59,8 @@ interface SourceVideo {
 
           <div class="cc-guide-hero__meta">
             <span>8 etapas práticas</span>
+            <span>Simuladores interativos</span>
             <span>5 vídeos de referência</span>
-            <span>Do planejamento à pós-compra</span>
           </div>
         </header>
 
@@ -118,6 +119,70 @@ interface SourceVideo {
                     documentação e uma revisão inicial.
                   </p>
                 </article>
+              </div>
+              <div class="cc-guide-calc" aria-label="Calculadora de orçamento real">
+                <div class="cc-guide-calc__head">
+                  <div>
+                    <h3>Calculadora de orçamento real</h3>
+                    <p>Informe quanto você tem disponível e veja quanto reservar antes de procurar o carro.</p>
+                  </div>
+                  <strong class="cc-guide-calc__badge">{{ availableCash() | brlCurrency }}</strong>
+                </div>
+
+                <div class="cc-guide-calc__controls">
+                  <div class="cc-guide-calc__slider-row">
+                    <label for="cc-cash-range" class="cc-guide-calc__label">Valor total disponível</label>
+                    <input
+                      id="cc-cash-range"
+                      type="range"
+                      class="cc-guide-calc__range"
+                      min="15000"
+                      max="120000"
+                      step="1000"
+                      [value]="availableCash()"
+                      (input)="onAvailableCashChange($event)"
+                    />
+                    <div class="cc-guide-calc__bounds">
+                      <span>R$ 15 mil</span>
+                      <span>R$ 120 mil</span>
+                    </div>
+                  </div>
+                  <div class="cc-guide-calc__pills" role="group" aria-label="Valores rápidos">
+                    @for (preset of cashPresets; track preset.value) {
+                      <button
+                        type="button"
+                        class="cc-guide-calc__pill"
+                        [class.is-active]="availableCash() === preset.value"
+                        (click)="availableCash.set(preset.value)"
+                      >
+                        {{ preset.label }}
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <div class="cc-guide-calc__results">
+                  <div class="cc-guide-calc__metric cc-guide-calc__metric--highlight">
+                    <span>Teto sugerido para o carro</span>
+                    <strong>{{ carPriceCeiling() | brlCurrency }}</strong>
+                    <small>90% da verba disponível</small>
+                  </div>
+                  <div class="cc-guide-calc__metric">
+                    <span>Documentação e transferência</span>
+                    <strong>{{ docReserve() | brlCurrency }}</strong>
+                    <small>Estimativa de 3% (vistoria e taxas)</small>
+                  </div>
+                  <div class="cc-guide-calc__metric">
+                    <span>1ª revisão preventiva</span>
+                    <strong>{{ maintenanceReserve() | brlCurrency }}</strong>
+                    <small>Estimativa de 7% (óleos, filtros e desgaste)</small>
+                  </div>
+                </div>
+
+                <p class="cc-guide-calc__note">
+                  Valores estimados para planejamento inicial. Em modelos mais antigos ou com
+                  histórico incompleto, vale aumentar a reserva de manutenção.
+                </p>
               </div>
               <div class="cc-guide-rule">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -180,6 +245,95 @@ interface SourceVideo {
                   <span>Preço negociado à vista, taxas e reajustes do consórcio ou CET do financiamento.</span>
                 </div>
               </div>
+              <div class="cc-guide-calc" aria-label="Simulador comparativo de pagamento">
+                <div class="cc-guide-calc__head">
+                  <div>
+                    <h3>Simulador ilustrativo: quanto você paga no final</h3>
+                    <p>Compare o impacto da entrada e do prazo no custo total de um carro do mesmo valor.</p>
+                  </div>
+                  <strong class="cc-guide-calc__badge">{{ simCarPrice() | brlCurrency }}</strong>
+                </div>
+
+                <div class="cc-guide-calc__controls">
+                  <div class="cc-guide-calc__slider-row">
+                    <label for="cc-sim-price" class="cc-guide-calc__label">Valor do carro desejado</label>
+                    <input
+                      id="cc-sim-price"
+                      type="range"
+                      class="cc-guide-calc__range"
+                      min="20000"
+                      max="120000"
+                      step="1000"
+                      [value]="simCarPrice()"
+                      (input)="onSimCarPriceChange($event)"
+                    />
+                    <div class="cc-guide-calc__bounds">
+                      <span>R$ 20 mil</span>
+                      <span>R$ 120 mil</span>
+                    </div>
+                  </div>
+                  <div class="cc-guide-calc__pill-groups">
+                    <div>
+                      <span class="cc-guide-calc__label">Entrada (financiamento)</span>
+                      <div class="cc-guide-calc__pills" role="group" aria-label="Percentual de entrada">
+                        @for (pct of downPaymentOptions; track pct) {
+                          <button
+                            type="button"
+                            class="cc-guide-calc__pill"
+                            [class.is-active]="simDownPaymentPct() === pct"
+                            (click)="simDownPaymentPct.set(pct)"
+                          >
+                            {{ pct }}%
+                          </button>
+                        }
+                      </div>
+                    </div>
+                    <div>
+                      <span class="cc-guide-calc__label">Prazo</span>
+                      <div class="cc-guide-calc__pills" role="group" aria-label="Prazo em meses">
+                        @for (months of termOptions; track months) {
+                          <button
+                            type="button"
+                            class="cc-guide-calc__pill"
+                            [class.is-active]="simMonths() === months"
+                            (click)="simMonths.set(months)"
+                          >
+                            {{ months }}x
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cc-guide-calc__results">
+                  <div class="cc-guide-calc__metric cc-guide-calc__metric--highlight">
+                    <span>À vista</span>
+                    <strong>{{ simCarPrice() | brlCurrency }}</strong>
+                    <small>Parcela: sem parcelas · Custo extra: R$ 0,00</small>
+                  </div>
+                  <div class="cc-guide-calc__metric">
+                    <span>Consórcio ({{ simMonths() }}x)</span>
+                    <strong>{{ consortiumTotal() | brlCurrency }}</strong>
+                    <small>
+                      {{ consortiumMonthly() | brlCurrency }}/mês · +{{ consortiumExtra() | brlCurrency }} em taxas
+                    </small>
+                  </div>
+                  <div class="cc-guide-calc__metric cc-guide-calc__metric--warn">
+                    <span>Financiamento ({{ simMonths() }}x)</span>
+                    <strong>{{ financingTotal() | brlCurrency }}</strong>
+                    <small>
+                      {{ financingMonthly() | brlCurrency }}/mês (ent. {{ downPaymentAmount() | brlCurrency }}) · +{{ financingExtra() | brlCurrency }} em juros
+                    </small>
+                  </div>
+                </div>
+
+                <p class="cc-guide-calc__note">
+                  Simulação ilustrativa: financiamento na Tabela Price com taxa de 1,99% a.m. (sem
+                  IOF e tarifas); consórcio com 18% de taxa administrativa e 2% de fundo de reserva
+                  (sem reajustes anuais da carta). Sempre compare o CET real no contrato.
+                </p>
+              </div>
             </section>
 
             <section class="cc-guide-step" id="etapa-03">
@@ -223,6 +377,29 @@ interface SourceVideo {
                   </p>
                 </article>
               </div>
+              <details class="cc-guide-details">
+                <summary>Ver exemplos práticos de câmbios no mercado brasileiro</summary>
+                <div class="cc-guide-details__grid">
+                  <div>
+                    <h4 class="cc-guide-details__heading cc-guide-details__heading--warn">Exigem atenção redobrada</h4>
+                    <ul class="cc-guide-details__list">
+                      <li><strong>PowerShift (Ford):</strong> dupla embreagem a seco; histórico de desgaste, trepidação e reparos caros em módulos.</li>
+                      <li><strong>Dualogic / GSR (Fiat):</strong> automatizado monoembreagem; pode dar trancos e exige atenção ao atuador e acumulador.</li>
+                      <li><strong>i-Motion (VW):</strong> automatizado monoembreagem; demanda diagnóstico do robô e calibração periódica.</li>
+                      <li><strong>Easytronic (Chevrolet):</strong> automatizado antigo; peças e mão de obra especializada são mais escassas.</li>
+                      <li><strong>AL4 / AT8 (Peugeot e Citroën):</strong> automático de 4 marchas sensível à temperatura e às solenoides se o fluido foi negligenciado.</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 class="cc-guide-details__heading cc-guide-details__heading--ok">Reputação mais sólida (com revisão em dia)</h4>
+                    <ul class="cc-guide-details__list">
+                      <li><strong>Manuais tradicionais (MQ200 VW, GM, Fire):</strong> manutenção mais barata, peças abundantes e menor risco de surpresa.</li>
+                      <li><strong>Automáticos Aisin de 6 marchas:</strong> presentes em diversos modelos populares; confiáveis quando o fluido é trocado no prazo.</li>
+                      <li><strong>CVT (Honda, Toyota e Nissan):</strong> suaves e econômicos no uso urbano; exigem fluido específico e respeito ao intervalo de troca.</li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
               <div class="cc-guide-links">
                 <a class="cc-guide-link" href="https://youtu.be/rQj6ooKC0sc" target="_blank" rel="noopener noreferrer">
                   Ver comparativo de câmbios →
@@ -287,6 +464,16 @@ interface SourceVideo {
                   </p>
                 </article>
               </div>
+              <details class="cc-guide-details">
+                <summary>Sinais de anúncio suspeito na OLX e Marketplace</summary>
+                <ul class="cc-guide-details__list cc-guide-details__list--spaced">
+                  <li><strong>Preço 20% a 30% abaixo da FIPE:</strong> na maioria das vezes esconde golpe, sinistro grave, leilão ou dívidas impagáveis.</li>
+                  <li><strong>Fotos à noite ou com o carro molhado:</strong> truques comuns para disfarçar riscos, verniz queimado e diferenças de tonalidade na pintura.</li>
+                  <li><strong>Placa coberta ou recusa em informar dados:</strong> impede consultas básicas de débitos, restrições e histórico antes da visita.</li>
+                  <li><strong>Frases evasivas:</strong> desconfie de quem escreve "não aceito vistoria cautelar", "não levo no mecânico" ou "dispenso perguntas".</li>
+                  <li><strong>Descrição genérica ou copiada:</strong> textos vagos sem detalhes de manutenção recente costumam indicar revenda informal ou anúncio clonado.</li>
+                </ul>
+              </details>
               <div class="cc-guide-links">
                 <a class="cc-guide-link" href="https://veiculos.fipe.org.br/" target="_blank" rel="noopener noreferrer">
                   Consultar a FIPE oficial →
@@ -338,6 +525,45 @@ interface SourceVideo {
                   </p>
                 </article>
               </div>
+              <div class="cc-guide-scam-box" aria-label="Golpes mais comuns na compra de usados">
+                <div class="cc-guide-scam-box__head">
+                  <span class="cc-guide-scam-badge">Atenção a fraudes</span>
+                  <h3>Golpes mais comuns na compra de usados</h3>
+                  <p>Mesmo com o carro aparentemente bom, falhas no jeito de negociar podem custar o valor inteiro.</p>
+                </div>
+                <div class="cc-guide-scam-grid">
+                  <article class="cc-guide-scam-item">
+                    <h4>Golpe do intermediário</h4>
+                    <p>
+                      Um golpista clona o anúncio mais barato e faz comprador e vendedor real
+                      conversarem separados. Pergunte sempre quem é o dono e se o valor combinado
+                      é o mesmo antes de pagar.
+                    </p>
+                  </article>
+                  <article class="cc-guide-scam-item">
+                    <h4>Sinal antecipado via Pix</h4>
+                    <p>
+                      Nunca transfira reserva para "segurar" o carro antes de ver o veículo
+                      pessoalmente, checar a documentação e confirmar a identidade do vendedor.
+                    </p>
+                  </article>
+                  <article class="cc-guide-scam-item">
+                    <h4>Pagamento em conta de terceiro</h4>
+                    <p>
+                      Histórias de "dívida com primo" ou "conta do sócio" são o alerta clássico.
+                      Pague apenas na conta do titular que consta no documento do veículo.
+                    </p>
+                  </article>
+                  <article class="cc-guide-scam-item">
+                    <h4>Anúncio clonado e urgência artificial</h4>
+                    <p>
+                      Pressão para fechar "ainda hoje porque há outro interessado" serve para
+                      impedir pesquisa. Desconfie de preços muito abaixo e confira as fotos em
+                      busca de duplicidade.
+                    </p>
+                  </article>
+                </div>
+              </div>
               <div class="cc-guide-links">
                 <a class="cc-guide-link" href="https://youtu.be/UsMnP3VKmJE" target="_blank" rel="noopener noreferrer">
                   Ver exemplos no vídeo →
@@ -386,6 +612,29 @@ interface SourceVideo {
                   </p>
                 </article>
               </div>
+              <details class="cc-guide-details">
+                <summary>Roteiro prático de inspeção no motor frio e test-drive</summary>
+                <div class="cc-guide-details__grid">
+                  <div>
+                    <h4 class="cc-guide-details__heading">Antes de ligar (motor frio)</h4>
+                    <ul class="cc-guide-details__list">
+                      <li><strong>Reservatório de arrefecimento:</strong> procure água limpa com aditivo; ferrugem espessa ou vestígio de óleo indicam descuido ou junta queimada.</li>
+                      <li><strong>Tampa de óleo:</strong> borra clara pastosa ("maionese") sinaliza possível mistura de água e óleo no motor.</li>
+                      <li><strong>Vidros e etiquetas:</strong> confira se os vidros mantêm a gravação original da montadora e o mesmo padrão de numeração.</li>
+                      <li><strong>Data DOT dos pneus:</strong> os 4 dígitos mostram semana e ano de fabricação (ex.: semana 24 de 2022). Pneus muito velhos ressecam mesmo com sulco.</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 class="cc-guide-details__heading">Na partida e no test-drive</h4>
+                    <ul class="cc-guide-details__list">
+                      <li><strong>Luzes do painel:</strong> injeção, ABS e airbag devem acender ao girar a chave e apagar após a partida (não aceite luz sempre apagada ou fixa).</li>
+                      <li><strong>Escapamento:</strong> fumaça azulada (queima de óleo) ou branca densa contínua merece investigação mecânica antes de negociar.</li>
+                      <li><strong>Embreagem e engates:</strong> teste saídas em subida e trocas rápidas; pedal alto demais, patinação ou engates raspando indicam desgaste.</li>
+                      <li><strong>Freios e direção:</strong> em pista reta e segura, note se o carro puxa para algum lado ou se o volante vibra ao frear.</li>
+                    </ul>
+                  </div>
+                </div>
+              </details>
               <div class="cc-guide-links">
                 <a class="cc-guide-link" routerLink="/carros/toyota/corolla-2-0-xei-2013/checklist">
                   Abrir checklist de exemplo →
@@ -423,6 +672,34 @@ interface SourceVideo {
                     velas, freios, pneus e arrefecimento. Guarde as notas de manutenção.
                   </p>
                 </article>
+              </div>
+              <div class="cc-guide-checks-box" aria-label="Consultas oficiais antes de transferir o dinheiro">
+                <div class="cc-guide-checks-box__head">
+                  <h3>Consultas oficiais antes de transferir o dinheiro</h3>
+                  <p>Confira estas fontes gratuitas e etapas obrigatórias antes de concluir o pagamento.</p>
+                </div>
+                <div class="cc-guide-checks-list">
+                  <div class="cc-guide-checks-row">
+                    <strong>Carteira Digital de Trânsito (CDT) / Senatran</strong>
+                    <span>Valide dados do veículo, existência de restrições, histórico de propriedade e acompanhe a comunicação de venda digital.</span>
+                  </div>
+                  <div class="cc-guide-checks-row">
+                    <strong>Detran do estado</strong>
+                    <span>Consulte IPVA, licenciamento, multas em aberto e débitos municipais ou estaduais vinculados à placa e ao Renavam.</span>
+                  </div>
+                  <div class="cc-guide-checks-row">
+                    <strong>Portal de Recalls (Senatran)</strong>
+                    <span>Verifique pelo chassi se existem campanhas de recall pendentes em segurança (airbags, freios ou elétrica).</span>
+                  </div>
+                  <div class="cc-guide-checks-row">
+                    <strong>Gravame, alienação e Renajud</strong>
+                    <span>Confirme se o carro está quitado (sem alienação fiduciária) e livre de bloqueio judicial antes de assinar qualquer documento.</span>
+                  </div>
+                  <div class="cc-guide-checks-row">
+                    <strong>ATPV-e e vistoria de transferência</strong>
+                    <span>Emita a Autorização para Transferência de Propriedade do Veículo (ATPV-e), faça a vistoria em empresa credenciada e conclua o registro no prazo do Detran.</span>
+                  </div>
+                </div>
               </div>
               <div class="cc-guide-links">
                 <a class="cc-guide-link" href="https://youtu.be/UsMnP3VKmJE" target="_blank" rel="noopener noreferrer">
@@ -483,6 +760,55 @@ export class BuyingGuidePage implements OnInit {
 
   protected readonly activeStep = signal('etapa-01');
 
+  protected readonly cashPresets = [
+    { value: 25000, label: 'R$ 25 mil' },
+    { value: 40000, label: 'R$ 40 mil' },
+    { value: 60000, label: 'R$ 60 mil' },
+    { value: 80000, label: 'R$ 80 mil' },
+  ] as const;
+
+  protected readonly availableCash = signal(40000);
+  protected readonly docReserve = computed(() => Math.round(this.availableCash() * 0.03));
+  protected readonly maintenanceReserve = computed(() => Math.round(this.availableCash() * 0.07));
+  protected readonly carPriceCeiling = computed(() =>
+    Math.max(0, this.availableCash() - this.docReserve() - this.maintenanceReserve()),
+  );
+
+  protected readonly downPaymentOptions = [0, 20, 30, 40] as const;
+  protected readonly termOptions = [36, 48, 60] as const;
+
+  protected readonly simCarPrice = signal(45000);
+  protected readonly simDownPaymentPct = signal(20);
+  protected readonly simMonths = signal(48);
+
+  protected readonly downPaymentAmount = computed(() =>
+    Math.round(this.simCarPrice() * (this.simDownPaymentPct() / 100)),
+  );
+  protected readonly financedPrincipal = computed(() =>
+    Math.max(0, this.simCarPrice() - this.downPaymentAmount()),
+  );
+  protected readonly financingMonthly = computed(() => {
+    const principal = this.financedPrincipal();
+    if (principal === 0) {
+      return 0;
+    }
+    const r = 0.0199;
+    const n = this.simMonths();
+    return Math.round((principal * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1));
+  });
+  protected readonly financingTotal = computed(
+    () => this.downPaymentAmount() + this.financingMonthly() * this.simMonths(),
+  );
+  protected readonly financingExtra = computed(() =>
+    Math.max(0, this.financingTotal() - this.simCarPrice()),
+  );
+
+  protected readonly consortiumTotal = computed(() => Math.round(this.simCarPrice() * 1.2));
+  protected readonly consortiumMonthly = computed(() =>
+    Math.round(this.consortiumTotal() / this.simMonths()),
+  );
+  protected readonly consortiumExtra = computed(() => this.consortiumTotal() - this.simCarPrice());
+
   protected readonly navSteps: readonly NavStep[] = [
     { id: 'etapa-01', num: '01', label: 'Planejamento e orçamento' },
     { id: 'etapa-02', num: '02', label: 'Formas de pagamento' },
@@ -538,5 +864,19 @@ export class BuyingGuidePage implements OnInit {
   protected scrollTo(id: string): void {
     this.activeStep.set(id);
     this.document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  protected onAvailableCashChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isNaN(value)) {
+      this.availableCash.set(value);
+    }
+  }
+
+  protected onSimCarPriceChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isNaN(value)) {
+      this.simCarPrice.set(value);
+    }
   }
 }
