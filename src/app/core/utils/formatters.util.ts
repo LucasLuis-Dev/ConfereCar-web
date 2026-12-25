@@ -16,14 +16,14 @@ const brlFormatter = new Intl.NumberFormat('pt-BR', {
 
 export function formatBrl(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
-    return '—';
+    return '-';
   }
   return brlFormatter.format(value);
 }
 
 export function formatKmL(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
-    return '—';
+    return '-';
   }
   return `${value.toFixed(1).replace('.', ',')} km/L`;
 }

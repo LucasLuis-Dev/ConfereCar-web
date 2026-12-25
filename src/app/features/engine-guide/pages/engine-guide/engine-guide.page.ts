@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
 
-type SyncType = 'CHAIN' | 'BELT';
+type SyncType = 'CHAIN' | 'BELT' | 'WET_BELT';
 
 interface NavStep {
   readonly id: string;
@@ -71,7 +71,7 @@ interface EngineRow {
 
           <div class="cc-guide-hero__meta">
             <span>7 grupos de montadoras</span>
-            <span>16 famílias de motores</span>
+            <span>28 famílias de motores</span>
             <span>Sincronismo, prós e crônicos</span>
           </div>
         </header>
@@ -106,12 +106,23 @@ interface EngineRow {
                 <div>
                   <h2>Volkswagen</h2>
                   <p>
-                    Duas gerações bem diferentes dividem os anúncios de Gol, Fox, Voyage, Polo e
-                    compactos da marca. O ano-modelo costuma definir qual família está sob o capô.
+                    Dos clássicos motores AP aos modernos EA211, o ano-modelo e a versão definem
+                    bem o perfil de manutenção de Gol, Fox, Voyage, Polo e Golf.
                   </p>
                 </div>
               </div>
               <div class="cc-guide-cards">
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>AP (1.6, 1.8 e 2.0 8V)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--belt">Correia dentada</span>
+                  </div>
+                  <p class="cc-engine-models">Gol Quadrado/Bola/G3, Parati, Saveiro, Santana</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> lenda da mecânica brasileira, super robusto, fácil de reparar e peças baratíssimas.</li>
+                    <li><strong>Atenção / crônicos:</strong> idade avançada dos carros, vazamentos em retentores e tampa de válvulas, carburador/injeção antiga e troca da correia dentada.</li>
+                  </ul>
+                </article>
                 <article class="cc-guide-card">
                   <div class="cc-engine-card__top">
                     <h3>EA111 (1.0 e 1.6 8V)</h3>
@@ -121,6 +132,17 @@ interface EngineRow {
                   <ul class="cc-engine-points">
                     <li><strong>Pontos fortes:</strong> bom torque em baixa no 1.6, peças baratas e qualquer oficina conhece bem.</li>
                     <li><strong>Atenção / crônicos:</strong> sensível a óleo fora da especificação (borra e desgaste prematuro de comando, tuchos e bronzinas), válvula antichama e bobina.</li>
+                  </ul>
+                </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>EA113 (2.0 8V aspirado)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--belt">Correia dentada</span>
+                  </div>
+                  <p class="cc-engine-models">Jetta 2.0, Golf 2.0, Bora, New Beetle</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> simples, extremamente confiável e durável em relação a motores turbo mais complexos da mesma época.</li>
+                    <li><strong>Atenção / crônicos:</strong> consumo alto na cidade, bobina e cabos de vela, além da troca preventiva da correia dentada e bomba d'água.</li>
                   </ul>
                 </article>
                 <article class="cc-guide-card">
@@ -155,8 +177,8 @@ interface EngineRow {
                 <div>
                   <h2>Ford</h2>
                   <p>
-                    Dos populares robustos de corrente de comando aos compactos mais modernos de
-                    bloco em alumínio, cuidar do sistema de arrefecimento é o segredo na Ford.
+                    Dos populares robustos de corrente aos compactos de três cilindros com correia
+                    banhada a óleo, cuidar de arrefecimento e especificação de óleo é essencial.
                   </p>
                 </div>
               </div>
@@ -183,6 +205,28 @@ interface EngineRow {
                     <li><strong>Atenção / crônicos:</strong> troca preventiva de correia dentada com esticador/bomba d'água e verificação de coxins de motor e mangueiras de arrefecimento.</li>
                   </ul>
                 </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>Ti-VCT / Dragon (1.0 e 1.5 3 cil.)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--wet">Correia banhada a óleo</span>
+                  </div>
+                  <p class="cc-engine-models">Ka 1.0 (2015+), Ka e EcoSport 1.5 Dragon (2018+)</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> ótimo consumo de combustível, bom desempenho urbano e respostas rápidas em baixa.</li>
+                    <li><strong>Atenção / crônicos:</strong> exige rigorosamente óleo 5W-20 na norma Ford para não deteriorar a correia banhada a óleo e entupir o pescador.</li>
+                  </ul>
+                </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>Duratec (2.0 16V)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--chain">Corrente de comando</span>
+                  </div>
+                  <p class="cc-engine-models">Focus 2.0, EcoSport 2.0, Fusion antigo</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> ótimo fôlego na estrada, corrente de comando e conjunto mecânico muito durável.</li>
+                    <li><strong>Atenção / crônicos:</strong> consumo mais elevado, coxim hidráulico do motor e atenção aos bicos e corpo de borboleta.</li>
+                  </ul>
+                </article>
               </div>
               <div class="cc-guide-rule">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -191,9 +235,9 @@ interface EngineRow {
                   <path d="M12 16h.01" />
                 </svg>
                 <span>
-                  <strong>Regra de ouro (Zetec Rocam):</strong> inspecione o reservatório de água,
-                  procure ferrugem ou vazamentos na válvula termostática e prefira unidades que já
-                  usam aditivo e carcaça de alumínio.
+                  <strong>Regra de ouro (Zetec Rocam e Ti-VCT):</strong> no Rocam, inspecione
+                  ferrugem e a carcaça da válvula termostática; no 1.0/1.5 3 cilindros, só compre
+                  com histórico comprovado de óleo na norma Ford.
                 </span>
               </div>
             </section>
@@ -205,7 +249,7 @@ interface EngineRow {
                   <h2>Renault</h2>
                   <p>
                     As famílias antigas da Renault são conhecidas pela durabilidade mecânica em
-                    uso severo — desde que o sincronismo e o ajuste de válvulas sejam respeitados.
+                    uso severo, desde que o sincronismo e o ajuste de válvulas sejam respeitados.
                   </p>
                 </div>
               </div>
@@ -263,8 +307,9 @@ interface EngineRow {
                 <div>
                   <h2>Chevrolet (GM)</h2>
                   <p>
-                    As famílias I e II equiparam décadas de carros da Chevrolet no Brasil. São
-                    projetos simples, com farta oferta de peças e manutenção previsível.
+                    Dos populares Família I e II aos modernos Ecotec e CSS Prime, a atenção muda
+                    bastante entre os modelos antigos de correia seca e os mais novos de correia
+                    banhada a óleo.
                   </p>
                 </div>
               </div>
@@ -291,6 +336,28 @@ interface EngineRow {
                     <li><strong>Atenção / crônicos:</strong> consumo elevado, vazamentos de óleo na tampa/cárter e atenção redobrada à correia dentada nas versões 16V.</li>
                   </ul>
                 </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>Ecotec (1.4 Turbo, 1.6 e 1.8 16V)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--belt">Correia dentada</span>
+                  </div>
+                  <p class="cc-engine-models">Cruze, Sonic, Tracker</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> excelente rendimento, desempenho muito forte no 1.4 Turbo e bom nível de refinamento.</li>
+                    <li><strong>Atenção / crônicos:</strong> no 1.6/1.8 aspirado, atenção ao trocador de calor de óleo e tampa de válvulas (PCV); no 1.4T, cuide de arrefecimento e combustível.</li>
+                  </ul>
+                </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>CSS Prime (1.0 12V e Turbo)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--wet">Correia banhada a óleo</span>
+                  </div>
+                  <p class="cc-engine-models">Onix e Onix Plus (2020+), Tracker 1.0/1.2 Turbo</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> baixíssimo consumo, bom desempenho nas versões Turbo e conjunto muito moderno para uso diário.</li>
+                    <li><strong>Atenção / crônicos:</strong> exige estritamente óleo Dexos 1 Gen 2/3; óleo fora da norma degrada a correia banhada a óleo e compromete a lubrificação.</li>
+                  </ul>
+                </article>
               </div>
               <div class="cc-guide-rule">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -299,9 +366,9 @@ interface EngineRow {
                   <path d="M12 16h.01" />
                 </svg>
                 <span>
-                  <strong>Regra de ouro (GM Família I e II):</strong> se não houver comprovante
-                  recente da troca da correia dentada e do esticador, inclua o serviço na revisão
-                  imediata e verifique vazamentos na tampa de válvulas.
+                  <strong>Regra de ouro (GM):</strong> nos Família I e II, troque a correia dentada
+                  se não houver comprovante recente; no Onix/Tracker CSS Prime, exija notas de
+                  troca de óleo comprovando uso de Dexos 1.
                 </span>
               </div>
             </section>
@@ -312,12 +379,23 @@ interface EngineRow {
                 <div>
                   <h2>Fiat</h2>
                   <p>
-                    Os motores Fire dominam o mercado de entrada pelo baixo custo de reparo, enquanto
-                    os E.torQ entregam simplicidade de corrente nos modelos maiores e SUVs.
+                    Dos históricos Fiasa aos Fire, E.torQ e modernos Firefly, a marca oferece opções
+                    com baixíssimo custo de manutenção e mecânica bem difundida.
                   </p>
                 </div>
               </div>
               <div class="cc-guide-cards">
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>Fiasa (1.0 e 1.5 8V)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--belt">Correia dentada</span>
+                  </div>
+                  <p class="cc-engine-models">Uno Mille antigo, Palio 1ª ger., Fiorino, Siena antigos</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> extremamente simples, robusto e muito barato para manter em carros de entrada mais antigos.</li>
+                    <li><strong>Atenção / crônicos:</strong> carros já com bastante uso; confira vazamentos, folgas de câmbio, arrefecimento enferrujado e estado da correia dentada.</li>
+                  </ul>
+                </article>
                 <article class="cc-guide-card">
                   <div class="cc-engine-card__top">
                     <h3>Fire e Fire Evo (1.0 e 1.4 8V)</h3>
@@ -340,6 +418,17 @@ interface EngineRow {
                     <li><strong>Atenção / crônicos:</strong> consumo mais elevado e respostas tímidas em baixa no 1.8; confira trocador de calor (nos automáticos), coxins e vazamentos na tampa.</li>
                   </ul>
                 </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>Firefly (1.0 6V e 1.3 8V)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--chain">Corrente de comando</span>
+                  </div>
+                  <p class="cc-engine-models">Argo, Cronos, Uno (2017+), Mobi Drive, Strada, Pulse</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> muito econômico, bom torque em baixa rotação, corrente de comando e manutenção acessível.</li>
+                    <li><strong>Atenção / crônicos:</strong> verifique trocas de óleo no prazo (0W-20 recomendado) e eventuais pequenos vazamentos em retentores ou tampa de válvulas.</li>
+                  </ul>
+                </article>
               </div>
             </section>
 
@@ -347,9 +436,9 @@ interface EngineRow {
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">06</span>
                 <div>
-                  <h2>Honda e Toyota</h2>
+                  <h2>Honda, Toyota e Nissan</h2>
                   <p>
-                    Referências de durabilidade no mercado de usados — mas mesmo projetos sólidos
+                    Referências de durabilidade no mercado de usados, mas mesmo projetos sólidos
                     precisam de histórico de manutenção e fluidos dentro do prazo.
                   </p>
                 </div>
@@ -373,8 +462,30 @@ interface EngineRow {
                   </div>
                   <p class="cc-engine-models">Corolla, Fielder, Etios, Yaris (VVT-i / Dual VVT-i)</p>
                   <ul class="cc-engine-points">
-                    <li><strong>Pontos fortes:</strong> durabilidade exemplar, baixo índice de falhas graves e ótimo funcionamento suave.</li>
+                    <li><strong>Pontos fortes:</strong> durabilidade exemplar, baixo índice de falhas graves e funcionamento muito suave.</li>
                     <li><strong>Atenção / crônicos:</strong> verifique trocas de óleo no prazo, limpeza de bicos e eventual consumo de óleo em motores 1ZZ muito rodados sem cuidado.</li>
+                  </ul>
+                </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>Nissan HR10 e HR16 (1.0 e 1.6)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--chain">Corrente de comando</span>
+                  </div>
+                  <p class="cc-engine-models">March, Versa, Kicks, Livina</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> muito confiável, econômico, leve e com corrente de comando de ótima durabilidade.</li>
+                    <li><strong>Atenção / crônicos:</strong> atenção a coxim superior/inferior do motor, desgaste de velas (troca exige desmontar coletor em alguns anos) e histórico de fluido.</li>
+                  </ul>
+                </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>Nissan MR18 e MR20 (1.8 e 2.0 16V)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--chain">Corrente de comando</span>
+                  </div>
+                  <p class="cc-engine-models">Tiida, Sentra, Livina 1.8</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> rodar silencioso, bom torque e excelente confiabilidade mecânica no conjunto geral.</li>
+                    <li><strong>Atenção / crônicos:</strong> coxins do motor/câmbio costumam cansar com o tempo, além de atenção ao sistema de arrefecimento e velas de irídio.</li>
                   </ul>
                 </article>
               </div>
@@ -386,8 +497,8 @@ interface EngineRow {
                 <div>
                   <h2>Hyundai/Kia e PSA</h2>
                   <p>
-                    Duas realidades importantes na hora de garimpar usados: motores coreanos de
-                    corrente muito confiáveis e a grande diferença entre o 1.4 8V e o 1.6 16V na PSA.
+                    Motores coreanos de corrente muito sólidos convivem com opções francesas que
+                    pedem escolha certeira de versão, como o 1.6 16V EC5 e o THP Flex mais novo.
                   </p>
                 </div>
               </div>
@@ -405,6 +516,17 @@ interface EngineRow {
                 </article>
                 <article class="cc-guide-card">
                   <div class="cc-engine-card__top">
+                    <h3>Hyundai Nu (2.0 16V)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--chain">Corrente de comando</span>
+                  </div>
+                  <p class="cc-engine-models">Elantra, i30, ix35, Creta 2.0, Tucson</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> funcionamento suave, corrente de comando e boa entrega de potência em sedãs e SUVs médios.</li>
+                    <li><strong>Atenção / crônicos:</strong> histórico rigoroso de óleo sintético (evitar desgaste/tuchos em unidades negligenciadas) e consumo urbano mais elevado.</li>
+                  </ul>
+                </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
                     <h3>PSA TU4 (1.4 8V) vs. TU5 / EC5 (1.6 16V)</h3>
                     <span class="cc-engine-pill cc-engine-pill--belt">Correia dentada</span>
                   </div>
@@ -412,6 +534,17 @@ interface EngineRow {
                   <ul class="cc-engine-points">
                     <li><strong>1.4 8V (TU4):</strong> mais sensível à junta do cabeçote queimada quando o arrefecimento é negligenciado.</li>
                     <li><strong>1.6 16V (TU5 / EC5):</strong> muito mais robusto, confiável e com bom desempenho quando mantido com correia e aditivo em dia.</li>
+                  </ul>
+                </article>
+                <article class="cc-guide-card">
+                  <div class="cc-engine-card__top">
+                    <h3>PSA THP (1.6 16V Turbo)</h3>
+                    <span class="cc-engine-pill cc-engine-pill--chain">Corrente de comando</span>
+                  </div>
+                  <p class="cc-engine-models">Peugeot 208 GT, 308, 408, 2008, 3008, C4 Lounge, DS3</p>
+                  <ul class="cc-engine-points">
+                    <li><strong>Pontos fortes:</strong> excelente desempenho e eficiência com custo de compra atraente nos seminovos.</li>
+                    <li><strong>Atenção / crônicos:</strong> os THP monocombustível (até 2014) sofriam com bomba de alta, corrente/tensor e tampa de válvulas. Os THP Flex (2015+) corrigiram boa parte desses pontos.</li>
                   </ul>
                 </article>
               </div>
@@ -433,7 +566,7 @@ interface EngineRow {
                 <input
                   type="search"
                   class="cc-engine-search"
-                  placeholder="Buscar motor ou carro (ex.: EA111, Gol, Corsa, Clio...)"
+                  placeholder="Buscar motor ou carro (ex.: EA111, Gol, Corsa, THP...)"
                   [value]="searchQuery()"
                   (input)="onSearchChange($event)"
                   aria-label="Buscar motor, montadora ou modelo"
@@ -463,6 +596,14 @@ interface EngineRow {
                   >
                     Correia dentada
                   </button>
+                  <button
+                    type="button"
+                    class="cc-guide-calc__pill"
+                    [class.is-active]="syncFilter() === 'WET_BELT'"
+                    (click)="syncFilter.set('WET_BELT')"
+                  >
+                    Correia banhada a óleo
+                  </button>
                 </div>
               </div>
 
@@ -487,6 +628,7 @@ interface EngineRow {
                             class="cc-engine-pill"
                             [class.cc-engine-pill--chain]="engine.sync === 'CHAIN'"
                             [class.cc-engine-pill--belt]="engine.sync === 'BELT'"
+                            [class.cc-engine-pill--wet]="engine.sync === 'WET_BELT'"
                           >
                             {{ engine.syncLabel }}
                           </span>
@@ -500,21 +642,29 @@ interface EngineRow {
               </div>
 
               <details class="cc-guide-details">
-                <summary>Correia dentada vs. Corrente de comando: qual a diferença na prática?</summary>
-                <div class="cc-guide-details__grid">
+                <summary>Correia dentada, correia banhada a óleo e corrente de comando: qual a diferença?</summary>
+                <div class="cc-guide-details__grid cc-guide-details__grid--3">
                   <div>
-                    <h4 class="cc-guide-details__heading cc-guide-details__heading--warn">Correia dentada</h4>
+                    <h4 class="cc-guide-details__heading cc-guide-details__heading--warn">Correia dentada (seca)</h4>
                     <ul class="cc-guide-details__list">
-                      <li>Feita de borracha reforçada; tem prazo fixo de troca por quilometragem ou tempo (geralmente a cada 40 a 60 mil km ou 4 a 5 anos, salvo projetos estendidos).</li>
-                      <li>Costuma ser silenciosa e de custo previsível, mas exige troca preventiva — se romper, pode causar danos graves no cabeçote.</li>
-                      <li>Ao comprar um usado sem comprovante recente, vale incluir a troca no orçamento inicial.</li>
+                      <li>Feita de borracha reforçada e trabalha a seco; tem prazo fixo de troca (em geral de 40 a 60 mil km ou 4 a 5 anos, salvo projetos estendidos).</li>
+                      <li>Silenciosa e de custo previsível, mas exige troca preventiva: se romper, pode causar danos graves no cabeçote.</li>
+                      <li>Sem comprovante recente na compra, inclua a troca na primeira revisão.</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 class="cc-guide-details__heading cc-guide-details__heading--warn">Correia banhada a óleo</h4>
+                    <ul class="cc-guide-details__list">
+                      <li>Trabalha mergulhada no óleo do motor para reduzir atrito e consumo (comum em Ka Ti-VCT/Dragon e Onix/Tracker CSS Prime).</li>
+                      <li>Exige rigorosamente a especificação exata de óleo do manual. Óleo errado acelera a deterioração e pode soltar fragmentos que entopem a lubrificação.</li>
+                      <li>Só feche negócio se houver histórico confiável das trocas de óleo e revisão.</li>
                     </ul>
                   </div>
                   <div>
                     <h4 class="cc-guide-details__heading cc-guide-details__heading--ok">Corrente de comando</h4>
                     <ul class="cc-guide-details__list">
-                      <li>Feita de metal e lubrificada pelo próprio óleo do motor; projetada para durar muito mais sem troca programada curta.</li>
-                      <li>Não significa "zero manutenção": se o óleo for negligenciado, guias e tensionadores podem desgastar e gerar ruído metálico.</li>
+                      <li>Feita de metal e lubrificada pelo óleo do motor; projetada para durar muito mais sem troca programada curta.</li>
+                      <li>Não significa "zero manutenção": com óleo negligenciado, guias e tensionadores podem desgastar e gerar ruído metálico.</li>
                       <li>Na visita presencial, escute a partida a frio em busca de barulho excessivo de corrente batendo.</li>
                     </ul>
                   </div>
@@ -544,17 +694,26 @@ export class EngineGuidePage implements OnInit {
   protected readonly searchQuery = signal('');
 
   protected readonly navSteps: readonly NavStep[] = [
-    { id: 'motor-vw', num: '01', label: 'Volkswagen (EA111 e EA211)' },
-    { id: 'motor-ford', num: '02', label: 'Ford (Zetec Rocam e Sigma)' },
+    { id: 'motor-vw', num: '01', label: 'Volkswagen (AP, EA111, EA113 e EA211)' },
+    { id: 'motor-ford', num: '02', label: 'Ford (Rocam, Sigma, Dragon e Duratec)' },
     { id: 'motor-renault', num: '03', label: 'Renault (D4D, K7M, K4M e SCe)' },
-    { id: 'motor-gm', num: '04', label: 'Chevrolet GM (Família I e II)' },
-    { id: 'motor-fiat', num: '05', label: 'Fiat (Fire e E.torQ)' },
-    { id: 'motor-japoneses', num: '06', label: 'Honda e Toyota' },
+    { id: 'motor-gm', num: '04', label: 'Chevrolet GM (Família I, II, Ecotec e CSS)' },
+    { id: 'motor-fiat', num: '05', label: 'Fiat (Fiasa, Fire, E.torQ e Firefly)' },
+    { id: 'motor-japoneses', num: '06', label: 'Honda, Toyota e Nissan' },
     { id: 'motor-coreanos-franceses', num: '07', label: 'Hyundai/Kia e PSA' },
     { id: 'comparativo-rapido', num: '08', label: 'Comparativo rápido' },
   ];
 
   protected readonly allEngines: readonly EngineRow[] = [
+    {
+      id: 'vw-ap',
+      code: 'AP (1.6, 1.8 e 2.0 8V)',
+      brand: 'Volkswagen',
+      sync: 'BELT',
+      syncLabel: 'Correia dentada',
+      models: 'Gol Quadrado/Bola/G3, Parati, Saveiro, Santana',
+      watchout: 'Idade do conjunto, vazamentos de óleo, injeção antiga e correia dentada.',
+    },
     {
       id: 'ea111',
       code: 'EA111 (1.0 e 1.6 8V)',
@@ -563,6 +722,15 @@ export class EngineGuidePage implements OnInit {
       syncLabel: 'Correia dentada',
       models: 'Gol G4/G5/G6, Fox, Voyage, Saveiro, Polo antigo, Golf 1.6',
       watchout: 'Sensível a óleo fora da especificação (risco de borra, tuchos e comando).',
+    },
+    {
+      id: 'ea113',
+      code: 'EA113 (2.0 8V aspirado)',
+      brand: 'Volkswagen',
+      sync: 'BELT',
+      syncLabel: 'Correia dentada',
+      models: 'Jetta 2.0, Golf 2.0, Bora, New Beetle',
+      watchout: 'Consumo elevado na cidade, bobina/cabos e troca preventiva da correia.',
     },
     {
       id: 'ea211',
@@ -590,6 +758,24 @@ export class EngineGuidePage implements OnInit {
       syncLabel: 'Correia dentada',
       models: 'New Fiesta, Ka 1.5 4 cil., Focus 1.6, EcoSport 1.6',
       watchout: 'Troca preventiva da correia/esticador, bomba d’água e coxins do motor.',
+    },
+    {
+      id: 'ford-tivct-dragon',
+      code: 'Ti-VCT / Dragon (1.0 e 1.5 3 cil.)',
+      brand: 'Ford',
+      sync: 'WET_BELT',
+      syncLabel: 'Correia banhada a óleo',
+      models: 'Ka 1.0 (2015+), Ka e EcoSport 1.5 Dragon (2018+)',
+      watchout: 'Exige óleo 5W-20 norma Ford para não deteriorar a correia banhada a óleo.',
+    },
+    {
+      id: 'ford-duratec',
+      code: 'Duratec (2.0 16V)',
+      brand: 'Ford',
+      sync: 'CHAIN',
+      syncLabel: 'Corrente de comando',
+      models: 'Focus 2.0, EcoSport 2.0, Fusion antigo',
+      watchout: 'Consumo mais elevado, coxim hidráulico e manutenção de bicos/TBI.',
     },
     {
       id: 'd4d',
@@ -646,6 +832,33 @@ export class EngineGuidePage implements OnInit {
       watchout: 'Consumo elevado, vazamentos de óleo e atenção extra à correia nas versões 16V.',
     },
     {
+      id: 'gm-ecotec',
+      code: 'Ecotec (1.4T, 1.6 e 1.8 16V)',
+      brand: 'Chevrolet GM',
+      sync: 'BELT',
+      syncLabel: 'Correia dentada',
+      models: 'Cruze, Sonic, Tracker',
+      watchout: 'Trocador de calor e tampa de válvulas (PCV) no 1.6/1.8; arrefecimento no 1.4T.',
+    },
+    {
+      id: 'gm-css-prime',
+      code: 'CSS Prime (1.0 12V e Turbo)',
+      brand: 'Chevrolet GM',
+      sync: 'WET_BELT',
+      syncLabel: 'Correia banhada a óleo',
+      models: 'Onix/Onix Plus (2020+), Tracker 1.0/1.2 Turbo',
+      watchout: 'Exige óleo Dexos 1 Gen 2/3 para não degradar a correia banhada a óleo.',
+    },
+    {
+      id: 'fiat-fiasa',
+      code: 'Fiasa (1.0 e 1.5 8V)',
+      brand: 'Fiat',
+      sync: 'BELT',
+      syncLabel: 'Correia dentada',
+      models: 'Uno Mille antigo, Palio 1ª ger., Fiorino, Siena antigos',
+      watchout: 'Idade elevada dos veículos, ferrugem no arrefecimento e troca da correia.',
+    },
+    {
       id: 'fire',
       code: 'Fire / Fire Evo (1.0 e 1.4 8V)',
       brand: 'Fiat',
@@ -662,6 +875,15 @@ export class EngineGuidePage implements OnInit {
       syncLabel: 'Corrente de comando',
       models: 'Punto, Palio Sporting, Grand Siena, Bravo, Idea, Renegade 1.8, Toro 1.8',
       watchout: 'Consumo mais alto no 1.8, coxins e trocador de calor nos automáticos.',
+    },
+    {
+      id: 'fiat-firefly',
+      code: 'Firefly (1.0 6V e 1.3 8V)',
+      brand: 'Fiat',
+      sync: 'CHAIN',
+      syncLabel: 'Corrente de comando',
+      models: 'Argo, Cronos, Uno (2017+), Mobi Drive, Strada, Pulse',
+      watchout: 'Trocas de óleo no prazo (0W-20) e pequenos vazamentos em retentores/tampa.',
     },
     {
       id: 'honda-l-r',
@@ -682,6 +904,24 @@ export class EngineGuidePage implements OnInit {
       watchout: 'Histórico de óleo no prazo e eventual consumo de óleo em 1ZZ muito rodados.',
     },
     {
+      id: 'nissan-hr',
+      code: 'HR10 e HR16 (1.0 e 1.6)',
+      brand: 'Nissan',
+      sync: 'CHAIN',
+      syncLabel: 'Corrente de comando',
+      models: 'March, Versa, Kicks, Livina',
+      watchout: 'Coxins do motor e acesso mais trabalhoso às velas em alguns anos.',
+    },
+    {
+      id: 'nissan-mr',
+      code: 'MR18 e MR20 (1.8 e 2.0 16V)',
+      brand: 'Nissan',
+      sync: 'CHAIN',
+      syncLabel: 'Corrente de comando',
+      models: 'Tiida, Sentra, Livina 1.8',
+      watchout: 'Desgaste de coxins, sistema de arrefecimento e velas de irídio.',
+    },
+    {
       id: 'hyundai-kia',
       code: 'Kappa 1.0 e Gamma 1.6',
       brand: 'Hyundai / Kia',
@@ -691,6 +931,15 @@ export class EngineGuidePage implements OnInit {
       watchout: 'Catalisador sensível a combustível ruim, bobinas individuais e arrefecimento.',
     },
     {
+      id: 'hyundai-nu',
+      code: 'Nu (2.0 16V)',
+      brand: 'Hyundai / Kia',
+      sync: 'CHAIN',
+      syncLabel: 'Corrente de comando',
+      models: 'Elantra, i30, ix35, Creta 2.0, Tucson',
+      watchout: 'Exige óleo sintético correto no prazo para evitar ruído em tuchos/comando.',
+    },
+    {
       id: 'psa-tu-ec5',
       code: 'TU4 (1.4 8V) vs. TU5/EC5 (1.6 16V)',
       brand: 'Peugeot / Citroën',
@@ -698,6 +947,15 @@ export class EngineGuidePage implements OnInit {
       syncLabel: 'Correia dentada',
       models: '206, 207, 208, C3, Aircross, C4, 2008',
       watchout: 'No 1.4 8V, atenção redobrada à junta do cabeçote; o 1.6 16V é bem mais robusto.',
+    },
+    {
+      id: 'psa-thp',
+      code: 'THP (1.6 16V Turbo)',
+      brand: 'Peugeot / Citroën',
+      sync: 'CHAIN',
+      syncLabel: 'Corrente de comando',
+      models: '208 GT, 308, 408, 2008, 3008, C4 Lounge, DS3',
+      watchout: 'Prefira o THP Flex (2015+); o Mono antigo sofre com bomba de alta e corrente.',
     },
   ];
 
@@ -721,7 +979,7 @@ export class EngineGuidePage implements OnInit {
     this.seo.updatePage({
       title: 'Guia de motores mais usados no Brasil | ConfereCar',
       description:
-        'Conheça os principais motores de carros usados no Brasil (EA111, EA211, Zetec Rocam, D4D, K7M, K4M, Família I e II GM, Fire, E.torQ e mais), seus prós e pontos de atenção.',
+        'Conheça 28 famílias de motores comuns no Brasil (AP, EA111, EA211, Zetec Rocam, Dragon, D4D, K7M, K4M, Família I e II GM, CSS Prime, Fire, Firefly, E.torQ, HR16, THP e mais).',
     });
   }
 

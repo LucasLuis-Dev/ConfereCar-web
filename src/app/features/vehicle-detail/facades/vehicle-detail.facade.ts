@@ -49,7 +49,7 @@ export class VehicleDetailFacade {
     const s = detail.summary;
     const canonicalUrl = `${this.config.siteUrl}/carros/${s.brandSlug}/${s.generationSlug}`;
     this.seo.updatePage({
-      title: `${s.brandName} ${s.displayName} — Defeitos Crônicos, Manutenção e FIPE | ConfereCar`,
+      title: `${s.brandName} ${s.displayName} | Defeitos Crônicos, Manutenção e FIPE | ConfereCar`,
       description: `Vale a pena comprar ${s.brandName} ${s.displayName}? Veja defeitos crônicos reais, consumo, cesta de manutenção e faixa de negociação FIPE.`,
       canonicalUrl,
       jsonLd: {

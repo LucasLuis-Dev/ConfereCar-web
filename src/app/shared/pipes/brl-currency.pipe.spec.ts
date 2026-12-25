@@ -11,7 +11,7 @@ describe('BrlCurrencyPipe', () => {
   });
 
   it('returns placeholder for null or undefined', () => {
-    expect(pipe.transform(null)).toBe('—');
-    expect(pipe.transform(undefined)).toBe('—');
+    expect(pipe.transform(null)).toBe('-');
+    expect(pipe.transform(undefined)).toBe('-');
   });
 });

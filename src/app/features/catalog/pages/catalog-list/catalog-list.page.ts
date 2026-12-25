@@ -650,7 +650,7 @@ export class CatalogListPage implements OnInit {
 
   ngOnInit(): void {
     this.seo.updatePage({
-      title: 'ConfereCar — Comprar usado sem surpresa',
+      title: 'ConfereCar | Comprar usado sem surpresa',
       description:
         'Confira a FIPE, o custo de manutenção e os pontos de atenção antes de fechar negócio.',
     });

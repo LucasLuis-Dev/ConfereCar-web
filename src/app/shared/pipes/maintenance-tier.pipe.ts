@@ -6,7 +6,7 @@ import { MaintenanceTier } from '../models/vehicle-enums.model';
 export class MaintenanceTierPipe implements PipeTransform {
   transform(value: MaintenanceTier | null | undefined): string {
     if (!value) {
-      return '—';
+      return '-';
     }
     return formatMaintenanceTierLabel(value);
   }

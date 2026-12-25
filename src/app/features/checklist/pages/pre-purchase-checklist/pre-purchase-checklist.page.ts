@@ -149,7 +149,7 @@ export class PrePurchaseChecklistPage implements OnInit {
     const brandSlug = this.route.snapshot.paramMap.get('brandSlug') ?? '';
     const generationSlug = this.route.snapshot.paramMap.get('generationSlug') ?? '';
     this.seo.updatePage({
-      title: `Checklist Pré-Compra — ${generationSlug} | ConfereCar`,
+      title: `Checklist Pré-Compra: ${generationSlug} | ConfereCar`,
       description: 'Roteiro prático mobile-first para inspecionar o veículo usado durante a visita.',
     });
     this.facade.load(brandSlug, generationSlug);

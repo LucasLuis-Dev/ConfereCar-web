@@ -313,7 +313,7 @@ export class VehicleCardComponent {
 
   protected readonly formattedRating = computed(() => {
     const rating = this.vehicle().ownerRating;
-    return rating !== null ? rating.toFixed(1).replace('.', ',') : '—';
+    return rating !== null ? rating.toFixed(1).replace('.', ',') : '-';
   });
 
   protected readonly profileLabels = computed(() =>

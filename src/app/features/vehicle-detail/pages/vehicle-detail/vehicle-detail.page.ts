@@ -129,7 +129,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
                   </div>
                   <div class="cc-spec-tile">
                     <span>Potência</span>
-                    <strong>{{ detail.specs?.powerHp ? detail.specs!.powerHp + ' cv' : '—' }}</strong>
+                    <strong>{{ detail.specs?.powerHp ? detail.specs!.powerHp + ' cv' : '-' }}</strong>
                   </div>
                   <div class="cc-spec-tile">
                     <span>Torque</span>
@@ -137,15 +137,15 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
                   </div>
                   <div class="cc-spec-tile">
                     <span>Combustível</span>
-                    <strong>{{ detail.specs?.fuelType ? formatFuel(detail.specs!.fuelType!) : '—' }}</strong>
+                    <strong>{{ detail.specs?.fuelType ? formatFuel(detail.specs!.fuelType!) : '-' }}</strong>
                   </div>
                   <div class="cc-spec-tile">
                     <span>Sincronismo</span>
-                    <strong>{{ detail.specs?.timingType ? formatTiming(detail.specs!.timingType!) : '—' }}</strong>
+                    <strong>{{ detail.specs?.timingType ? formatTiming(detail.specs!.timingType!) : '-' }}</strong>
                   </div>
                   <div class="cc-spec-tile">
                     <span>Porta-malas</span>
-                    <strong>{{ detail.specs?.trunkCapacityLiters ? detail.specs!.trunkCapacityLiters + ' L' : '—' }}</strong>
+                    <strong>{{ detail.specs?.trunkCapacityLiters ? detail.specs!.trunkCapacityLiters + ' L' : '-' }}</strong>
                   </div>
                   <div class="cc-spec-tile">
                     <span>Urbano (gasolina)</span>
@@ -379,12 +379,12 @@ export class VehicleDetailPage implements OnInit {
   }
 
   protected formatDisplacement(cc: number | null | undefined): string {
-    if (!cc) return '—';
+    if (!cc) return '-';
     return `${cc.toLocaleString('pt-BR')} cm³`;
   }
 
   protected formatTorque(kgfm: number | null | undefined): string {
-    if (!kgfm) return '—';
+    if (!kgfm) return '-';
     return `${kgfm.toFixed(1).replace('.', ',')} kgfm`;
   }
 }

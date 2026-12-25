@@ -411,7 +411,7 @@ interface SourceVideo {
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">04</span>
                 <div>
-                  <h2>Onde economizar — e onde não cortar</h2>
+                  <h2>Onde economizar e onde não cortar</h2>
                   <p>
                     O melhor negócio não é necessariamente o anúncio mais barato. Procedência,
                     manutenção e espaço no orçamento importam mais.
