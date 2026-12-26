@@ -14,24 +14,6 @@
 .cc-footer__logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-family: var(--cc-font-display);
-  font-weight: 800;
-  font-size: 21px;
-  letter-spacing: -0.7px;
-  color: #ffffff;
-}
-.cc-footer__mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--cc-primary);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-}
-.accent {
-  color: var(--cc-mint);
 }
 .cc-footer__tagline {
   margin: 12px 0 0;

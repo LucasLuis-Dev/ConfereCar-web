@@ -1,0 +1,95 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+}
+
+.brand-logo__mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand-logo:hover .brand-logo__mark {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+.brand-logo__text {
+  font-family: var(--cc-font-display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  transition: color 0.2s ease;
+}
+
+.brand-logo__accent {
+  transition: color 0.2s ease;
+}
+
+.brand-logo--sm .brand-logo__mark {
+  width: 32px;
+  height: 32px;
+}
+
+.brand-logo--sm .brand-logo__text {
+  font-size: 19px;
+}
+
+.brand-logo--md .brand-logo__mark {
+  width: 36px;
+  height: 36px;
+}
+
+.brand-logo--md .brand-logo__text {
+  font-size: 21px;
+}
+
+/* Light background lockup (internal pages navbar) */
+.brand-logo--light .brand-logo__box {
+  fill: #112836;
+}
+
+.brand-logo--light .brand-logo__car {
+  fill: #ffffff;
+}
+
+.brand-logo--light .brand-logo__check {
+  stroke: #2bd182;
+}
+
+.brand-logo--light .brand-logo__text {
+  color: #112836;
+}
+
+.brand-logo--light .brand-logo__accent {
+  color: #127b4b;
+}
+
+/* Dark background lockup (home hero navbar & footer) */
+.brand-logo--dark .brand-logo__box {
+  fill: #ffffff;
+}
+
+.brand-logo--dark .brand-logo__car {
+  fill: #112836;
+}
+
+.brand-logo--dark .brand-logo__check {
+  stroke: #168a54;
+}
+
+.brand-logo--dark .brand-logo__text {
+  color: #ffffff;
+}
+
+.brand-logo--dark .brand-logo__accent {
+  color: #2bd182;
+}

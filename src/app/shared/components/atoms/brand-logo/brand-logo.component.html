@@ -1,0 +1,48 @@
+<span
+  class="brand-logo"
+  [class.brand-logo--dark]="variant() === 'dark'"
+  [class.brand-logo--light]="variant() === 'light'"
+  [class.brand-logo--sm]="size() === 'sm'"
+  [class.brand-logo--md]="size() === 'md'"
+>
+  <svg
+    class="brand-logo__mark"
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <rect width="64" height="64" rx="15" class="brand-logo__box" />
+
+    <!-- Car body silhouette -->
+    <path
+      class="brand-logo__car"
+      d="M17.2 24.8L22.5 15.8C23.5 14.2 25.1 13.4 27 13.4H37.8C39.6 13.4 41.2 14.3 42.2 15.8L48.6 24.9L52.8 25.8C54.6 26.2 55.8 27.6 55.8 29.4V34.4H8.8V30.1C8.8 28.1 10.1 26.4 12.1 25.9L17.2 24.8Z"
+    />
+
+    <!-- Side windows -->
+    <path class="brand-logo__box" d="M22.2 24.8L26.2 17.8H31.2V24.8H22.2Z" />
+    <path class="brand-logo__box" d="M34.2 17.8H39.2L44.2 24.8H34.2V17.8Z" />
+
+    <!-- Wheel arch cutouts -->
+    <circle cx="20" cy="34.2" r="7.2" class="brand-logo__box" />
+    <circle cx="44.8" cy="34.2" r="7.2" class="brand-logo__box" />
+
+    <!-- Wheels -->
+    <circle cx="20" cy="34.2" r="5" class="brand-logo__car" />
+    <circle cx="44.8" cy="34.2" r="5" class="brand-logo__car" />
+
+    <!-- Checkmark -->
+    <path
+      class="brand-logo__check"
+      d="M19.8 47.4L28.5 54.6L45.4 41.6"
+      stroke-width="6.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+
+  <span class="brand-logo__text">
+    Confere<span class="brand-logo__accent">Car</span>
+  </span>
+</span>

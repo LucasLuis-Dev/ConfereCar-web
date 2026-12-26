@@ -36,38 +36,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  color: #ffffff;
   flex-shrink: 0;
-}
-.brand__icon {
-  color: #ffffff;
-  opacity: 0.94;
-  transition: color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.brand:hover .brand__icon {
-  transform: scale(1.08) rotate(-5deg);
-}
-.brand__text {
-  font-family: var(--cc-font-display);
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.5px;
-  color: #ffffff;
-  transition: color 0.2s ease;
-}
-.brand__dot {
-  color: var(--cc-mint);
-  transition: color 0.2s ease;
-}
-.topbar--light .brand__icon {
-  color: var(--cc-primary);
-}
-.topbar--light .brand__text {
-  color: #0d2430;
-}
-.topbar--light .brand__dot {
-  color: var(--cc-primary);
 }
 .navlinks {
   display: flex;
