@@ -10,12 +10,13 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
+import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
 import { BrandLogoComponent } from '../../atoms/brand-logo/brand-logo.component';
 
 @Component({
   selector: 'cc-navbar',
   standalone: true,
-  imports: [RouterLink, BrandLogoComponent],
+  imports: [RouterLink, BrandLogoComponent, ClickOutsideDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',
@@ -27,6 +28,7 @@ export class NavbarComponent implements OnInit {
 
   protected readonly isHome = signal(true);
   protected readonly isScrolled = signal(false);
+  protected readonly menuOpen = signal(false);
 
   ngOnInit(): void {
     this.syncRouteState(this.router.url);
@@ -35,6 +37,7 @@ export class NavbarComponent implements OnInit {
       .subscribe((event) => {
         this.syncRouteState(event.urlAfterRedirects);
         this.syncScrollState();
+        this.menuOpen.set(false);
       });
     this.syncScrollState();
   }
@@ -42,6 +45,26 @@ export class NavbarComponent implements OnInit {
   @HostListener('window:scroll')
   protected onWindowScroll(): void {
     this.syncScrollState();
+  }
+
+  @HostListener('window:resize')
+  protected onWindowResize(): void {
+    if (isPlatformBrowser(this.platformId) && window.innerWidth > 820 && this.menuOpen()) {
+      this.menuOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    this.menuOpen.set(false);
+  }
+
+  protected toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
   }
 
   private syncRouteState(url: string): void {
@@ -56,6 +79,7 @@ export class NavbarComponent implements OnInit {
   }
 
   protected scrollToTopIfHome(event: Event): void {
+    this.closeMenu();
     if (this.isHome() && isPlatformBrowser(this.platformId)) {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -63,6 +87,7 @@ export class NavbarComponent implements OnInit {
   }
 
   protected scrollIfHome(event: Event, sectionId: string): void {
+    this.closeMenu();
     if (this.isHome()) {
       const target = this.document.getElementById(sectionId);
       if (target) {

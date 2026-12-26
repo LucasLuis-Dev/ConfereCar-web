@@ -1,10 +1,11 @@
 <header
   class="topbar"
-  [class.topbar--scrolled]="isScrolled()"
+  [class.topbar--scrolled]="isScrolled() || menuOpen()"
   [class.topbar--light]="!isHome()"
+  (appClickOutside)="closeMenu()"
 >
   <div class="cc-container topbar__inner">
-    <a routerLink="/" class="brand" aria-label="ConfereCar início">
+    <a routerLink="/" class="brand" aria-label="ConfereCar início" (click)="closeMenu()">
       <cc-brand-logo [variant]="isHome() ? 'dark' : 'light'" size="sm" />
     </a>
 
@@ -19,5 +20,35 @@
       <a routerLink="/guia-de-compra">Guia de compra</a>
       <a routerLink="/guia-de-motores">Guia de motores</a>
     </nav>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      [class.is-open]="menuOpen()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="cc-mobile-menu"
+      [attr.aria-label]="menuOpen() ? 'Fechar menu' : 'Abrir menu'"
+      (click)="toggleMenu()"
+    >
+      <span class="nav-toggle__bar" aria-hidden="true"></span>
+      <span class="nav-toggle__bar" aria-hidden="true"></span>
+      <span class="nav-toggle__bar" aria-hidden="true"></span>
+    </button>
   </div>
+
+  @if (menuOpen()) {
+    <nav id="cc-mobile-menu" class="mobile-menu" aria-label="Menu mobile">
+      <div class="cc-container mobile-menu__inner">
+        <a routerLink="/" (click)="scrollToTopIfHome($event)">Descobrir</a>
+        <a routerLink="/" fragment="orcamento" (click)="scrollIfHome($event, 'orcamento')">
+          Orçamento
+        </a>
+        <a routerLink="/" fragment="modelos" (click)="scrollIfHome($event, 'modelos')">
+          Mais buscados
+        </a>
+        <a routerLink="/guia-de-compra" (click)="closeMenu()">Guia de compra</a>
+        <a routerLink="/guia-de-motores" (click)="closeMenu()">Guia de motores</a>
+      </div>
+    </nav>
+  }
 </header>
