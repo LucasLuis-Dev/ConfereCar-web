@@ -2,21 +2,22 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   HostListener,
   OnInit,
   PLATFORM_ID,
+  effect,
   inject,
   signal,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
-import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
 import { BrandLogoComponent } from '../../atoms/brand-logo/brand-logo.component';
 
 @Component({
   selector: 'cc-navbar',
   standalone: true,
-  imports: [RouterLink, BrandLogoComponent, ClickOutsideDirective],
+  imports: [RouterLink, BrandLogoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',
@@ -25,10 +26,25 @@ export class NavbarComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly isHome = signal(true);
   protected readonly isScrolled = signal(false);
   protected readonly menuOpen = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (isPlatformBrowser(this.platformId)) {
+        this.document.body.style.overflow = this.menuOpen() ? 'hidden' : '';
+      }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      if (isPlatformBrowser(this.platformId)) {
+        this.document.body.style.overflow = '';
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.syncRouteState(this.router.url);

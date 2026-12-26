@@ -1,8 +1,7 @@
 <header
   class="topbar"
-  [class.topbar--scrolled]="isScrolled() || menuOpen()"
+  [class.topbar--scrolled]="isScrolled()"
   [class.topbar--light]="!isHome()"
-  (appClickOutside)="closeMenu()"
 >
   <div class="cc-container topbar__inner">
     <a routerLink="/" class="brand" aria-label="ConfereCar início" (click)="closeMenu()">
@@ -35,20 +34,85 @@
       <span class="nav-toggle__bar" aria-hidden="true"></span>
     </button>
   </div>
-
-  @if (menuOpen()) {
-    <nav id="cc-mobile-menu" class="mobile-menu" aria-label="Menu mobile">
-      <div class="cc-container mobile-menu__inner">
-        <a routerLink="/" (click)="scrollToTopIfHome($event)">Descobrir</a>
-        <a routerLink="/" fragment="orcamento" (click)="scrollIfHome($event, 'orcamento')">
-          Orçamento
-        </a>
-        <a routerLink="/" fragment="modelos" (click)="scrollIfHome($event, 'modelos')">
-          Mais buscados
-        </a>
-        <a routerLink="/guia-de-compra" (click)="closeMenu()">Guia de compra</a>
-        <a routerLink="/guia-de-motores" (click)="closeMenu()">Guia de motores</a>
-      </div>
-    </nav>
-  }
 </header>
+
+@if (menuOpen()) {
+  <div class="drawer-backdrop" (click)="closeMenu()" aria-hidden="true"></div>
+  <aside id="cc-mobile-menu" class="drawer" role="dialog" aria-modal="true" aria-label="Menu de navegação">
+    <div class="drawer__head">
+      <div class="drawer__head-top">
+        <img
+          class="drawer__avatar"
+          src="/images/brand/conferecar-mark.png"
+          alt="ConfereCar"
+          width="52"
+          height="52"
+        />
+        <button
+          type="button"
+          class="drawer__close"
+          aria-label="Fechar menu"
+          (click)="closeMenu()"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <strong class="drawer__title">conferecar</strong>
+      <span class="drawer__subtitle">Comprar usado sem surpresa</span>
+    </div>
+
+    <nav class="drawer__nav" aria-label="Menu mobile">
+      <a routerLink="/" (click)="scrollToTopIfHome($event)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-5a2 2 0 0 1 4 0v5h4a1 1 0 0 0 1-1V9.5" />
+        </svg>
+        <span>Descobrir</span>
+      </a>
+
+      <a routerLink="/" fragment="orcamento" (click)="scrollIfHome($event, 'orcamento')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+        </svg>
+        <span>Orçamento</span>
+      </a>
+
+      <a routerLink="/" fragment="modelos" (click)="scrollIfHome($event, 'modelos')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 17h14M6 12l2-5h8l2 5M5 12h14v5H5z" />
+          <circle cx="8" cy="17" r="1.5" />
+          <circle cx="16" cy="17" r="1.5" />
+        </svg>
+        <span>Mais buscados</span>
+      </a>
+
+      <a routerLink="/guia-de-compra" (click)="closeMenu()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6" />
+          <path d="M8 13h8M8 17h5" />
+        </svg>
+        <span>Guia de compra</span>
+      </a>
+
+      <a routerLink="/guia-de-motores" (click)="closeMenu()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+        </svg>
+        <span>Guia de motores</span>
+      </a>
+
+      <a routerLink="/" fragment="sobre" (click)="scrollIfHome($event, 'sobre')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <span>Sobre o projeto</span>
+      </a>
+    </nav>
+  </aside>
+}

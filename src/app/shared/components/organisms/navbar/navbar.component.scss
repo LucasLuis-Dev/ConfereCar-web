@@ -2,31 +2,26 @@
   display: contents;
 }
 
-@keyframes ccMenuDrop {
+@keyframes ccDrawerIn {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateX(-28px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
   }
 }
 
 .topbar {
-  --nav-fg: rgba(255, 255, 255, 0.86);
-  --nav-fg-hover: #ffffff;
-  --nav-line: var(--cc-mint);
-  --nav-btn-bg: rgba(255, 255, 255, 0.08);
-  --nav-btn-border: rgba(255, 255, 255, 0.2);
-  --nav-drawer-bg: rgba(11, 30, 41, 0.96);
-  --nav-drawer-border: rgba(255, 255, 255, 0.12);
-  --nav-drawer-hover: rgba(131, 214, 177, 0.14);
+  --nf: rgba(255, 255, 255, 0.86);
+  --nh: #fff;
+  --nl: var(--cc-mint);
+  --nb: rgba(255, 255, 255, 0.08);
+  --no: rgba(255, 255, 255, 0.2);
 
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0 0 auto;
   z-index: 50;
   background: rgba(13, 36, 48, 0.32);
   backdrop-filter: blur(20px) saturate(160%);
@@ -40,14 +35,11 @@
 }
 
 .topbar--light {
-  --nav-fg: #334155;
-  --nav-fg-hover: #0d2430;
-  --nav-line: var(--cc-primary);
-  --nav-btn-bg: #f4f7fa;
-  --nav-btn-border: #dce5ec;
-  --nav-drawer-bg: rgba(255, 255, 255, 0.98);
-  --nav-drawer-border: #e3eaf0;
-  --nav-drawer-hover: #eaf7f0;
+  --nf: #334155;
+  --nh: #0d2430;
+  --nl: var(--cc-primary);
+  --nb: #f4f7fa;
+  --no: #dce5ec;
 
   background: rgba(255, 255, 255, 0.88);
   border-bottom: 1px solid #e6edf2;
@@ -82,7 +74,7 @@
     position: relative;
     font-size: 13.5px;
     font-weight: 600;
-    color: var(--nav-fg);
+    color: var(--nf);
     white-space: nowrap;
     padding: 4px 0;
     transition: color 0.18s ease;
@@ -90,19 +82,16 @@
     &::after {
       content: '';
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -2px;
+      inset: auto 0 -2px;
       height: 2px;
       border-radius: 999px;
-      background: var(--nav-line);
+      background: var(--nl);
       transform: scaleX(0);
-      transform-origin: center;
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     &:hover {
-      color: var(--nav-fg-hover);
+      color: var(--nh);
 
       &::after {
         transform: scaleX(1);
@@ -117,16 +106,15 @@
   height: 40px;
   padding: 0;
   border-radius: 10px;
-  border: 1px solid var(--nav-btn-border);
-  background: var(--nav-btn-bg);
-  color: var(--nav-fg-hover);
+  border: 1px solid var(--no);
+  background: var(--nb);
+  color: var(--nh);
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: 5px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .nav-toggle__bar {
@@ -138,64 +126,124 @@
 }
 
 .nav-toggle.is-open {
-  .nav-toggle__bar:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
-  }
-  .nav-toggle__bar:nth-child(2) {
-    opacity: 0;
-  }
-  .nav-toggle__bar:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
+  .nav-toggle__bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-toggle__bar:nth-child(2) { opacity: 0; }
+  .nav-toggle__bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(9, 25, 35, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: ccFadeIn 0.2s ease both;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 70;
+  width: min(300px, 82vw);
+  background: #fff;
+  border-radius: 0 24px 24px 0;
+  box-shadow: 12px 0 40px rgba(13, 36, 48, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  animation: ccDrawerIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawer__head {
+  padding: 32px 26px 22px;
+  border-bottom: 1px solid #eef2f5;
+}
+
+.drawer__head-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.drawer__avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(13, 36, 48, 0.14);
+}
+
+.drawer__close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f7fa;
+  color: #475569;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+
+  &:hover {
+    background: #e6edf2;
+    color: #0d2430;
   }
 }
 
-.mobile-menu {
-  display: none;
-  border-top: 1px solid var(--nav-drawer-border);
-  background: var(--nav-drawer-bg);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: 0 18px 36px rgba(5, 16, 24, 0.22);
-  animation: ccMenuDrop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+.drawer__title {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--cc-font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: #0d2430;
+  letter-spacing: -0.4px;
 }
 
-.mobile-menu__inner {
-  padding-top: 10px;
-  padding-bottom: 14px;
+.drawer__subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.drawer__nav {
+  padding: 18px 14px 28px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 
   a {
-    min-height: 44px;
-    padding: 10px 14px;
-    border-radius: 10px;
     display: flex;
     align-items: center;
-    font-family: var(--cc-font-display);
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--nav-fg-hover);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    gap: 18px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #111827;
+    transition: background-color 0.16s ease, color 0.16s ease;
+
+    svg {
+      flex-shrink: 0;
+      color: #6b7280;
+    }
 
     &:hover,
     &:active {
-      background: var(--nav-drawer-hover);
+      background: #f1f7f4;
+      color: #0d2430;
+
+      svg {
+        color: #147a52;
+      }
     }
   }
 }
 
 @media (max-width: 820px) {
-  .navlinks {
-    display: none;
-  }
-  .nav-toggle {
-    display: inline-flex;
-  }
-  .mobile-menu {
-    display: block;
-  }
-  .topbar__inner {
-    height: 60px;
-  }
+  .navlinks { display: none; }
+  .nav-toggle { display: inline-flex; }
+  .topbar__inner { height: 60px; }
 }
