@@ -1,0 +1,50 @@
+<section class="basket-section" id="pecas">
+  <div class="cc-section-head">
+    <div>
+      <h2>Cesta de manutenção</h2>
+      <p>Mediana de peças de desgaste básico de marcas confiáveis.</p>
+    </div>
+    <div class="basket-badges">
+      <cc-badge tone="success">Atualizado em {{ basket().collectedAt | date: 'dd/MM/yyyy' }}</cc-badge>
+      @if (basket().staleData) {
+        <cc-badge tone="warning">Dados em cache</cc-badge>
+      }
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table class="basket-table">
+      <thead>
+        <tr>
+          <th>Peça</th>
+          <th>Marcas de referência</th>
+          <th>Amostras</th>
+          <th class="align-right">Preço médio</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of basket().items; track item.partCategory) {
+          <tr>
+            <td><strong>{{ item.partName }}</strong></td>
+            <td class="muted">{{ item.trustedBrands.join(', ') }}</td>
+            <td class="muted">{{ item.sampleSize }} anúncios</td>
+            <td class="align-right price-cell">{{ item.medianPriceBrl | brlCurrency }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="totalrow">
+      <div>
+        <strong>Total estimado da cesta</strong>
+        <span>Valores de referência estimados · sem mão de obra</span>
+      </div>
+      <div class="totalrow__right">
+        <strong class="totalrow__value">{{ basket().totalMedianBrl | brlCurrency }}</strong>
+        @if (fipePercent()) {
+          <cc-badge tone="success">{{ fipePercent() }}% da FIPE</cc-badge>
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,44 @@
+<section class="cc-panel-card defects-card" id="defeitos">
+  <div class="cc-panel-head">
+    <span class="cc-panel-icon" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+    </span>
+    <h2>Defeitos crônicos</h2>
+  </div>
+  <p class="defects-card__lead">
+    Pontos recorrentes para investigar na vistoria antes de fechar negócio.
+  </p>
+
+  @if (defects().length === 0) {
+    <p class="empty-msg">Nenhum defeito crônico recorrente registrado até o momento.</p>
+  } @else {
+    <ul class="issue-list">
+      @for (defect of defects(); track defect.id) {
+        <li class="issue">
+          <div class="issue__head">
+            <h3>{{ defect.title }}</h3>
+            <span class="severity-pill" [class]="severityClass(defect.severity)">
+              {{ severityLabel(defect.severity) }}
+            </span>
+          </div>
+          <p class="issue__desc">{{ defect.description }}</p>
+          <div class="issue__meta">
+            <span>Recorrência: <strong>{{ recurrenceLabel(defect.recurrenceScore) }}</strong></span>
+            @if (defect.estimatedRepairCostBrl !== null) {
+              <span>
+                Reparo estimado: <strong>{{ defect.estimatedRepairCostBrl | brlCurrency }}</strong>
+              </span>
+            }
+            <span>
+              {{ defect.sourceCount === 1 ? '1 fonte verificada' : defect.sourceCount + ' fontes verificadas' }}
+            </span>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

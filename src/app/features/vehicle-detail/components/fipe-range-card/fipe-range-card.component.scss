@@ -1,0 +1,54 @@
+.fipe-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fipe-card__meta {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--cc-text-muted);
+}
+.fipe-card__meta strong {
+  color: var(--cc-text);
+  font-weight: 700;
+}
+.fipe-card__value {
+  font-family: var(--cc-font-display);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.9px;
+  color: #3458bd;
+  line-height: 1.1;
+}
+.fipe-card__box {
+  background: #eef2ff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fipe-card__box span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f648f;
+}
+.fipe-card__box strong {
+  font-family: var(--cc-font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+.fipe-card__link {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3458bd;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.fipe-card__link:hover {
+  text-decoration: underline;
+}

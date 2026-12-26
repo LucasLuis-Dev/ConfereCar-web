@@ -7,24 +7,7 @@ import { NavbarComponent } from '../../organisms/navbar/navbar.component';
   standalone: true,
   imports: [NavbarComponent, FooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="cc-shell">
-      <cc-navbar />
-      <main class="cc-shell__main">
-        <ng-content />
-      </main>
-      <cc-footer />
-    </div>
-  `,
-  styles: `
-    .cc-shell {
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-    }
-    .cc-shell__main {
-      flex: 1;
-    }
-  `,
+  templateUrl: './page-shell.component.html',
+  styleUrl: './page-shell.component.scss',
 })
 export class PageShellComponent {}

@@ -1,0 +1,53 @@
+<footer class="cc-footer">
+  <div class="cc-container cc-footer__inner">
+    <div class="cc-footer__grid">
+      <div class="cc-footer__brand-col">
+        <a routerLink="/" class="cc-footer__logo" aria-label="ConfereCar início">
+          <span class="cc-footer__mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </span>
+          <span>Confere<span class="accent">Car</span></span>
+        </a>
+        <p class="cc-footer__tagline">
+          Inteligência prática para comprar carros usados no Brasil sem surpresas na oficina.
+        </p>
+      </div>
+
+      <div class="cc-footer__col">
+        <h3>Explorar</h3>
+        <a routerLink="/">Descobrir modelos</a>
+        <a routerLink="/guia-de-compra">Guia de compra</a>
+        <a routerLink="/guia-de-motores">Guia de motores</a>
+        <a routerLink="/" fragment="orcamento" (click)="scrollIfHome($event, 'orcamento')">Por orçamento</a>
+        <a routerLink="/" fragment="modelos" (click)="scrollIfHome($event, 'modelos')">Mais buscados</a>
+        <a routerLink="/" fragment="canais" (click)="scrollIfHome($event, 'canais')">Canais recomendados</a>
+      </div>
+
+      <div class="cc-footer__col">
+        <h3>Atalhos de busca</h3>
+        <a routerLink="/" [queryParams]="{ q: 'Onix' }">Chevrolet Onix</a>
+        <a routerLink="/" [queryParams]="{ q: 'Punto' }">Fiat Punto</a>
+        <a routerLink="/" [queryParams]="{ q: 'Corolla' }">Toyota Corolla</a>
+        <a routerLink="/" [queryParams]="{ q: 'Gol' }">Volkswagen Gol</a>
+      </div>
+
+      <div class="cc-footer__col">
+        <h3>Sobre</h3>
+        <a routerLink="/" fragment="sobre" (click)="scrollIfHome($event, 'sobre')">Sobre o projeto</a>
+        <a routerLink="/carros/toyota/corolla-2-0-xei-2013/checklist">Checklist pré-compra</a>
+        <a routerLink="/carros/honda/fit-1-4-ivtec-2012">Raio-X de exemplo</a>
+        <span class="cc-footer__muted">Dados FIPE e cestas de referência</span>
+      </div>
+    </div>
+
+    <div class="cc-footer__bottom">
+      <p>
+        Preços de peças e Tabela FIPE são referências informativas atualizadas periodicamente. Não substituem inspeção mecânica presencial.
+      </p>
+      <span>© 2026 ConfereCar</span>
+    </div>
+  </div>
+</footer>

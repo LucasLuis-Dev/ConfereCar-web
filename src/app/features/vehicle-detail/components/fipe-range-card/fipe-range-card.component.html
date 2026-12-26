@@ -1,0 +1,34 @@
+<section class="cc-panel-card fipe-card" id="precos">
+  <div class="cc-panel-head">
+    <span class="cc-panel-icon" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+        <polyline points="16 7 22 7 22 13" />
+      </svg>
+    </span>
+    <h2>Referência FIPE</h2>
+  </div>
+
+  <p class="fipe-card__meta">
+    Código: <strong>{{ fipe().fipeCode }}</strong> · Ref.: <strong>{{ fipe().referenceMonth }}</strong>
+  </p>
+
+  <strong class="fipe-card__value">{{ fipe().fipePriceBrl | brlCurrency }}</strong>
+
+  <div class="fipe-card__box">
+    <span>Faixa recomendada à vista</span>
+    <strong>
+      {{ fipe().recommendedCashMinBrl | brlCurrency }} –
+      {{ fipe().recommendedCashMaxBrl | brlCurrency }}
+    </strong>
+  </div>
+
+  <a
+    class="fipe-card__link"
+    href="https://veiculos.fipe.org.br/"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Consultar FIPE oficial →
+  </a>
+</section>

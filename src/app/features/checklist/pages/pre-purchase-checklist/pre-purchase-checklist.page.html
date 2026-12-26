@@ -1,0 +1,58 @@
+<div class="cc-container cc-page-pad">
+@if (facade.loading()) {
+  <cc-spinner label="Carregando checklist..." />
+} @else if (facade.error()) {
+  <cc-empty-state title="Checklist indisponível" [description]="facade.error()!">
+    <a routerLink="/" class="cc-btn cc-btn-primary">Voltar ao catálogo</a>
+  </cc-empty-state>
+} @else if (facade.checklist(); as checklist) {
+  <header class="checkhero">
+    <div class="checkhero__top">
+      <div>
+        <a
+          class="back-link"
+          [routerLink]="['/carros', checklist.brandSlug, checklist.generationSlug]"
+        >
+          ← Voltar ao Raio-X
+        </a>
+        <h1>Inspeção do veículo</h1>
+        <p class="checkhero__subtitle">{{ checklist.displayName }}</p>
+      </div>
+      <button
+        type="button"
+        class="cc-btn cc-btn-outline"
+        [disabled]="facade.checkedCount() === 0"
+        (click)="facade.resetProgress()"
+      >
+        Reiniciar
+      </button>
+    </div>
+
+    <div class="progress">
+      <div
+        class="progressline"
+        role="progressbar"
+        [attr.aria-valuenow]="facade.progressPercent()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="progressline__fill" [style.width.%]="facade.progressPercent()"></div>
+      </div>
+      <div class="progress__meta">
+        <span>{{ facade.checkedCount() }} de {{ facade.totalItems() }} itens verificados</span>
+        <strong>{{ facade.progressPercent() }}%</strong>
+      </div>
+    </div>
+  </header>
+
+  <div class="checklist-groups">
+    @for (group of facade.groups(); track group.category) {
+      <cc-checklist-group
+        [group]="group"
+        [checkedIds]="facade.checkedIds()"
+        (itemToggle)="facade.toggleItem($event)"
+      />
+    }
+  </div>
+}
+</div>

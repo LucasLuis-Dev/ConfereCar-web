@@ -1,0 +1,57 @@
+<section class="channels" id="canais" aria-label="Canais automotivos recomendados">
+  <div class="channels__head">
+    <div>
+      <h2>Canais automotivos recomendados</h2>
+      <p>Curadoria para entusiastas aprofundarem em reviews, mercado, mecânica e projetos.</p>
+    </div>
+
+    <div class="channels__tabs" role="tablist" aria-label="Filtrar canais por categoria">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="channels__tab"
+          [class.is-active]="activeCategory() === tab.id"
+          [attr.aria-selected]="activeCategory() === tab.id"
+          (click)="activeCategory.set(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="channels__grid">
+    @for (channel of filteredChannels(); track channel.handle) {
+      <a
+        class="ch-card"
+        [href]="'https://www.youtube.com/' + channel.handle"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <div class="ch-card__top">
+          <img
+            class="ch-card__avatar"
+            [src]="channel.avatarUrl"
+            [alt]="'Logo do canal ' + channel.name"
+            loading="lazy"
+          />
+
+          <div class="ch-card__identity">
+            <h3>{{ channel.name }}</h3>
+            <span>{{ channel.handle }}</span>
+          </div>
+
+          <span class="ch-card__subs">{{ channel.subscribers }}</span>
+        </div>
+
+        <p class="ch-card__desc">{{ channel.description }}</p>
+
+        <div class="ch-card__foot">
+          <span class="ch-card__tag">{{ channel.categoryLabel }}</span>
+          <span class="ch-card__cta">Ver no YouTube ↗</span>
+        </div>
+      </a>
+    }
+  </div>
+</section>

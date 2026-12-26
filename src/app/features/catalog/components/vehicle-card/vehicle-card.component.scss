@@ -1,0 +1,186 @@
+.carcard {
+  background: #ffffff;
+  border: 1px solid #e6edf2;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 16px rgba(13, 36, 48, 0.04);
+  animation: ccCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.22s ease;
+}
+.carcard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(13, 36, 48, 0.1);
+  border-color: #c5d6df;
+}
+.carcard__media {
+  position: relative;
+  height: 188px;
+  background: #eef2f5;
+  display: block;
+  overflow: hidden;
+}
+.carcard__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.carcard:hover .carcard__media img {
+  transform: scale(1.05);
+}
+.carcard__placeholder {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--cc-text-muted);
+  font-family: var(--cc-font-display);
+  font-weight: 800;
+  font-size: 14px;
+}
+.carcard__pill {
+  position: absolute;
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(10, 24, 34, 0.12);
+}
+.carcard__pill--tier {
+  left: 12px;
+}
+.carcard__pill--tier .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.carcard__pill--tier.is-low {
+  color: #147a52;
+}
+.carcard__pill--tier.is-low .dot {
+  background: #16845b;
+}
+.carcard__pill--tier.is-medium {
+  color: #9e5d10;
+}
+.carcard__pill--tier.is-medium .dot {
+  background: #d18b25;
+}
+.carcard__pill--tier.is-high {
+  color: #a83c39;
+}
+.carcard__pill--tier.is-high .dot {
+  background: #bd5350;
+}
+.carcard__pill--rating {
+  right: 12px;
+  color: #0d2430;
+}
+.star {
+  color: #d18b25;
+  font-size: 12px;
+  line-height: 1;
+}
+.carcard__body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+.carcard__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.35px;
+  color: #0d2430;
+}
+.carcard__title a:hover {
+  color: var(--cc-primary);
+}
+.carcard__subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--cc-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.carcard__meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--cc-text-secondary);
+}
+.carcard__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.carcard__prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cc-divider);
+}
+.carcard__price-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cc-text-muted);
+  margin-bottom: 2px;
+}
+.carcard__price {
+  display: block;
+  font-family: var(--cc-font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.35px;
+}
+.carcard__price--fipe {
+  color: var(--cc-blue);
+}
+.carcard__price--basket {
+  color: #0d2430;
+}
+.carcard__footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.carcard__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.carcard__tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cc-text-secondary);
+  background: #f1f5f8;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+.carcard__arrow {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cc-text-muted);
+  display: inline-block;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+.carcard:hover .carcard__arrow {
+  color: var(--cc-primary);
+  transform: translateX(5px);
+}

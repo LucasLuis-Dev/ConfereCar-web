@@ -1,0 +1,27 @@
+<section class="checkpanel">
+  <h2 class="checkpanel__title">{{ group().label }}</h2>
+  <ul class="checklist">
+    @for (item of group().items; track item.id) {
+      <li class="check-item" [class.is-checked]="checkedIds().has(item.id)">
+        <label class="check-item__label">
+          <input
+            type="checkbox"
+            [checked]="checkedIds().has(item.id)"
+            (change)="itemToggle.emit(item.id)"
+          />
+          <span class="check-item__content">
+            <span class="check-item__head">
+              <strong class="check-item__title">{{ item.title }}</strong>
+              @if (item.priority === 'ESSENTIAL') {
+                <cc-badge tone="danger">Essencial</cc-badge>
+              } @else {
+                <cc-badge tone="neutral">Recomendado</cc-badge>
+              }
+            </span>
+            <span class="check-item__desc">{{ item.inspectionInstruction }}</span>
+          </span>
+        </label>
+      </li>
+    }
+  </ul>
+</section>

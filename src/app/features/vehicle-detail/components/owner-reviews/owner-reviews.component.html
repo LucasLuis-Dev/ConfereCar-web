@@ -1,0 +1,55 @@
+<section class="reviews-section" id="reviews">
+  <div class="cc-section-head">
+    <div>
+      <h2>Reviews e opiniões da comunidade</h2>
+      <p>Relatos reais de proprietários reunidos de vídeos, fóruns e avaliações.</p>
+    </div>
+  </div>
+
+  @if (consensus()) {
+    <div class="review-summary">
+      <div class="review-summary__icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#e64c49">
+          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/>
+        </svg>
+      </div>
+      <div class="review-summary__body">
+        <h3>Consenso dos reviews (YouTube &amp; Fóruns)</h3>
+        <p>{{ consensus() }}</p>
+        <span class="review-summary__note">Síntese editorial · não substitui inspeção presencial</span>
+      </div>
+    </div>
+  }
+
+  @if (reviews().length > 0) {
+    <div class="reviews-grid">
+      @for (review of reviews(); track review.id) {
+        <article class="review-card">
+          <div class="review-card__top">
+            <span class="review-card__rating">
+              <span class="star" aria-hidden="true">★</span>
+              {{ formatRating(review.rating) }}
+            </span>
+            @if (review.sourceUrl) {
+              <a
+                [href]="review.sourceUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="review-card__source review-card__source--link"
+              >
+                Fonte: {{ review.sourcePlatform }} ↗
+              </a>
+            } @else {
+              <span class="review-card__source">{{ review.sourcePlatform }}</span>
+            }
+          </div>
+          <blockquote class="review-card__quote">“{{ review.quote }}”</blockquote>
+          <footer class="review-card__foot">
+            <span>{{ review.authorLabel }}</span>
+            <span class="helpful">♡ {{ review.helpfulCount }}</span>
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</section>

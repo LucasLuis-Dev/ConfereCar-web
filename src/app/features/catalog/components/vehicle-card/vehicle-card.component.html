@@ -1,0 +1,93 @@
+<article class="carcard">
+  <a
+    class="carcard__media"
+    [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
+    [attr.aria-label]="'Ver Raio-X de ' + vehicle().brandName + ' ' + vehicle().displayName"
+  >
+    @if (vehicle().thumbnailUrl) {
+      <img
+        [src]="vehicle().thumbnailUrl!"
+        [alt]="vehicle().brandName + ' ' + vehicle().displayName"
+        loading="lazy"
+      />
+    } @else {
+      <div class="carcard__placeholder" aria-hidden="true">
+        <span>{{ vehicle().brandName }}</span>
+      </div>
+    }
+
+    <span class="carcard__pill carcard__pill--tier" [class]="tierClass()">
+      <span class="dot" aria-hidden="true"></span>
+      {{ vehicle().maintenanceTier | maintenanceTier }}
+    </span>
+
+    @if (vehicle().ownerRating !== null) {
+      <span class="carcard__pill carcard__pill--rating">
+        <span class="star" aria-hidden="true">★</span>
+        {{ formattedRating() }}
+      </span>
+    }
+  </a>
+
+  <div class="carcard__body">
+    <div class="carcard__head">
+      <h3 class="carcard__title">
+        <a [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]">
+          {{ vehicle().brandName }} {{ vehicle().modelName }}
+        </a>
+      </h3>
+      <p class="carcard__subtitle">{{ versionLabel() }}</p>
+    </div>
+
+    <div class="carcard__meta">
+      <span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        {{ vehicle().yearStart }}–{{ vehicle().yearEnd }}
+      </span>
+      <span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="5" cy="6" r="2" />
+          <circle cx="12" cy="6" r="2" />
+          <circle cx="19" cy="6" r="2" />
+          <path d="M5 8v8M12 8v8M19 8v4H5" />
+        </svg>
+        {{ transmissionLabel() }}
+      </span>
+    </div>
+
+    <div class="carcard__prices">
+      <div>
+        <span class="carcard__price-label">Preço FIPE</span>
+        <strong class="carcard__price carcard__price--fipe">
+          {{ vehicle().fipePriceBrl | brlCurrency }}
+        </strong>
+      </div>
+      <div>
+        <span class="carcard__price-label">Cesta de peças</span>
+        <strong class="carcard__price carcard__price--basket">
+          {{ vehicle().maintenanceBasketBrl | brlCurrency }}
+        </strong>
+      </div>
+    </div>
+
+    <div class="carcard__footer">
+      <div class="carcard__tags">
+        @for (profile of profileLabels(); track profile) {
+          <span class="carcard__tag">{{ profile }}</span>
+        }
+      </div>
+      <a
+        class="carcard__arrow"
+        [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
+        [attr.aria-label]="'Abrir Raio-X de ' + vehicle().brandName + ' ' + vehicle().modelName"
+      >
+        →
+      </a>
+    </div>
+  </div>
+</article>
