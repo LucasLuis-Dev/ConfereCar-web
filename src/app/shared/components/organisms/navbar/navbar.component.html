@@ -38,7 +38,14 @@
 
 @if (menuOpen()) {
   <div class="drawer-backdrop" (click)="closeMenu()" aria-hidden="true"></div>
-  <aside id="cc-mobile-menu" class="drawer" role="dialog" aria-modal="true" aria-label="Menu de navegação">
+  <aside
+    id="cc-mobile-menu"
+    class="drawer"
+    [class.drawer--light]="!isHome()"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu de navegação"
+  >
     <div class="drawer__head">
       <div class="drawer__head-top">
         <img

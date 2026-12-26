@@ -88,7 +88,7 @@ a {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding-inline: 24px;
 }
 
 .cc-card {
@@ -695,7 +695,11 @@ a {
     grid-template-columns: 1fr;
   }
   .cc-container {
-    padding: 0 16px;
+    padding-inline: 16px;
+  }
+  .cc-page-pad {
+    padding-top: 88px;
+    padding-bottom: 40px;
   }
 }
 
@@ -1976,6 +1980,17 @@ a {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes ccDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
