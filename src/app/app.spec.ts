@@ -13,6 +13,6 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand')?.textContent).toContain('ConfereCar');
+    expect(compiled.querySelector('.brand img')?.getAttribute('alt')).toBe('ConfereCar');
   });
 });
