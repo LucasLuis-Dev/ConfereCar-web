@@ -19,42 +19,12 @@
   color: var(--cc-text-secondary);
   margin-right: 4px;
 }
-.filterbar select {
-  border: 1px solid #e3eaf0;
-  border-radius: 10px;
-  background: #ffffff;
-  color: var(--cc-text);
-  font-family: var(--cc-font-body);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 8px 13px;
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.filterbar select:hover {
-  border-color: #cbd5e1;
-}
-.filterbar select:focus {
-  outline: none;
-  border-color: var(--cc-blue-border);
-  box-shadow: 0 0 0 3px var(--cc-blue-soft);
-}
 .filterbar__sort {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-left: auto;
   color: var(--cc-text-secondary);
-}
-.filterbar__sort select {
-  border-color: transparent;
-  background: transparent;
-  padding: 6px 4px;
-  font-weight: 700;
-}
-.filterbar__sort select:hover {
-  border-color: #e3eaf0;
-  background: #f8fafc;
 }
 @media (max-width: 720px) {
   .filterbar__sort {

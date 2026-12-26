@@ -9,46 +9,55 @@
       Filtros
     </span>
 
-    <select formControlName="brandSlug" aria-label="Filtrar por marca" (change)="submitFilters()">
-      <option value="">Marca</option>
-      @for (brand of brands(); track brand.id) {
-        <option [value]="brand.slug">{{ brand.name }} ({{ brand.vehicleCount }})</option>
-      }
-    </select>
+    <cc-select
+      variant="light"
+      [options]="brandOptions()"
+      [value]="form.controls.brandSlug.value ?? ''"
+      placeholder="Marca"
+      ariaLabel="Filtrar por marca"
+      (valueChange)="onSelectChange('brandSlug', $event)"
+    />
 
-    <select formControlName="transmission" aria-label="Filtrar por câmbio" (change)="submitFilters()">
-      <option value="">Câmbio</option>
-      <option value="MANUAL">Manual</option>
-      <option value="AUTOMATIC">Automático</option>
-      <option value="CVT">CVT</option>
-      <option value="AUTOMATED">Automatizado</option>
-    </select>
+    <cc-select
+      variant="light"
+      [options]="transmissionOptions"
+      [value]="form.controls.transmission.value ?? ''"
+      placeholder="Câmbio"
+      ariaLabel="Filtrar por câmbio"
+      (valueChange)="onSelectChange('transmission', $event)"
+    />
 
-    <select formControlName="maintenanceTier" aria-label="Filtrar por manutenção" (change)="submitFilters()">
-      <option value="">Manutenção</option>
-      <option value="LOW">Baixa</option>
-      <option value="MEDIUM">Média</option>
-      <option value="HIGH">Alta</option>
-    </select>
+    <cc-select
+      variant="light"
+      [options]="maintenanceOptions"
+      [value]="form.controls.maintenanceTier.value ?? ''"
+      placeholder="Manutenção"
+      ariaLabel="Filtrar por manutenção"
+      (valueChange)="onSelectChange('maintenanceTier', $event)"
+    />
 
-    <select formControlName="usageProfile" aria-label="Filtrar por perfil de uso" (change)="submitFilters()">
-      <option value="">Perfil de uso</option>
-      <option value="PRIMEIRO_CARRO">Primeiro carro</option>
-      <option value="URBANO">Urbano</option>
-      <option value="ESTRADA">Estrada</option>
-      <option value="FAMILIA">Família</option>
-    </select>
+    <cc-select
+      variant="light"
+      [options]="usageProfileOptions"
+      [value]="form.controls.usageProfile.value ?? ''"
+      placeholder="Perfil de uso"
+      ariaLabel="Filtrar por perfil de uso"
+      (valueChange)="onSelectChange('usageProfile', $event)"
+    />
 
     <div class="filterbar__sort">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m7 15 5 5 5-5M7 9l5-5 5 5" />
       </svg>
-      <select formControlName="sort" aria-label="Ordenar resultados" (change)="submitFilters()">
-        <option value="POPULARITY_DESC">Mais relevantes</option>
-        <option value="MAINTENANCE_ASC">Menor manutenção</option>
-        <option value="PRICE_ASC">Menor preço FIPE</option>
-        <option value="PRICE_DESC">Maior preço FIPE</option>
-      </select>
+      <cc-select
+        variant="ghost"
+        align="right"
+        [options]="sortOptions"
+        [value]="form.controls.sort.value ?? 'POPULARITY_DESC'"
+        placeholder="Ordenar"
+        ariaLabel="Ordenar resultados"
+        (valueChange)="onSelectChange('sort', $event)"
+      />
     </div>
 
     <button type="button" class="filterbar__reset" (click)="clear()">Limpar</button>

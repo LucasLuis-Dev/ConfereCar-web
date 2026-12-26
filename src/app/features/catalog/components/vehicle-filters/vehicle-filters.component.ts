@@ -1,5 +1,9 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import {
+  CustomSelectComponent,
+  SelectOption,
+} from '../../../../shared/components/atoms/custom-select/custom-select.component';
 import {
   MaintenanceTier,
   TransmissionType,
@@ -12,7 +16,7 @@ import { BrandSummary, VehicleSearchParams } from '../../models/catalog.model';
 @Component({
   selector: 'cc-vehicle-filters',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CustomSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vehicle-filters.component.html',
   styleUrl: './vehicle-filters.component.scss',
@@ -56,6 +60,53 @@ export class VehicleFiltersComponent {
         { emitEvent: false },
       );
     });
+  }
+
+  protected readonly brandOptions = computed<readonly SelectOption[]>(() => [
+    { value: '', label: 'Todas as marcas' },
+    ...this.brands().map((b) => ({
+      value: b.slug,
+      label: b.name,
+      badge: String(b.vehicleCount),
+    })),
+  ]);
+
+  protected readonly transmissionOptions: readonly SelectOption[] = [
+    { value: '', label: 'Todos os câmbios' },
+    { value: 'MANUAL', label: 'Manual' },
+    { value: 'AUTOMATIC', label: 'Automático' },
+    { value: 'CVT', label: 'CVT' },
+    { value: 'AUTOMATED', label: 'Automatizado' },
+  ];
+
+  protected readonly maintenanceOptions: readonly SelectOption[] = [
+    { value: '', label: 'Qualquer custo' },
+    { value: 'LOW', label: 'Baixa' },
+    { value: 'MEDIUM', label: 'Média' },
+    { value: 'HIGH', label: 'Alta' },
+  ];
+
+  protected readonly usageProfileOptions: readonly SelectOption[] = [
+    { value: '', label: 'Qualquer perfil' },
+    { value: 'PRIMEIRO_CARRO', label: 'Primeiro carro' },
+    { value: 'URBANO', label: 'Urbano' },
+    { value: 'ESTRADA', label: 'Estrada' },
+    { value: 'FAMILIA', label: 'Família' },
+  ];
+
+  protected readonly sortOptions: readonly SelectOption[] = [
+    { value: 'POPULARITY_DESC', label: 'Mais relevantes' },
+    { value: 'MAINTENANCE_ASC', label: 'Menor manutenção' },
+    { value: 'PRICE_ASC', label: 'Menor preço FIPE' },
+    { value: 'PRICE_DESC', label: 'Maior preço FIPE' },
+  ];
+
+  protected onSelectChange(
+    field: 'brandSlug' | 'transmission' | 'maintenanceTier' | 'usageProfile' | 'sort',
+    value: string,
+  ): void {
+    this.form.controls[field].setValue(value as never);
+    this.submitFilters();
   }
 
   protected submitFilters(): void {

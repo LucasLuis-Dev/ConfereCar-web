@@ -24,38 +24,42 @@
 
       <span class="cc-glass-search__sep" aria-hidden="true"></span>
 
-      <label class="cc-glass-search__field">
-        <select name="heroBudget" [(ngModel)]="heroBudget" aria-label="Faixa de preço">
-          <option value="">Faixa de preço</option>
-          <option value="up-to-28k">Até R$ 28 mil</option>
-          <option value="28k-45k">R$ 28 a 45 mil</option>
-          <option value="45k-60k">R$ 45 a 60 mil</option>
-          <option value="above-60k">Acima de R$ 60 mil</option>
-        </select>
-      </label>
+      <div class="cc-glass-search__field">
+        <cc-select
+          variant="glass"
+          [options]="heroBudgetOptions"
+          [value]="heroBudget"
+          placeholder="Faixa de preço"
+          ariaLabel="Faixa de preço"
+          (valueChange)="heroBudget = $event"
+        />
+      </div>
 
       <span class="cc-glass-search__sep" aria-hidden="true"></span>
 
-      <label class="cc-glass-search__field">
-        <select name="heroTransmission" [(ngModel)]="heroTransmission" aria-label="Câmbio">
-          <option value="">Câmbio</option>
-          <option value="MANUAL">Manual</option>
-          <option value="AUTOMATIC">Automático</option>
-          <option value="CVT">CVT</option>
-        </select>
-      </label>
+      <div class="cc-glass-search__field">
+        <cc-select
+          variant="glass"
+          [options]="heroTransmissionOptions"
+          [value]="heroTransmission"
+          placeholder="Câmbio"
+          ariaLabel="Câmbio"
+          (valueChange)="heroTransmission = $event"
+        />
+      </div>
 
       <span class="cc-glass-search__sep" aria-hidden="true"></span>
 
-      <label class="cc-glass-search__field">
-        <select name="heroProfile" [(ngModel)]="heroProfile" aria-label="Perfil de uso">
-          <option value="">Perfil de uso</option>
-          <option value="PRIMEIRO_CARRO">Primeiro carro</option>
-          <option value="URBANO">Urbano</option>
-          <option value="ESTRADA">Estrada</option>
-          <option value="FAMILIA">Família</option>
-        </select>
-      </label>
+      <div class="cc-glass-search__field">
+        <cc-select
+          variant="glass"
+          [options]="heroProfileOptions"
+          [value]="heroProfile"
+          placeholder="Perfil de uso"
+          ariaLabel="Perfil de uso"
+          (valueChange)="heroProfile = $event"
+        />
+      </div>
 
       <button type="submit" class="cc-glass-search__btn">Buscar carro</button>
     </form>

@@ -1,0 +1,227 @@
+:host {
+  display: inline-flex;
+  min-width: 0;
+}
+
+@keyframes ccSelectPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cc-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.cc-select__trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--cc-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--sel-focus);
+    outline-offset: 2px;
+  }
+}
+
+.cc-select__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-select__chevron {
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+}
+
+.cc-select.is-open .cc-select__chevron {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.cc-select__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 80;
+  min-width: 215px;
+  max-height: 290px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  background: var(--sel-menu-bg);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--sel-menu-border);
+  box-shadow: var(--sel-menu-shadow);
+  scrollbar-width: thin;
+  scrollbar-color: var(--sel-scroll) transparent;
+  transform-origin: top left;
+  animation: ccSelectPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  &--right {
+    left: auto;
+    right: 0;
+    transform-origin: top right;
+  }
+}
+
+.cc-select__option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--sel-opt-color);
+  border-radius: 9px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-family: var(--cc-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+
+  &.is-highlighted {
+    background: var(--sel-opt-hover-bg);
+    color: var(--sel-opt-hover-color);
+  }
+
+  &.is-selected {
+    background: var(--sel-opt-sel-bg);
+    color: var(--sel-opt-sel-color);
+    font-weight: 700;
+
+    .cc-select__badge {
+      background: var(--sel-badge-sel-bg);
+      color: var(--sel-badge-sel-color);
+    }
+  }
+}
+
+.cc-select__option-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cc-select__option-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cc-select__badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--sel-badge-bg);
+  color: var(--sel-badge-color);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cc-select__check {
+  flex-shrink: 0;
+  color: var(--sel-check);
+}
+
+/* Light pill variant (Catalog filters) */
+.cc-select--light {
+  .cc-select__trigger {
+    border: 1px solid #e3eaf0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--cc-text);
+    padding: 8px 12px;
+
+    &:hover {
+      border-color: #cbd5e1;
+      background: #fbfdfe;
+    }
+  }
+
+  &.is-open .cc-select__trigger {
+    border-color: #147a52;
+    box-shadow: 0 0 0 3px rgba(20, 122, 82, 0.14);
+  }
+
+  &.has-value .cc-select__trigger {
+    border-color: #9dd5bc;
+    background: #f2fbf6;
+    color: #0e6040;
+    font-weight: 700;
+  }
+}
+
+/* Ghost variant (Sort control) */
+.cc-select--ghost {
+  .cc-select__trigger {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #0d2430;
+    font-weight: 700;
+    padding: 7px 10px;
+  }
+
+  .cc-select__trigger:hover,
+  &.is-open .cc-select__trigger {
+    border-color: #e3eaf0;
+    background: #f4f7fa;
+  }
+}
+
+/* Dark glass variant (Hero search bar) */
+.cc-select--glass {
+  --sel-menu-bg: rgba(13, 36, 48, 0.96);
+  --sel-menu-border: rgba(255, 255, 255, 0.14);
+  --sel-menu-shadow: 0 22px 46px rgba(4, 14, 22, 0.48);
+  --sel-scroll: rgba(255, 255, 255, 0.22);
+  --sel-opt-color: rgba(255, 255, 255, 0.86);
+  --sel-opt-hover-bg: rgba(255, 255, 255, 0.09);
+  --sel-opt-hover-color: #ffffff;
+  --sel-opt-sel-bg: rgba(131, 214, 177, 0.16);
+  --sel-opt-sel-color: #83d6b1;
+  --sel-check: #83d6b1;
+  --sel-focus: #83d6b1;
+
+  .cc-select__trigger {
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 2px;
+  }
+
+  &.has-value .cc-select__trigger {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .cc-select__trigger:hover,
+  &.is-open .cc-select__trigger {
+    color: #ffffff;
+  }
+}

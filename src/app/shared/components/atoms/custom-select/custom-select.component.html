@@ -1,0 +1,82 @@
+<div
+  class="cc-select"
+  [class.cc-select--light]="variant() === 'light'"
+  [class.cc-select--ghost]="variant() === 'ghost'"
+  [class.cc-select--glass]="variant() === 'glass'"
+  [class.is-open]="isOpen()"
+  [class.has-value]="hasSelection()"
+  (appClickOutside)="close()"
+  (keydown)="onKeyDown($event)"
+>
+  <button
+    type="button"
+    class="cc-select__trigger"
+    [attr.aria-label]="ariaLabel()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggle()"
+  >
+    <span class="cc-select__label">{{ displayLabel() }}</span>
+    <svg
+      class="cc-select__chevron"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  @if (isOpen()) {
+    <ul
+      class="cc-select__menu"
+      [class.cc-select__menu--right]="align() === 'right'"
+      role="listbox"
+      [attr.aria-label]="ariaLabel()"
+    >
+      @for (option of options(); track option.value; let i = $index) {
+        <li role="none">
+          <button
+            type="button"
+            class="cc-select__option"
+            role="option"
+            [attr.aria-selected]="option.value === value()"
+            [class.is-selected]="option.value === value()"
+            [class.is-highlighted]="i === highlightedIndex()"
+            (mouseenter)="highlightedIndex.set(i)"
+            (click)="selectOption(option)"
+          >
+            <span class="cc-select__option-text">{{ option.label }}</span>
+            <span class="cc-select__option-meta">
+              @if (option.badge) {
+                <span class="cc-select__badge">{{ option.badge }}</span>
+              }
+              @if (option.value === value()) {
+                <svg
+                  class="cc-select__check"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 5 5L20 7" />
+                </svg>
+              }
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

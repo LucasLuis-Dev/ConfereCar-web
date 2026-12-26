@@ -8,6 +8,10 @@ import {
   formatUsageProfileLabel,
 } from '../../../../core/utils/formatters.util';
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
+import {
+  CustomSelectComponent,
+  SelectOption,
+} from '../../../../shared/components/atoms/custom-select/custom-select.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
 import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
 import { TransmissionType, UsageProfile } from '../../../../shared/models/vehicle-enums.model';
@@ -94,6 +98,7 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
     EnthusiastChannelsComponent,
     AboutOriginComponent,
     SpinnerComponent,
+    CustomSelectComponent,
     EmptyStateComponent,
     ScrollRevealDirective,
     BrlCurrencyPipe,
@@ -112,6 +117,29 @@ export class CatalogListPage implements OnInit {
   protected heroBudget = '';
   protected heroTransmission = '';
   protected heroProfile = '';
+
+  protected readonly heroBudgetOptions: readonly SelectOption[] = [
+    { value: '', label: 'Faixa de preço' },
+    { value: 'up-to-28k', label: 'Até R$ 28 mil' },
+    { value: '28k-45k', label: 'R$ 28 a 45 mil' },
+    { value: '45k-60k', label: 'R$ 45 a 60 mil' },
+    { value: 'above-60k', label: 'Acima de R$ 60 mil' },
+  ];
+
+  protected readonly heroTransmissionOptions: readonly SelectOption[] = [
+    { value: '', label: 'Câmbio' },
+    { value: 'MANUAL', label: 'Manual' },
+    { value: 'AUTOMATIC', label: 'Automático' },
+    { value: 'CVT', label: 'CVT' },
+  ];
+
+  protected readonly heroProfileOptions: readonly SelectOption[] = [
+    { value: '', label: 'Perfil de uso' },
+    { value: 'PRIMEIRO_CARRO', label: 'Primeiro carro' },
+    { value: 'URBANO', label: 'Urbano' },
+    { value: 'ESTRADA', label: 'Estrada' },
+    { value: 'FAMILIA', label: 'Família' },
+  ];
   protected readonly selectedBudgetId = signal<string | null>(null);
   protected readonly selectedProfileId = signal<string>('all');
   private readonly cachedFeatured = signal<readonly VehicleCardSummary[]>([]);
