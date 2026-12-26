@@ -1,15 +1,25 @@
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PageResult } from '../../../core/models/pagination.model';
+import { TtlObservableCache } from '../../../core/utils/http-cache.util';
 import { BrandSummary, VehicleCardSummary, VehicleSearchParams } from '../models/catalog.model';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogApiService {
   private readonly http = inject(HttpClient);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  private readonly brandsCache = new TtlObservableCache<BrandSummary[]>(10 * 60 * 1000, 4);
+  private readonly searchCache = new TtlObservableCache<PageResult<VehicleCardSummary>>(5 * 60 * 1000, 60);
 
   getBrands(): Observable<BrandSummary[]> {
-    return this.http.get<BrandSummary[]>('/api/v1/brands');
+    return this.brandsCache.getOrSet(
+      'active-brands',
+      () => this.http.get<BrandSummary[]>('/api/v1/brands'),
+      this.isBrowser,
+    );
   }
 
   searchVehicles(criteria: VehicleSearchParams): Observable<PageResult<VehicleCardSummary>> {
@@ -33,6 +43,10 @@ export class CatalogApiService {
       }
     }
 
-    return this.http.get<PageResult<VehicleCardSummary>>('/api/v1/vehicles', { params });
+    return this.searchCache.getOrSet(
+      params.toString(),
+      () => this.http.get<PageResult<VehicleCardSummary>>('/api/v1/vehicles', { params }),
+      this.isBrowser,
+    );
   }
 }
