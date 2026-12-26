@@ -17,6 +17,11 @@ export const routes: Routes = [
       import('./features/engine-guide/engine-guide.routes').then((m) => m.ENGINE_GUIDE_ROUTES),
   },
   {
+    path: 'comparar',
+    loadChildren: () =>
+      import('./features/compare/compare.routes').then((m) => m.COMPARE_ROUTES),
+  },
+  {
     path: 'carros/:brandSlug/:generationSlug/checklist',
     loadChildren: () =>
       import('./features/checklist/checklist.routes').then((m) => m.CHECKLIST_ROUTES),

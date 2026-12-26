@@ -89,13 +89,25 @@
           <span class="carcard__tag">{{ profile }}</span>
         }
       </div>
-      <a
-        class="carcard__arrow"
-        [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
-        [attr.aria-label]="'Abrir Raio-X de ' + vehicle().brandName + ' ' + vehicle().modelName"
-      >
-        →
-      </a>
+      <div class="cc-card-footer-actions">
+        <button
+          type="button"
+          class="cc-card-cmp-btn"
+          [class.is-active]="isCompared()"
+          [attr.aria-pressed]="isCompared()"
+          [attr.aria-label]="(isCompared() ? 'Remover ' : 'Adicionar ') + vehicle().brandName + ' ' + vehicle().modelName + (isCompared() ? ' da comparação' : ' à comparação')"
+          (click)="toggleCompare($event)"
+        >
+          {{ isCompared() ? '✓ Comparando' : '+ Comparar' }}
+        </button>
+        <a
+          class="carcard__arrow"
+          [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
+          [attr.aria-label]="'Abrir Raio-X de ' + vehicle().brandName + ' ' + vehicle().modelName"
+        >
+          →
+        </a>
+      </div>
     </div>
   </div>
 </article>

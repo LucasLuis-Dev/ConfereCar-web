@@ -1,0 +1,132 @@
+@if (open()) {
+  <div class="cc-picker-backdrop" (click)="onBackdropClick()" aria-hidden="true"></div>
+  <div
+    class="cc-picker-dialog"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="slotTitle()"
+  >
+    <div class="cc-picker-head">
+      <div>
+        <span class="cc-picker-eyebrow">CATÁLOGO CONFERECAR</span>
+        <h2>{{ slotTitle() }}</h2>
+      </div>
+      <button
+        type="button"
+        class="cc-picker-close"
+        aria-label="Fechar seleção"
+        (click)="closePicker.emit()"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="cc-picker-filters">
+      <div class="cc-picker-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          type="text"
+          [value]="searchTerm()"
+          (input)="onSearchInput($event)"
+          placeholder="Buscar por marca, modelo, motor ou ano..."
+          aria-label="Buscar carro para comparar"
+          autocomplete="off"
+        />
+        @if (searchTerm()) {
+          <button
+            type="button"
+            class="cc-picker-clear"
+            aria-label="Limpar busca"
+            (click)="clearSearch()"
+          >
+            ×
+          </button>
+        }
+      </div>
+
+      <div class="cc-picker-brand">
+        <cc-select
+          [options]="brandOptions()"
+          [value]="selectedBrand()"
+          placeholder="Todas as marcas"
+          ariaLabel="Filtrar por marca"
+          variant="light"
+          (valueChange)="onBrandChange($event)"
+        />
+      </div>
+    </div>
+
+    <div class="cc-picker-meta">
+      @if (!loading() && catalog().length > 0) {
+        <span>Mostrando {{ visibleResults().length }} de {{ filteredAll().length }} modelos</span>
+      }
+    </div>
+
+    <div class="cc-picker-list">
+      @if (loading()) {
+        <cc-spinner label="Carregando modelos disponíveis..." />
+      } @else if (visibleResults().length === 0) {
+        <div class="cc-picker-empty">
+          <strong>Nenhum modelo encontrado</strong>
+          <p>Tente buscar por outro nome, motor ou ano.</p>
+        </div>
+      } @else {
+        @for (vehicle of visibleResults(); track vehicle.id) {
+          <button
+            type="button"
+            class="cc-picker-item"
+            [class.is-selected]="isAlreadySelected(vehicle)"
+            [disabled]="isAlreadySelected(vehicle)"
+            (click)="choose(vehicle)"
+          >
+            <div class="cc-picker-thumb">
+              @if (vehicle.thumbnailUrl) {
+                <picture>
+                  @if (toWebp(vehicle.thumbnailUrl); as webp) {
+                    <source [attr.srcset]="webp" type="image/webp" />
+                  }
+                  <img
+                    [src]="vehicle.thumbnailUrl"
+                    [alt]="vehicle.brandName + ' ' + vehicle.modelName"
+                    width="80"
+                    height="50"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              } @else {
+                <span>{{ vehicle.brandName.slice(0, 2) }}</span>
+              }
+            </div>
+
+            <div class="cc-picker-info">
+              <strong>{{ vehicle.brandName }} {{ vehicle.modelName }}</strong>
+              <span class="cc-picker-version">
+                {{ versionSubtitle(vehicle.displayName, vehicle.modelName, vehicle.engineCode) }}
+              </span>
+              <span class="cc-picker-specs">
+                {{ vehicle.yearStart }}–{{ vehicle.yearEnd }} · {{ formatTransmission(vehicle.transmission) }}
+              </span>
+            </div>
+
+            <div class="cc-picker-right">
+              <strong class="cc-picker-price">{{ vehicle.fipePriceBrl | brlCurrency }}</strong>
+              @if (isAlreadySelected(vehicle)) {
+                <span class="cc-picker-status">Já selecionado</span>
+              } @else {
+                <span class="cc-picker-tier" [class]="'tier-pill tier-pill--' + vehicle.maintenanceTier.toLowerCase()">
+                  {{ vehicle.maintenanceTier | maintenanceTier }}
+                </span>
+              }
+            </div>
+          </button>
+        }
+      }
+    </div>
+  </div>
+}

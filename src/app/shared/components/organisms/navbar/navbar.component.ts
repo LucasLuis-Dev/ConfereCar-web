@@ -13,6 +13,7 @@ import {
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { BrandLogoComponent } from '../../atoms/brand-logo/brand-logo.component';
+import { CompareStateService } from '../../../../core/services/compare-state.service';
 
 @Component({
   selector: 'cc-navbar',
@@ -27,6 +28,7 @@ export class NavbarComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly compareState = inject(CompareStateService);
 
   protected readonly isHome = signal(true);
   protected readonly isScrolled = signal(false);

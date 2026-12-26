@@ -1,0 +1,555 @@
+<div class="cc-detail-page">
+  <div class="cc-container cc-page-pad">
+    <nav class="cc-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Descobrir</a>
+      <span>›</span>
+      <strong>Comparar carros</strong>
+    </nav>
+
+    <header class="cc-guide-hero">
+      <div class="cc-guide-hero__main">
+        <span class="cc-guide-hero__eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="7" height="16" rx="1.5" />
+            <rect x="14" y="4" width="7" height="16" rx="1.5" />
+          </svg>
+          Comparativo de usados
+        </span>
+        <h1>
+          Compare carros usados
+          <span class="cc-guide-hero__accent">antes de fechar negócio.</span>
+        </h1>
+        <p class="cc-guide-hero__lead">
+          Coloque até 3 modelos lado a lado para avaliar preço FIPE, cesta de peças, consumo real,
+          ficha técnica e alertas crônicos.
+        </p>
+        <div class="cc-guide-hero__actions">
+          @if (compareState.count() < maxVehicles) {
+            <button type="button" class="cc-guide-hero__btn-mint" (click)="openNextEmptySlot()">
+              Escolher carro para comparar →
+            </button>
+          } @else {
+            <button type="button" class="cc-guide-hero__btn-mint" (click)="scrollToSection('veredito')">
+              Ir para o veredito →
+            </button>
+          }
+
+          @if (compareState.count() < 2) {
+            <button
+              type="button"
+              class="cc-guide-hero__btn-ghost"
+              (click)="scrollToSection('comparacoes-populares')"
+            >
+              Ver comparações populares
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="cc-guide-hero__btn-ghost"
+              (click)="copyShareLink()"
+            >
+              @if (linkCopied()) {
+                <span>✓ Link copiado!</span>
+              } @else {
+                <span>Copiar link</span>
+              }
+            </button>
+          }
+
+          @if (compareState.count() > 0) {
+            <button
+              type="button"
+              class="cc-guide-hero__btn-ghost"
+              (click)="clearAll()"
+            >
+              Limpar seleção
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="cc-guide-hero__meta">
+        <span>Até 3 modelos lado a lado</span>
+        <span>Tabela FIPE e cesta de peças</span>
+        <span>Consumo real e alertas crônicos</span>
+      </div>
+    </header>
+
+    <div class="cc-cmp-flow">
+      <section class="cc-guide-step cc-cmp-step" id="selecao">
+        <div class="cc-guide-step__head">
+          <span class="cc-guide-step__num">01</span>
+          <div>
+            <h2>Escolha os modelos</h2>
+            <p>
+              Adicione dois ou três carros do catálogo para liberar o comparativo completo de
+              custos, mecânica e alertas conhecidos.
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="cc-cmp-slots"
+          [class.cc-cmp-slots--three]="slots().length === 3"
+          aria-label="Carros selecionados para comparação"
+        >
+          @for (slot of slots(); track slot.index) {
+            @if (slot.detail; as detail) {
+              <article class="cc-cmp-slot-card">
+                <div class="cc-cmp-slot-media">
+                  @if (detail.summary.thumbnailUrl) {
+                    <picture>
+                      @if (toWebp(detail.summary.thumbnailUrl); as webp) {
+                        <source [attr.srcset]="webp" type="image/webp" />
+                      }
+                      <img
+                        [src]="detail.summary.thumbnailUrl"
+                        [alt]="detail.summary.brandName + ' ' + detail.summary.displayName"
+                        width="480"
+                        height="300"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </picture>
+                  } @else {
+                    <div class="cc-cmp-slot-placeholder">
+                      <span>{{ detail.summary.brandName }}</span>
+                    </div>
+                  }
+                  <span class="tier-pill cc-cmp-slot-tier" [class]="'tier-pill--' + detail.summary.maintenanceTier.toLowerCase()">
+                    {{ detail.summary.maintenanceTier | maintenanceTier }}
+                  </span>
+                </div>
+
+                <div class="cc-cmp-slot-body">
+                  <div class="cc-cmp-slot-head">
+                    <h3>{{ detail.summary.brandName }} {{ detail.summary.modelName }}</h3>
+                    <p>{{ versionSubtitle(detail.summary.displayName, detail.summary.modelName, detail.summary.engineCode) }}</p>
+                  </div>
+
+                  <div class="cc-cmp-slot-meta">
+                    <span>{{ detail.summary.yearStart }}–{{ detail.summary.yearEnd }}</span>
+                    <span>·</span>
+                    <span>{{ formatTransmission(detail.summary.transmission) }}</span>
+                  </div>
+
+                  <div class="cc-cmp-slot-price">
+                    <span>{{ fipeLabel(detail) }}</span>
+                    <strong>{{ (detail.fipeReference?.fipePriceBrl ?? detail.summary.fipePriceBrl) | brlCurrency }}</strong>
+                  </div>
+
+                  <div class="cc-cmp-slot-actions">
+                    <button
+                      type="button"
+                      class="cc-cmp-slot-btn"
+                      (click)="openPickerForSlot(slot.index, true)"
+                    >
+                      Trocar
+                    </button>
+                    <button
+                      type="button"
+                      class="cc-cmp-slot-btn cc-cmp-slot-btn--danger"
+                      (click)="removeVehicle(detail.summary.brandSlug, detail.summary.generationSlug)"
+                    >
+                      Remover
+                    </button>
+                    <a
+                      class="cc-cmp-slot-link"
+                      [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug]"
+                    >
+                      Raio-X →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            } @else if (slot.ref && facade.loading()) {
+              <div class="cc-cmp-slot-empty cc-cmp-slot-empty--loading">
+                <cc-spinner label="Carregando veículo..." />
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="cc-cmp-slot-empty"
+                (click)="openPickerForSlot(slot.index, false)"
+              >
+                <span class="cc-cmp-slot-plus" aria-hidden="true">+</span>
+                <strong>{{ slotButtonLabel(slot.index) }}</strong>
+                <span class="cc-cmp-slot-hint">Buscar entre os modelos do catálogo</span>
+              </button>
+            }
+          }
+        </div>
+
+        @if (compareState.count() === 1 && !facade.loading() && !facade.error()) {
+          <div class="cc-cmp-callout" role="status">
+            <strong>Falta só 1 carro!</strong>
+            <span>Escolha mais um modelo acima para liberar o comparativo completo lado a lado.</span>
+          </div>
+        }
+      </section>
+
+      @if (facade.loading()) {
+        <div class="cc-cmp-loading-box">
+          <cc-spinner label="Montando comparativo completo..." />
+        </div>
+      } @else if (facade.error()) {
+        <cc-empty-state title="Comparativo indisponível" [description]="facade.error()!">
+          <button type="button" class="cc-btn cc-btn-primary" (click)="clearAll()">
+            Recomeçar comparação
+          </button>
+        </cc-empty-state>
+      } @else if (!showComparison()) {
+        <section class="cc-guide-step cc-cmp-step" id="comparacoes-populares">
+          <div class="cc-guide-step__head">
+            <span class="cc-guide-step__num">02</span>
+            <div>
+              <h2>Comparações populares</h2>
+              <p>Atalhos prontos com disputas frequentes entre compradores de usados no Brasil.</p>
+            </div>
+          </div>
+
+          <div class="cc-cmp-popular-grid">
+            @for (preset of popularComparisons; track preset.id) {
+              <button
+                type="button"
+                class="cc-cmp-popular-card"
+                (click)="loadPopular(preset)"
+              >
+                <span class="cc-cmp-popular-cat">{{ preset.category }}</span>
+                <h3>{{ preset.title }}</h3>
+                <p>{{ preset.subtitle }}</p>
+                <div class="cc-cmp-popular-chips">
+                  @for (v of preset.vehicles; track v.generationSlug) {
+                    <span>{{ v.shortLabel }}</span>
+                  }
+                </div>
+                <span class="cc-cmp-popular-cta">Comparar agora →</span>
+              </button>
+            }
+          </div>
+        </section>
+      } @else {
+        <div class="cc-cmp-content" [style.--cmp-cols]="columnCount()">
+          <nav class="cc-cmp-jump-nav" aria-label="Atalhos das seções do comparativo">
+            @for (sec of jumpSections; track sec.id) {
+              <button
+                type="button"
+                class="cc-cmp-jump-pill"
+                (click)="scrollToSection(sec.id)"
+              >
+                <span class="cc-guide-nav-num">{{ sec.num }}</span>
+                <span>{{ sec.label }}</span>
+              </button>
+            }
+          </nav>
+
+          <div class="cc-cmp-sticky-head" aria-label="Resumo fixo dos veículos comparados">
+            <div class="cc-cmp-sticky-label">Veículos</div>
+            @for (detail of facade.vehicles(); track detail.summary.id) {
+              <div class="cc-cmp-sticky-item">
+                @if (detail.summary.thumbnailUrl) {
+                  <picture>
+                    @if (toWebp(detail.summary.thumbnailUrl); as webp) {
+                      <source [attr.srcset]="webp" type="image/webp" />
+                    }
+                    <img
+                      [src]="detail.summary.thumbnailUrl"
+                      [alt]="detail.summary.brandName + ' ' + detail.summary.modelName"
+                      width="48"
+                      height="32"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                }
+                <div class="cc-cmp-sticky-text">
+                  <strong>{{ detail.summary.brandName }} {{ detail.summary.modelName }}</strong>
+                  <span>{{ (detail.fipeReference?.fipePriceBrl ?? detail.summary.fipePriceBrl) | brlCurrency }}</span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <section class="cc-guide-step cc-cmp-step" id="veredito">
+            <div class="cc-guide-step__head">
+              <span class="cc-guide-step__num">02</span>
+              <div>
+                <h2>Veredito rápido</h2>
+                <p>Resumo objetivo dos destaques entre os modelos selecionados.</p>
+              </div>
+            </div>
+
+            @if (facade.highlights().length > 0) {
+              <div class="cc-cmp-highlights" aria-label="Destaques da comparação">
+                @for (hl of facade.highlights(); track hl.label) {
+                  <div class="cc-cmp-highlight" [class]="'cc-cmp-highlight--' + hl.tone">
+                    <span class="cc-cmp-highlight__label">{{ hl.label }}</span>
+                    <strong class="cc-cmp-highlight__winner">{{ hl.winnerName }}</strong>
+                    <span class="cc-cmp-highlight__detail">{{ hl.detail }}</span>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="cc-cmp-toolbar">
+              <button
+                type="button"
+                class="cc-cmp-diff-toggle"
+                [class.is-active]="facade.onlyDifferences()"
+                [attr.aria-pressed]="facade.onlyDifferences()"
+                (click)="facade.toggleOnlyDifferences()"
+              >
+                <span class="cc-cmp-switch" aria-hidden="true"></span>
+                <span>Mostrar apenas diferenças</span>
+              </button>
+
+              @if (facade.onlyDifferences()) {
+                <span class="cc-cmp-toolbar-hint">Linhas com valores idênticos foram ocultadas.</span>
+              }
+            </div>
+          </section>
+
+          @if (facade.visiblePriceRows().length > 0) {
+            <section class="cc-guide-step cc-cmp-step" id="preco-manutencao">
+              <div class="cc-guide-step__head">
+                <span class="cc-guide-step__num">03</span>
+                <div>
+                  <h2>Preço e custo de manutenção</h2>
+                  <p>Valores de referência FIPE e cesta básica de desgaste para comparar o impacto no bolso.</p>
+                </div>
+              </div>
+
+              <div class="cc-cmp-section">
+                <div class="cc-cmp-table">
+                  @for (row of facade.visiblePriceRows(); track row.id) {
+                    <div class="cc-cmp-row">
+                      <div class="cc-cmp-row__label">{{ row.label }}</div>
+                      <div class="cc-cmp-row__cells">
+                        @for (cell of row.cells; track $index) {
+                          <div class="cc-cmp-cell" [class.is-winner]="cell.isWinner">
+                            @if (cell.pillClass) {
+                              <span [class]="cell.pillClass">{{ cell.text }}</span>
+                            } @else {
+                              <strong class="cc-cmp-cell__val">{{ cell.text }}</strong>
+                            }
+                            @if (cell.subtext) {
+                              <span class="cc-cmp-cell__sub">{{ cell.subtext }}</span>
+                            }
+                            @if (cell.badge) {
+                              <span class="cc-cmp-win-badge">{{ cell.badge }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </section>
+          }
+
+          @if (facade.visibleSpecRows().length > 0) {
+            <section class="cc-guide-step cc-cmp-step" id="motor-consumo">
+              <div class="cc-guide-step__head">
+                <span class="cc-guide-step__num">04</span>
+                <div>
+                  <h2>Motor, desempenho e consumo</h2>
+                  <p>Comparativo técnico direto e médias estimadas de consumo real na gasolina.</p>
+                </div>
+              </div>
+
+              <div class="cc-cmp-section">
+                <div class="cc-cmp-table">
+                  @for (row of facade.visibleSpecRows(); track row.id) {
+                    <div class="cc-cmp-row">
+                      <div class="cc-cmp-row__label">{{ row.label }}</div>
+                      <div class="cc-cmp-row__cells">
+                        @for (cell of row.cells; track $index) {
+                          <div class="cc-cmp-cell" [class.is-winner]="cell.isWinner">
+                            <strong class="cc-cmp-cell__val">{{ cell.text }}</strong>
+                            @if (cell.badge) {
+                              <span class="cc-cmp-win-badge">{{ cell.badge }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </section>
+          }
+
+          @if (facade.visiblePartRows().length > 0) {
+            <section class="cc-guide-step cc-cmp-step" id="cesta-pecas">
+              <div class="cc-guide-step__head">
+                <span class="cc-guide-step__num">05</span>
+                <div>
+                  <h2>Cesta de peças item a item</h2>
+                  <p>Mediana de preços de marcas confiáveis para cada item básico de revisão.</p>
+                </div>
+              </div>
+
+              <details class="cc-cmp-details" open>
+                <summary class="cc-cmp-details__summary">
+                  <strong>Mostrar ou recolher lista de peças ({{ facade.visiblePartRows().length }} categorias)</strong>
+                  <span class="cc-cmp-details__chev" aria-hidden="true">▾</span>
+                </summary>
+
+                <div class="cc-cmp-table cc-cmp-table--flush">
+                  @for (row of facade.visiblePartRows(); track row.category) {
+                    <div class="cc-cmp-row">
+                      <div class="cc-cmp-row__label">{{ row.label }}</div>
+                      <div class="cc-cmp-row__cells">
+                        @for (cell of row.cells; track $index) {
+                          <div class="cc-cmp-cell" [class.is-winner]="cell.isWinner">
+                            <strong class="cc-cmp-cell__val">{{ cell.priceText }}</strong>
+                            <span class="cc-cmp-cell__sub">{{ cell.partName }}</span>
+                            @if (cell.isWinner) {
+                              <span class="cc-cmp-win-badge">Mais barato</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </details>
+            </section>
+          }
+
+          <section class="cc-guide-step cc-cmp-step" id="defeitos-cronicos">
+            <div class="cc-guide-step__head">
+              <span class="cc-guide-step__num">06</span>
+              <div>
+                <h2>Defeitos crônicos e alertas</h2>
+                <p>Pontos conhecidos para checar antes da compra, com gravidade e custo estimado.</p>
+              </div>
+            </div>
+
+            <div class="cc-cmp-section">
+              <div class="cc-cmp-cards-grid">
+                @for (detail of facade.vehicles(); track detail.summary.id; let i = $index) {
+                  <div
+                    class="cc-cmp-col-card"
+                    [class.is-best]="facade.bestSevereDefectCount() !== null && facade.severeDefectCounts()[i] === facade.bestSevereDefectCount()"
+                  >
+                    <div class="cc-cmp-col-card__head">
+                      <strong>{{ detail.summary.brandName }} {{ detail.summary.modelName }}</strong>
+                      <span
+                        class="cc-cmp-defect-summary"
+                        [class.is-good]="facade.severeDefectCounts()[i] === 0"
+                      >
+                        {{ defectCountLabel(detail.chronicDefects.length, facade.severeDefectCounts()[i]) }}
+                      </span>
+                    </div>
+
+                    @if (detail.chronicDefects.length === 0) {
+                      <p class="cc-cmp-empty-note">Nenhum defeito crônico registrado para esta versão.</p>
+                    } @else {
+                      <ul class="cc-cmp-defect-list">
+                        @for (defect of detail.chronicDefects; track defect.id) {
+                          <li>
+                            <div class="cc-cmp-defect-top">
+                              <span class="sev-pill" [class]="'sev-pill--' + defect.severity.toLowerCase()">
+                                {{ formatSeverity(defect.severity) }}
+                              </span>
+                              <strong>{{ defect.title }}</strong>
+                            </div>
+                            @if (defect.estimatedRepairCostBrl) {
+                              <span class="cc-cmp-defect-cost">
+                                Reparo estimado: {{ formatCurrency(defect.estimatedRepairCostBrl) }}
+                              </span>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+
+          <section class="cc-guide-step cc-cmp-step" id="pros-contras">
+            <div class="cc-guide-step__head">
+              <span class="cc-guide-step__num">07</span>
+              <div>
+                <h2>Prós, contras e próximos passos</h2>
+                <p>Resumo prático para decidir qual modelo combina mais com o seu uso.</p>
+              </div>
+            </div>
+
+            <div class="cc-cmp-section">
+              <div class="cc-cmp-cards-grid">
+                @for (detail of facade.vehicles(); track detail.summary.id) {
+                  <div class="cc-cmp-col-card cc-cmp-col-card--verdict">
+                    <div class="cc-cmp-col-card__head">
+                      <strong>{{ detail.summary.brandName }} {{ detail.summary.modelName }}</strong>
+                      <div class="cc-cmp-profile-tags">
+                        @for (profile of detail.summary.usageProfiles.slice(0, 2); track profile) {
+                          <span>{{ formatProfile(profile) }}</span>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="cc-cmp-pc-block cc-cmp-pc-block--pros">
+                      <h3>Pontos fortes</h3>
+                      <ul>
+                        @for (pro of detail.pros.slice(0, 3); track pro) {
+                          <li>{{ pro }}</li>
+                        }
+                      </ul>
+                    </div>
+
+                    <div class="cc-cmp-pc-block cc-cmp-pc-block--cons">
+                      <h3>Pontos de atenção</h3>
+                      <ul>
+                        @for (con of detail.cons.slice(0, 3); track con) {
+                          <li>{{ con }}</li>
+                        }
+                      </ul>
+                    </div>
+
+                    <div class="cc-cmp-col-actions">
+                      <a
+                        class="cc-btn cc-btn-primary"
+                        [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug]"
+                      >
+                        Abrir Raio-X →
+                      </a>
+                      <a
+                        class="cc-btn cc-btn-outline"
+                        [routerLink]="['/carros', detail.summary.brandSlug, detail.summary.generationSlug, 'checklist']"
+                      >
+                        Checklist pré-compra
+                      </a>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        </div>
+      }
+
+      <section class="cc-guide-cta" aria-label="Guia completo de compra">
+        <div>
+          <h2>Quer saber o que conferir na visita?</h2>
+          <p>Veja o guia completo passo a passo antes de fechar negócio.</p>
+        </div>
+        <a routerLink="/guia-de-compra" class="cc-guide-cta__btn">Ler guia de compra →</a>
+      </section>
+    </div>
+  </div>
+</div>
+
+<cc-compare-picker
+  [open]="pickerOpen()"
+  [catalog]="facade.catalogVehicles()"
+  [loading]="facade.catalogLoading()"
+  [selectedKeys]="compareState.selectedKeys()"
+  [slotTitle]="pickerTitle()"
+  (selectVehicle)="onVehiclePicked($event)"
+  (closePicker)="closePicker()"
+/>

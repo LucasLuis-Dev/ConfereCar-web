@@ -1,0 +1,42 @@
+@if (visible()) {
+  <aside class="cc-compare-bar" aria-label="Barra de comparação de carros">
+    <div class="cc-container cc-compare-bar__inner">
+      <div class="cc-compare-bar__left">
+        <div class="cc-compare-bar__chips">
+          @for (item of compareState.items(); track item.brandSlug + '/' + item.generationSlug) {
+            <span class="cc-compare-bar__chip">
+              <span>{{ chipLabel(item.brandName, item.modelName, item.generationSlug) }}</span>
+              <button
+                type="button"
+                [attr.aria-label]="'Remover ' + chipLabel(item.brandName, item.modelName, item.generationSlug) + ' da comparação'"
+                (click)="compareState.remove(item.brandSlug, item.generationSlug)"
+              >
+                ×
+              </button>
+            </span>
+          }
+        </div>
+        @if (compareState.limitNotice(); as notice) {
+          <span class="cc-compare-bar__notice" role="status">{{ notice }}</span>
+        }
+      </div>
+
+      <div class="cc-compare-bar__actions">
+        <button
+          type="button"
+          class="cc-compare-bar__clear"
+          (click)="compareState.clear()"
+        >
+          Limpar
+        </button>
+        <a
+          class="cc-compare-bar__cta"
+          routerLink="/comparar"
+          [queryParams]="queryParams()"
+        >
+          Comparar ({{ compareState.count() }}) →
+        </a>
+      </div>
+    </div>
+  </aside>
+}

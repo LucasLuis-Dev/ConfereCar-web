@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CompareStateService } from '../../../../core/services/compare-state.service';
+import { VehicleDetail } from '../../models/vehicle-detail.model';
 import {
   formatDefectSeverityLabel,
   formatFuelTypeLabel,
@@ -45,7 +47,9 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
 })
 export class VehicleDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  protected readonly compareState = inject(CompareStateService);
   protected readonly facade = inject(VehicleDetailFacade);
 
   protected readonly formatTransmission = formatTransmissionLabel;
@@ -78,6 +82,34 @@ export class VehicleDetailPage implements OnInit {
 
   protected scrollToDefects(): void {
     this.document.getElementById('defeitos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  protected isInCompare(detail: VehicleDetail): boolean {
+    return this.compareState.isSelected(detail.summary.brandSlug, detail.summary.generationSlug);
+  }
+
+  protected compareVehicle(detail: VehicleDetail): void {
+    const ref = {
+      brandSlug: detail.summary.brandSlug,
+      generationSlug: detail.summary.generationSlug,
+      brandName: detail.summary.brandName,
+      modelName: detail.summary.modelName,
+      displayName: detail.summary.displayName,
+      thumbnailUrl: detail.summary.thumbnailUrl,
+      fipePriceBrl: detail.fipeReference?.fipePriceBrl ?? detail.summary.fipePriceBrl,
+    };
+
+    if (!this.compareState.isSelected(ref.brandSlug, ref.generationSlug)) {
+      if (this.compareState.isFull()) {
+        this.compareState.replaceAt(2, ref);
+      } else {
+        this.compareState.add(ref);
+      }
+    }
+
+    this.router.navigate(['/comparar'], {
+      queryParams: { carros: this.compareState.getQueryParam() },
+    });
   }
 
   protected formatTorque(kgfm: number | null | undefined): string {
