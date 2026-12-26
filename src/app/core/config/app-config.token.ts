@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { environment } from '../../../environments/environment';
 
 export interface AppConfig {
   readonly apiBaseUrl: string;
@@ -6,8 +7,8 @@ export interface AppConfig {
 }
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
-  apiBaseUrl: 'http://localhost:8080',
-  siteUrl: 'https://conferecar.com.br',
+  apiBaseUrl: environment.apiBaseUrl,
+  siteUrl: environment.siteUrl,
 };
 
 export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG', {

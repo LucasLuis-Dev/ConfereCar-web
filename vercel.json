@@ -1,0 +1,14 @@
+{
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist/conferecar-web/browser",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://conferecar-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
