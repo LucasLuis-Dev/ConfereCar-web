@@ -5,11 +5,19 @@
     [attr.aria-label]="'Ver Raio-X de ' + vehicle().brandName + ' ' + vehicle().displayName"
   >
     @if (vehicle().thumbnailUrl) {
-      <img
-        [src]="vehicle().thumbnailUrl!"
-        [alt]="vehicle().brandName + ' ' + vehicle().displayName"
-        loading="lazy"
-      />
+      <picture>
+        @if (webpUrl(); as webp) {
+          <source [attr.srcset]="webp" type="image/webp" />
+        }
+        <img
+          [src]="vehicle().thumbnailUrl!"
+          [alt]="vehicle().brandName + ' ' + vehicle().displayName"
+          width="640"
+          height="400"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     } @else {
       <div class="carcard__placeholder" aria-hidden="true">
         <span>{{ vehicle().brandName }}</span>
@@ -62,7 +70,7 @@
 
     <div class="carcard__prices">
       <div>
-        <span class="carcard__price-label">Preço FIPE</span>
+        <span class="carcard__price-label">{{ fipeLabel() }}</span>
         <strong class="carcard__price carcard__price--fipe">
           {{ vehicle().fipePriceBrl | brlCurrency }}
         </strong>

@@ -31,7 +31,7 @@ describe('ChecklistFacade', () => {
     ],
   };
 
-  it('loads checklist, groups by category, tracks progress and persists toggles', () => {
+  it('loads legacy array, tracks OK/ISSUE statuses separately, persists and resets', () => {
     const apiMock = { getChecklist: vi.fn().mockReturnValue(of(sampleChecklist)) };
     const storageMock = {
       getJson: vi.fn().mockReturnValue(['item-1']),
@@ -51,18 +51,31 @@ describe('ChecklistFacade', () => {
     facade.load('renault', 'sandero-1-0-16v-2012');
 
     expect(facade.groups().length).toBe(2);
+    expect(facade.okCount()).toBe(1);
+    expect(facade.issueCount()).toBe(0);
     expect(facade.checkedCount()).toBe(1);
     expect(facade.progressPercent()).toBe(50);
 
-    facade.toggleItem('item-2');
+    facade.setItemStatus('item-2', 'ISSUE');
+    expect(facade.okCount()).toBe(1);
+    expect(facade.issueCount()).toBe(1);
     expect(facade.checkedCount()).toBe(2);
     expect(facade.progressPercent()).toBe(100);
     expect(storageMock.setJson).toHaveBeenCalledWith(
       'conferecar:checklist:renault:sandero-1-0-16v-2012',
-      ['item-1', 'item-2'],
+      { 'item-1': 'OK', 'item-2': 'ISSUE' },
     );
 
+    facade.setItemStatus('item-2', 'ISSUE');
+    expect(facade.issueCount()).toBe(0);
+    expect(facade.checkedCount()).toBe(1);
+
+    facade.toggleItem('item-2');
+    expect(facade.okCount()).toBe(2);
+
     facade.resetProgress();
+    expect(facade.okCount()).toBe(0);
+    expect(facade.issueCount()).toBe(0);
     expect(facade.checkedCount()).toBe(0);
     expect(storageMock.remove).toHaveBeenCalledWith(
       'conferecar:checklist:renault:sandero-1-0-16v-2012',

@@ -17,10 +17,20 @@
         <header class="carhero cc-panel-card">
           <div class="carhero__media">
             @if (detail.summary.thumbnailUrl) {
-              <img
-                [src]="detail.summary.thumbnailUrl"
-                [alt]="detail.summary.brandName + ' ' + detail.summary.displayName"
-              />
+              <picture>
+                @if (toWebp(detail.summary.thumbnailUrl); as webp) {
+                  <source [attr.srcset]="webp" type="image/webp" />
+                }
+                <img
+                  [src]="detail.summary.thumbnailUrl"
+                  [alt]="detail.summary.brandName + ' ' + detail.summary.displayName"
+                  width="800"
+                  height="500"
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+              </picture>
             } @else {
               <div class="carhero__placeholder">
                 <span>{{ detail.summary.brandName }} {{ detail.summary.modelName }}</span>
@@ -55,6 +65,54 @@
               <span class="tier-pill" [class]="'tier-pill--' + detail.summary.maintenanceTier.toLowerCase()">
                 {{ detail.summary.maintenanceTier | maintenanceTier }}
               </span>
+            </div>
+
+            <div class="overview__summary" aria-label="Resumo rápido para decisão">
+              <div class="summary-grid">
+                @if (detail.fipeReference; as fipe) {
+                  <div class="summary-tile summary-tile--fipe">
+                    <span class="summary-tile__label">
+                      FIPE {{ detail.summary.fipeReferenceYear ?? detail.summary.yearStart }} · {{ formatShortMonth(fipe.referenceMonth) }}
+                    </span>
+                    <strong class="summary-tile__value summary-tile__value--fipe">
+                      {{ fipe.fipePriceBrl | brlCurrency }}
+                    </strong>
+                    <span class="summary-tile__hint">
+                      À vista: {{ fipe.recommendedCashMinBrl | brlCurrency }} a {{ fipe.recommendedCashMaxBrl | brlCurrency }}
+                    </span>
+                  </div>
+                }
+                @if (detail.maintenanceBasket; as basket) {
+                  <div class="summary-tile">
+                    <span class="summary-tile__label">Cesta de manutenção</span>
+                    <strong class="summary-tile__value">
+                      {{ basket.totalMedianBrl | brlCurrency }}
+                    </strong>
+                    <span class="summary-tile__hint">{{ detail.summary.maintenanceTier | maintenanceTier }}</span>
+                  </div>
+                }
+              </div>
+
+              @if (detail.chronicDefects.length > 0) {
+                <div class="summary-alerts">
+                  <div class="summary-alerts__head">
+                    <span>Principais alertas</span>
+                    <button type="button" class="summary-alerts__link" (click)="scrollToDefects()">
+                      Ver todos ({{ detail.chronicDefects.length }}) ↓
+                    </button>
+                  </div>
+                  <ul>
+                    @for (defect of detail.chronicDefects.slice(0, 2); track defect.id) {
+                      <li>
+                        <span class="sev-pill" [class]="'sev-pill--' + defect.severity.toLowerCase()">
+                          {{ formatSeverity(defect.severity) }}
+                        </span>
+                        <span class="summary-alerts__title">{{ defect.title }}</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
             </div>
 
             <a
@@ -166,7 +224,7 @@
           </div>
         </section>
 
-        <cc-defects-list [defects]="detail.chronicDefects" ccReveal />
+        <cc-defects-list id="defeitos" [defects]="detail.chronicDefects" ccReveal />
 
         @if (detail.maintenanceBasket) {
           <cc-maintenance-basket

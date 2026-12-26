@@ -1,14 +1,19 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
+  formatDefectSeverityLabel,
   formatFuelTypeLabel,
   formatKmL,
+  formatShortFipeMonth,
   formatTimingTypeLabel,
   formatTransmissionLabel,
+  toWebpUrl,
 } from '../../../../core/utils/formatters.util';
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
 import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
+import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { MaintenanceTierPipe } from '../../../../shared/pipes/maintenance-tier.pipe';
 import { DefectsListComponent } from '../../components/defects-list/defects-list.component';
 import { FipeRangeCardComponent } from '../../components/fipe-range-card/fipe-range-card.component';
@@ -26,6 +31,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
     SpinnerComponent,
     EmptyStateComponent,
     ScrollRevealDirective,
+    BrlCurrencyPipe,
     MaintenanceTierPipe,
     DefectsListComponent,
     MaintenanceBasketComponent,
@@ -39,12 +45,16 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
 })
 export class VehicleDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly document = inject(DOCUMENT);
   protected readonly facade = inject(VehicleDetailFacade);
 
   protected readonly formatTransmission = formatTransmissionLabel;
   protected readonly formatFuel = formatFuelTypeLabel;
   protected readonly formatTiming = formatTimingTypeLabel;
   protected readonly formatConsumption = formatKmL;
+  protected readonly formatShortMonth = formatShortFipeMonth;
+  protected readonly formatSeverity = formatDefectSeverityLabel;
+  protected readonly toWebp = toWebpUrl;
 
   ngOnInit(): void {
     const brandSlug = this.route.snapshot.paramMap.get('brandSlug') ?? '';
@@ -64,6 +74,10 @@ export class VehicleDetailPage implements OnInit {
   protected formatDisplacement(cc: number | null | undefined): string {
     if (!cc) return '-';
     return `${cc.toLocaleString('pt-BR')} cm³`;
+  }
+
+  protected scrollToDefects(): void {
+    this.document.getElementById('defeitos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected formatTorque(kgfm: number | null | undefined): string {

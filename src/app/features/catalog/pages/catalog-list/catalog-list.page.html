@@ -22,46 +22,68 @@
         />
       </label>
 
-      <span class="cc-glass-search__sep" aria-hidden="true"></span>
+      <div class="cc-glass-search__extras" [class.is-open]="heroFiltersOpen()">
+        <span class="cc-glass-search__sep" aria-hidden="true"></span>
 
-      <div class="cc-glass-search__field">
-        <cc-select
-          variant="glass"
-          [options]="heroBudgetOptions"
-          [value]="heroBudget"
-          placeholder="Faixa de preço"
-          ariaLabel="Faixa de preço"
-          (valueChange)="heroBudget = $event"
-        />
+        <div class="cc-glass-search__field">
+          <cc-select
+            variant="glass"
+            [options]="heroBudgetOptions"
+            [value]="heroBudget()"
+            placeholder="Faixa de preço"
+            ariaLabel="Faixa de preço"
+            (valueChange)="heroBudget.set($event)"
+          />
+        </div>
+
+        <span class="cc-glass-search__sep" aria-hidden="true"></span>
+
+        <div class="cc-glass-search__field">
+          <cc-select
+            variant="glass"
+            [options]="heroTransmissionOptions"
+            [value]="heroTransmission()"
+            placeholder="Câmbio"
+            ariaLabel="Câmbio"
+            (valueChange)="heroTransmission.set($event)"
+          />
+        </div>
+
+        <span class="cc-glass-search__sep" aria-hidden="true"></span>
+
+        <div class="cc-glass-search__field">
+          <cc-select
+            variant="glass"
+            [options]="heroProfileOptions"
+            [value]="heroProfile()"
+            placeholder="Perfil de uso"
+            ariaLabel="Perfil de uso"
+            (valueChange)="heroProfile.set($event)"
+          />
+        </div>
       </div>
 
-      <span class="cc-glass-search__sep" aria-hidden="true"></span>
+      <div class="cc-glass-search__mobile-actions">
+        <button
+          type="button"
+          class="cc-glass-search__filters-btn"
+          [class.is-open]="heroFiltersOpen()"
+          [attr.aria-expanded]="heroFiltersOpen()"
+          (click)="toggleHeroFilters()"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="7" y1="12" x2="17" y2="12" />
+            <line x1="10" y1="18" x2="14" y2="18" />
+          </svg>
+          <span>Filtros</span>
+          @if (activeHeroFiltersCount() > 0) {
+            <span class="cc-glass-search__badge">{{ activeHeroFiltersCount() }}</span>
+          }
+        </button>
 
-      <div class="cc-glass-search__field">
-        <cc-select
-          variant="glass"
-          [options]="heroTransmissionOptions"
-          [value]="heroTransmission"
-          placeholder="Câmbio"
-          ariaLabel="Câmbio"
-          (valueChange)="heroTransmission = $event"
-        />
+        <button type="submit" class="cc-glass-search__btn">Buscar carro</button>
       </div>
-
-      <span class="cc-glass-search__sep" aria-hidden="true"></span>
-
-      <div class="cc-glass-search__field">
-        <cc-select
-          variant="glass"
-          [options]="heroProfileOptions"
-          [value]="heroProfile"
-          placeholder="Perfil de uso"
-          ariaLabel="Perfil de uso"
-          (valueChange)="heroProfile = $event"
-        />
-      </div>
-
-      <button type="submit" class="cc-glass-search__btn">Buscar carro</button>
     </form>
 
     <div class="cc-cat-block">
@@ -138,12 +160,30 @@
             class="cc-showcase-card"
             [routerLink]="['/carros', car.brandSlug, car.generationSlug]"
           >
-            <img [src]="car.thumbnailUrl" [alt]="car.title" loading="eager" />
+            <picture>
+              @if (toWebp(car.thumbnailUrl); as webp) {
+                <source [attr.srcset]="webp" type="image/webp" />
+              }
+              <img
+                [src]="car.thumbnailUrl"
+                [alt]="car.title"
+                width="640"
+                height="400"
+                loading="eager"
+                decoding="async"
+                [attr.fetchpriority]="$index < 2 ? 'high' : 'auto'"
+              />
+            </picture>
             <div class="cc-showcase-card__meta">
-              <div>
+              <div style="min-width: 0">
                 <h3 class="cc-showcase-card__name">{{ car.title }}</h3>
+                @if (car.version || car.fipeReferenceYear) {
+                  <span class="cc-showcase-card__version">
+                    {{ car.version }}@if (car.version && car.fipeReferenceYear) { · }@if (car.fipeReferenceYear) { {{ car.fipeReferenceYear }} }
+                  </span>
+                }
                 <span class="cc-showcase-card__fipe">
-                  {{ car.fipePriceBrl | brlCurrency }} FIPE
+                  {{ car.fipePriceBrl | brlCurrency }} FIPE@if (car.fipeReferenceMonth) { · {{ car.fipeReferenceMonth }} }
                 </span>
               </div>
               <span class="cc-showcase-card__arrow" aria-hidden="true">→</span>

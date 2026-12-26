@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { BadgeComponent } from '../../../../shared/components/atoms/badge/badge.component';
-import { ChecklistGroup } from '../../models/checklist.model';
+import { ChecklistGroup, ChecklistItemStatus } from '../../models/checklist.model';
+
+export interface ChecklistStatusChangeEvent {
+  readonly itemId: string;
+  readonly status: ChecklistItemStatus;
+}
 
 @Component({
   selector: 'cc-checklist-group',
@@ -12,6 +17,22 @@ import { ChecklistGroup } from '../../models/checklist.model';
 })
 export class ChecklistGroupComponent {
   readonly group = input.required<ChecklistGroup>();
-  readonly checkedIds = input.required<ReadonlySet<string>>();
-  readonly itemToggle = output<string>();
+  readonly statuses = input.required<ReadonlyMap<string, ChecklistItemStatus>>();
+  readonly statusChange = output<ChecklistStatusChangeEvent>();
+
+  protected getStatus(itemId: string): ChecklistItemStatus {
+    return this.statuses().get(itemId) ?? 'PENDING';
+  }
+
+  protected onRowTap(itemId: string): void {
+    const current = this.getStatus(itemId);
+    this.statusChange.emit({
+      itemId,
+      status: current === 'OK' ? 'PENDING' : 'OK',
+    });
+  }
+
+  protected onActionClick(itemId: string, status: ChecklistItemStatus): void {
+    this.statusChange.emit({ itemId, status });
+  }
 }

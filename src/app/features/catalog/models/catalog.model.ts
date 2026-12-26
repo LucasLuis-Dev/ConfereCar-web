@@ -25,6 +25,8 @@ export interface VehicleCardSummary {
   readonly yearEnd: number;
   readonly transmission: TransmissionType;
   readonly fipePriceBrl: number | null;
+  readonly fipeReferenceMonth?: string | null;
+  readonly fipeReferenceYear?: number | null;
   readonly maintenanceBasketBrl: number | null;
   readonly maintenanceTier: MaintenanceTier;
   readonly ownerRating: number | null;

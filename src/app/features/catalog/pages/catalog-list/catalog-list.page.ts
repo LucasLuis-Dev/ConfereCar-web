@@ -4,8 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
 import {
+  formatShortFipeMonth,
   formatTransmissionLabel,
   formatUsageProfileLabel,
+  toWebpUrl,
 } from '../../../../core/utils/formatters.util';
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import {
@@ -40,7 +42,10 @@ interface ProfileItem {
 interface ShowcaseCard {
   readonly id: string;
   readonly title: string;
+  readonly version: string;
   readonly fipePriceBrl: number | null;
+  readonly fipeReferenceYear: number | null;
+  readonly fipeReferenceMonth: string;
   readonly thumbnailUrl: string;
   readonly brandSlug: string;
   readonly generationSlug: string;
@@ -55,7 +60,10 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
   {
     id: 'fallback-corolla',
     title: 'Toyota Corolla',
-    fipePriceBrl: 68900,
+    version: 'XEi 2.0 16V AT',
+    fipePriceBrl: 64500,
+    fipeReferenceYear: 2013,
+    fipeReferenceMonth: 'dez/2026',
     thumbnailUrl: '/images/cars/corolla-2-0-xei-2013.jpg',
     brandSlug: 'toyota',
     generationSlug: 'corolla-2-0-xei-2013',
@@ -63,7 +71,10 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
   {
     id: 'fallback-hb20',
     title: 'Hyundai HB20',
-    fipePriceBrl: 45900,
+    version: 'Comfort 1.0 12V',
+    fipePriceBrl: 48200,
+    fipeReferenceYear: 2015,
+    fipeReferenceMonth: 'dez/2026',
     thumbnailUrl: '/images/cars/hb20-1-0-kappa-2015.jpg',
     brandSlug: 'hyundai',
     generationSlug: 'hb20-1-0-kappa-2015',
@@ -71,7 +82,10 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
   {
     id: 'fallback-civic',
     title: 'Honda Civic',
-    fipePriceBrl: 72500,
+    version: 'LXR 2.0 16V AT',
+    fipePriceBrl: 70900,
+    fipeReferenceYear: 2015,
+    fipeReferenceMonth: 'dez/2026',
     thumbnailUrl: '/images/cars/civic-2-0-lxr-2015.jpg',
     brandSlug: 'honda',
     generationSlug: 'civic-2-0-lxr-2015',
@@ -79,7 +93,10 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
   {
     id: 'fallback-onix',
     title: 'Chevrolet Onix',
+    version: 'Joy / LT 1.0',
     fipePriceBrl: 43900,
+    fipeReferenceYear: 2017,
+    fipeReferenceMonth: 'dez/2026',
     thumbnailUrl: '/images/cars/onix-1-0-spe4-2017.jpg',
     brandSlug: 'chevrolet',
     generationSlug: 'onix-1-0-spe4-2017',
@@ -109,19 +126,31 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
 })
 export class CatalogListPage implements OnInit {
   protected readonly facade = inject(CatalogFacade);
+  protected readonly toWebp = toWebpUrl;
   private readonly seo = inject(SeoService);
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
 
   protected heroQuery = '';
-  protected heroBudget = '';
-  protected heroTransmission = '';
-  protected heroProfile = '';
+  protected readonly heroBudget = signal('');
+  protected readonly heroTransmission = signal('');
+  protected readonly heroProfile = signal('');
+  protected readonly heroFiltersOpen = signal(false);
+
+  protected readonly activeHeroFiltersCount = computed(() => {
+    let count = 0;
+    if (this.heroBudget()) count++;
+    if (this.heroTransmission()) count++;
+    if (this.heroProfile()) count++;
+    return count;
+  });
 
   protected readonly heroBudgetOptions: readonly SelectOption[] = [
     { value: '', label: 'Faixa de preço' },
-    { value: 'up-to-28k', label: 'Até R$ 28 mil' },
-    { value: '28k-45k', label: 'R$ 28 a 45 mil' },
+    { value: 'up-to-15k', label: 'Até R$ 15 mil' },
+    { value: '15k-20k', label: 'R$ 15 a 20 mil' },
+    { value: '20k-30k', label: 'R$ 20 a 30 mil' },
+    { value: '30k-45k', label: 'R$ 30 a 45 mil' },
     { value: '45k-60k', label: 'R$ 45 a 60 mil' },
     { value: 'above-60k', label: 'Acima de R$ 60 mil' },
   ];
@@ -154,19 +183,30 @@ export class CatalogListPage implements OnInit {
       return FALLBACK_SHOWCASE;
     }
 
-    return source.map((car) => ({
-      id: car.id,
-      title: `${car.brandName} ${car.modelName}`,
-      fipePriceBrl: car.fipePriceBrl,
-      thumbnailUrl: car.thumbnailUrl ?? '/images/cars/corolla-2-0-xei-2013.jpg',
-      brandSlug: car.brandSlug,
-      generationSlug: car.generationSlug,
-    }));
+    return source.map((car) => {
+      const clean = car.displayName.replace(/\s*\(\d{4}[–-]\d{4}\)\s*$/, '').trim();
+      const version = clean.startsWith(car.modelName)
+        ? clean.slice(car.modelName.length).trim()
+        : clean;
+      return {
+        id: car.id,
+        title: `${car.brandName} ${car.modelName}`,
+        version: version || (car.engineCode ?? ''),
+        fipePriceBrl: car.fipePriceBrl,
+        fipeReferenceYear: car.fipeReferenceYear ?? car.yearStart,
+        fipeReferenceMonth: formatShortFipeMonth(car.fipeReferenceMonth),
+        thumbnailUrl: car.thumbnailUrl ?? '/images/cars/corolla-2-0-xei-2013.jpg',
+        brandSlug: car.brandSlug,
+        generationSlug: car.generationSlug,
+      };
+    });
   });
 
   protected readonly budgetPresets: readonly BudgetPreset[] = [
-    { id: 'up-to-28k', label: 'Até R$ 28 mil', maxPrice: 28000 },
-    { id: '28k-45k', label: 'R$ 28 a 45 mil', minPrice: 28000, maxPrice: 45000 },
+    { id: 'up-to-15k', label: 'Até R$ 15 mil', maxPrice: 15000 },
+    { id: '15k-20k', label: 'R$ 15 a 20 mil', minPrice: 15000, maxPrice: 20000 },
+    { id: '20k-30k', label: 'R$ 20 a 30 mil', minPrice: 20000, maxPrice: 30000 },
+    { id: '30k-45k', label: 'R$ 30 a 45 mil', minPrice: 30000, maxPrice: 45000 },
     { id: '45k-60k', label: 'R$ 45 a 60 mil', minPrice: 45000, maxPrice: 60000 },
     { id: 'above-60k', label: 'Acima de R$ 60 mil', minPrice: 60000 },
   ];
@@ -268,9 +308,17 @@ export class CatalogListPage implements OnInit {
 
     this.route.queryParamMap.subscribe((params) => {
       const q = params.get('q')?.trim() ?? '';
+      const rawMax = params.get('maxPrice');
+      const maxPrice = rawMax ? Number(rawMax) : NaN;
       this.heroQuery = q;
-      if (q) {
-        this.facade.applyFilters({ q });
+      if (q || (!Number.isNaN(maxPrice) && maxPrice > 0)) {
+        this.facade.applyFilters({
+          q: q || undefined,
+          maxPrice: !Number.isNaN(maxPrice) && maxPrice > 0 ? maxPrice : undefined,
+        });
+        if (!Number.isNaN(maxPrice) && maxPrice > 0) {
+          setTimeout(() => this.scrollToModels(), 150);
+        }
       } else {
         this.facade.loadInitial();
       }
@@ -288,34 +336,39 @@ export class CatalogListPage implements OnInit {
       delete next['minPrice'];
       delete next['maxPrice'];
       this.selectedBudgetId.set(null);
-      this.heroBudget = '';
+      this.heroBudget.set('');
     } else {
       delete next[key];
       if (key === 'q') {
         this.heroQuery = '';
       }
       if (key === 'transmission') {
-        this.heroTransmission = '';
+        this.heroTransmission.set('');
       }
       if (key === 'usageProfile') {
-        this.heroProfile = '';
+        this.heroProfile.set('');
       }
       this.selectedProfileId.set('all');
     }
     this.facade.applyFilters(next as Partial<VehicleSearchParams>);
   }
 
+  protected toggleHeroFilters(): void {
+    this.heroFiltersOpen.update((open) => !open);
+  }
+
   protected submitHeroSearch(): void {
     this.selectedProfileId.set('all');
-    const preset = this.budgetPresets.find((p) => p.id === this.heroBudget);
+    const preset = this.budgetPresets.find((p) => p.id === this.heroBudget());
     this.selectedBudgetId.set(preset?.id ?? null);
     this.facade.applyFilters({
       q: this.heroQuery.trim() || undefined,
       minPrice: preset?.minPrice,
       maxPrice: preset?.maxPrice,
-      transmission: (this.heroTransmission || undefined) as TransmissionType | undefined,
-      usageProfile: (this.heroProfile || undefined) as UsageProfile | undefined,
+      transmission: (this.heroTransmission() || undefined) as TransmissionType | undefined,
+      usageProfile: (this.heroProfile() || undefined) as UsageProfile | undefined,
     });
+    this.heroFiltersOpen.set(false);
     this.scrollToModels();
   }
 
@@ -326,9 +379,9 @@ export class CatalogListPage implements OnInit {
       return;
     }
     this.selectedBudgetId.set(null);
-    this.heroBudget = '';
-    this.heroTransmission = '';
-    this.heroProfile = item.filters.usageProfile ?? '';
+    this.heroBudget.set('');
+    this.heroTransmission.set('');
+    this.heroProfile.set(item.filters.usageProfile ?? '');
     this.heroQuery = '';
     this.facade.applyFilters(item.filters);
     this.scrollToModels();
@@ -337,12 +390,12 @@ export class CatalogListPage implements OnInit {
   protected selectBudget(preset: BudgetPreset): void {
     if (this.selectedBudgetId() === preset.id) {
       this.selectedBudgetId.set(null);
-      this.heroBudget = '';
+      this.heroBudget.set('');
       this.facade.applyFilters({ q: this.heroQuery.trim() || undefined });
       return;
     }
     this.selectedBudgetId.set(preset.id);
-    this.heroBudget = preset.id;
+    this.heroBudget.set(preset.id);
     this.facade.applyFilters({
       q: this.heroQuery.trim() || undefined,
       minPrice: preset.minPrice,
@@ -379,9 +432,10 @@ export class CatalogListPage implements OnInit {
 
   protected resetAll(): void {
     this.heroQuery = '';
-    this.heroBudget = '';
-    this.heroTransmission = '';
-    this.heroProfile = '';
+    this.heroBudget.set('');
+    this.heroTransmission.set('');
+    this.heroProfile.set('');
+    this.heroFiltersOpen.set(false);
     this.selectedBudgetId.set(null);
     this.selectedProfileId.set('all');
     this.facade.resetFilters();

@@ -2,13 +2,13 @@
   background: var(--cc-surface);
   border: 1px solid var(--cc-border);
   border-radius: 16px;
-  padding: 22px;
+  padding: 20px;
 }
 .checkpanel__title {
   margin: 0 0 14px;
   font-size: 16px;
   font-weight: 800;
-  color: var(--cc-text);
+  color: #102c3d;
 }
 .checklist {
   list-style: none;
@@ -16,30 +16,42 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 22px;
+  gap: 12px;
 }
 .check-item {
-  border-bottom: 1px solid var(--cc-divider);
-  padding-bottom: 10px;
+  border: 1px solid #e3eaf0;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
-.check-item__label {
+.check-item.is-ok {
+  border-color: #9ed4bc;
+  background: #f5fbf8;
+}
+.check-item.is-issue {
+  border-color: #e4b5b3;
+  background: #fff7f7;
+}
+.check-item__row {
+  width: 100%;
+  min-height: 56px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  cursor: pointer;
-}
-.check-item__label input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: var(--cc-primary);
-  flex-shrink: 0;
-  cursor: pointer;
+  font-family: var(--cc-font-body);
 }
 .check-item__content {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   flex: 1;
 }
 .check-item__head {
@@ -49,22 +61,70 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+.check-item__badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .check-item__title {
-  font-size: 13.5px;
-  color: var(--cc-text);
-  transition: color 0.15s ease;
+  font-size: 14px;
+  font-weight: 700;
+  color: #172b3b;
 }
 .check-item__desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #4c5f70;
+}
+.check-item__actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 8px;
+  margin-top: auto;
+}
+.check-action {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #d5e0e8;
+  background: #f8fafc;
+  color: #172b3b;
+  font-family: var(--cc-font-body);
   font-size: 12.5px;
-  color: var(--cc-text-muted);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.check-item.is-checked .check-item__title,
-.check-item.is-checked .check-item__desc {
-  color: #758395;
-  text-decoration: line-through;
+.check-action--ok:hover {
+  border-color: #126f4c;
+  color: #126f4c;
 }
-@media (max-width: 650px) {
+.check-action--ok.is-active {
+  background: #126f4c;
+  border-color: #126f4c;
+  color: #ffffff;
+}
+.check-action--issue:hover {
+  border-color: #a63b38;
+  color: #a63b38;
+}
+.check-action--issue.is-active {
+  background: #a63b38;
+  border-color: #a63b38;
+  color: #ffffff;
+}
+@media (max-width: 720px) {
   .checklist {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .check-item__actions {
     grid-template-columns: 1fr;
   }
 }

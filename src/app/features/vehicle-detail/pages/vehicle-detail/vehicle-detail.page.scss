@@ -36,10 +36,16 @@
   justify-content: center;
   overflow: hidden;
 }
+.carhero__media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .carhero__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 62%;
   display: block;
 }
 .carhero__placeholder {
@@ -96,15 +102,119 @@
 }
 .tier-pill--low {
   background: #e8f6ef;
-  color: #147a52;
+  color: #126f4c;
 }
 .tier-pill--medium {
-  background: #fff3db;
-  color: #9e5d10;
+  background: #fff5df;
+  color: #91520e;
 }
 .tier-pill--high {
   background: #fdecec;
-  color: #bd5350;
+  color: #a63b38;
+}
+.overview__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 8px;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.summary-tile {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e3eaf0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.summary-tile--fipe {
+  background: #edf2ff;
+  border-color: #cbd7f8;
+}
+.summary-tile__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4c5f70;
+}
+.summary-tile__value {
+  font-family: var(--cc-font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: #102c3d;
+  letter-spacing: -0.4px;
+}
+.summary-tile__value--fipe {
+  color: #3458bd;
+}
+.summary-tile__hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4c5f70;
+}
+.summary-alerts {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffaf1;
+  border: 1px solid #f2e4c8;
+}
+.summary-alerts__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #91520e;
+  margin-bottom: 6px;
+}
+.summary-alerts__link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #126f4c;
+  font-family: var(--cc-font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.summary-alerts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.summary-alerts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #172b3b;
+  line-height: 1.3;
+}
+.sev-pill {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: #fff5df;
+  color: #91520e;
+}
+.sev-pill--high,
+.sev-pill--critical {
+  background: #fdecec;
+  color: #a63b38;
+}
+.sev-pill--low {
+  background: #e8f6ef;
+  color: #126f4c;
 }
 .overview__cta {
   align-self: flex-start;
@@ -120,7 +230,24 @@
   .carhero {
     grid-template-columns: 1fr;
   }
+  .carhero__media {
+    aspect-ratio: 16 / 9;
+    min-height: 170px;
+    max-height: 210px;
+  }
   .overview {
-    padding: 24px 22px;
+    padding: 18px 18px 20px;
+    gap: 8px;
+  }
+  .overview h1 {
+    font-size: 24px;
+  }
+  .overview__cta {
+    width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
   }
 }

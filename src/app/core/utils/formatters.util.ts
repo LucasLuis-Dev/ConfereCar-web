@@ -91,3 +91,41 @@ export function formatFuelTypeLabel(value: FuelType): string {
 export function formatTimingTypeLabel(value: TimingType): string {
   return value === 'TIMING_CHAIN' ? 'Corrente de comando' : 'Correia dentada';
 }
+
+const SHORT_PT_MONTHS: Readonly<Record<string, string>> = {
+  janeiro: 'jan',
+  fevereiro: 'fev',
+  marco: 'mar',
+  março: 'mar',
+  abril: 'abr',
+  maio: 'mai',
+  junho: 'jun',
+  julho: 'jul',
+  agosto: 'ago',
+  setembro: 'set',
+  outubro: 'out',
+  novembro: 'nov',
+  dezembro: 'dez',
+};
+
+export function formatShortFipeMonth(month: string | null | undefined): string {
+  if (!month) {
+    return '';
+  }
+  const clean = month.trim();
+  const match = /^([a-zçáéíóúãõâêô]+)\s+de\s+(\d{4})$/i.exec(clean);
+  if (match) {
+    const abbr = SHORT_PT_MONTHS[match[1].toLowerCase()];
+    if (abbr) {
+      return `${abbr}/${match[2]}`;
+    }
+  }
+  return clean;
+}
+
+export function toWebpUrl(url: string | null | undefined): string | null {
+  if (!url || !url.startsWith('/images/cars/') || !/\.jpe?g$/i.test(url)) {
+    return null;
+  }
+  return url.replace(/\.jpe?g$/i, '.webp');
+}

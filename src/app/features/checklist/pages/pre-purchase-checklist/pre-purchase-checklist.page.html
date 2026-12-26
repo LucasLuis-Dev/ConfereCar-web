@@ -27,30 +27,35 @@
         Reiniciar
       </button>
     </div>
-
-    <div class="progress">
-      <div
-        class="progressline"
-        role="progressbar"
-        [attr.aria-valuenow]="facade.progressPercent()"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-        <div class="progressline__fill" [style.width.%]="facade.progressPercent()"></div>
-      </div>
-      <div class="progress__meta">
-        <span>{{ facade.checkedCount() }} de {{ facade.totalItems() }} itens verificados</span>
-        <strong>{{ facade.progressPercent() }}%</strong>
-      </div>
-    </div>
   </header>
+
+  <div class="progress-sticky" aria-live="polite">
+    <div
+      class="progressline"
+      role="progressbar"
+      [attr.aria-valuenow]="facade.progressPercent()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="progressline__ok" [style.width.%]="facade.okPercent()"></div>
+      <div class="progressline__issue" [style.width.%]="facade.issuePercent()"></div>
+    </div>
+    <div class="progress__meta">
+      <span>
+        <strong>{{ facade.checkedCount() }} de {{ facade.totalItems() }}</strong> analisados
+        · <span class="meta-ok">{{ facade.okCount() }} conferidos</span>
+        · <span class="meta-issue">{{ facade.issueCount() }} problemas</span>
+      </span>
+      <strong class="meta-pct">{{ facade.progressPercent() }}%</strong>
+    </div>
+  </div>
 
   <div class="checklist-groups">
     @for (group of facade.groups(); track group.category) {
       <cc-checklist-group
         [group]="group"
-        [checkedIds]="facade.checkedIds()"
-        (itemToggle)="facade.toggleItem($event)"
+        [statuses]="facade.statuses()"
+        (statusChange)="facade.setItemStatus($event.itemId, $event.status)"
       />
     }
   </div>

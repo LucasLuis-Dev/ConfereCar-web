@@ -31,9 +31,20 @@ export class BuyingGuidePage implements OnInit {
   private readonly document = inject(DOCUMENT);
 
   protected readonly activeStep = signal('etapa-01');
+  protected readonly mobileNavOpen = signal(false);
+
+  protected readonly activeStepLabel = computed(() => {
+    const id = this.activeStep();
+    if (id === 'fontes') {
+      return 'Vídeos e créditos';
+    }
+    const found = this.navSteps.find((s) => s.id === id);
+    return found ? `${found.num} · ${found.label}` : '01 · Planejamento e orçamento';
+  });
 
   protected readonly cashPresets = [
-    { value: 25000, label: 'R$ 25 mil' },
+    { value: 15000, label: 'R$ 15 mil' },
+    { value: 20000, label: 'R$ 20 mil' },
     { value: 40000, label: 'R$ 40 mil' },
     { value: 60000, label: 'R$ 60 mil' },
     { value: 80000, label: 'R$ 80 mil' },
@@ -135,6 +146,7 @@ export class BuyingGuidePage implements OnInit {
 
   protected scrollTo(id: string): void {
     this.activeStep.set(id);
+    this.mobileNavOpen.set(false);
     this.document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

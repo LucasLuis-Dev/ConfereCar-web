@@ -23,8 +23,8 @@
           vale a pena desistir do negócio.
         </p>
         <div class="cc-guide-hero__actions">
-          <button type="button" class="cc-guide-hero__btn-mint" (click)="scrollTo('etapa-01')">
-            Começar pelo orçamento →
+          <button type="button" class="cc-guide-hero__btn-mint" (click)="scrollTo('calculadora-orcamento')">
+            Calcular meu orçamento →
           </button>
           <button type="button" class="cc-guide-hero__btn-ghost" (click)="scrollTo('etapa-07')">
             Ir para a vistoria
@@ -40,6 +40,48 @@
     </header>
 
     <div class="cc-guide-layout">
+      <div class="cc-guide-mobile-nav">
+        <button
+          type="button"
+          class="cc-guide-mobile-nav__toggle"
+          [class.is-open]="mobileNavOpen()"
+          [attr.aria-expanded]="mobileNavOpen()"
+          (click)="mobileNavOpen.set(!mobileNavOpen())"
+        >
+          <span>
+            Ir para uma etapa
+            <span class="cc-guide-mobile-nav__current">{{ activeStepLabel() }}</span>
+          </span>
+          <svg class="cc-guide-mobile-nav__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        @if (mobileNavOpen()) {
+          <nav class="cc-guide-mobile-nav__list" aria-label="Etapas do guia">
+            @for (step of navSteps; track step.id) {
+              <button
+                type="button"
+                class="cc-guide-nav-item"
+                [class.is-active]="activeStep() === step.id"
+                (click)="scrollTo(step.id)"
+              >
+                <span class="cc-guide-nav-num">{{ step.num }}</span>
+                <span>{{ step.label }}</span>
+              </button>
+            }
+            <button
+              type="button"
+              class="cc-guide-nav-item cc-guide-nav-item--sources"
+              [class.is-active]="activeStep() === 'fontes'"
+              (click)="scrollTo('fontes')"
+            >
+              <span aria-hidden="true">▶</span>
+              <span>Vídeos e créditos</span>
+            </button>
+          </nav>
+        }
+      </div>
+
       <aside class="cc-guide-sidebar" aria-label="Neste guia">
         <p class="cc-guide-sidebar__title">Neste guia</p>
         <nav class="cc-guide-sidebar__list">
@@ -95,9 +137,10 @@
               </p>
             </article>
           </div>
-          <div class="cc-guide-calc" aria-label="Calculadora de orçamento real">
+          <div class="cc-guide-calc cc-guide-calc--featured" id="calculadora-orcamento" aria-label="Calculadora de orçamento real">
             <div class="cc-guide-calc__head">
               <div>
+                <span class="cc-guide-calc__eyebrow">Ferramenta prática</span>
                 <h3>Calculadora de orçamento real</h3>
                 <p>Informe quanto você tem disponível e veja quanto reservar antes de procurar o carro.</p>
               </div>
@@ -111,14 +154,14 @@
                   id="cc-cash-range"
                   type="range"
                   class="cc-guide-calc__range"
-                  min="15000"
+                  min="10000"
                   max="120000"
                   step="1000"
                   [value]="availableCash()"
                   (input)="onAvailableCashChange($event)"
                 />
                 <div class="cc-guide-calc__bounds">
-                  <span>R$ 15 mil</span>
+                  <span>R$ 10 mil</span>
                   <span>R$ 120 mil</span>
                 </div>
               </div>
@@ -158,6 +201,13 @@
               Valores estimados para planejamento inicial. Em modelos mais antigos ou com
               histórico incompleto, vale aumentar a reserva de manutenção.
             </p>
+            <a
+              class="cc-guide-calc__cta"
+              routerLink="/"
+              [queryParams]="{ maxPrice: carPriceCeiling() }"
+            >
+              Ver carros até {{ carPriceCeiling() | brlCurrency }} no catálogo →
+            </a>
           </div>
           <div class="cc-guide-rule">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

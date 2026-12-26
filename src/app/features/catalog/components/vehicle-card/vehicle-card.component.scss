@@ -5,6 +5,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  content-visibility: auto;
+  contain-intrinsic-size: 320px 390px;
   box-shadow: 0 4px 16px rgba(13, 36, 48, 0.04);
   animation: ccCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.22s ease;
@@ -16,15 +18,24 @@
 }
 .carcard__media {
   position: relative;
-  height: 188px;
-  background: #eef2f5;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  background: linear-gradient(90deg, #eef2f5 25%, #f7f9fb 50%, #eef2f5 75%);
+  background-size: 200% 100%;
+  animation: ccImgShimmer 1.4s ease-in-out infinite;
   display: block;
   overflow: hidden;
+}
+.carcard__media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .carcard__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 62%;
   display: block;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -63,22 +74,22 @@
   border-radius: 50%;
 }
 .carcard__pill--tier.is-low {
-  color: #147a52;
+  color: #126f4c;
 }
 .carcard__pill--tier.is-low .dot {
-  background: #16845b;
+  background: #126f4c;
 }
 .carcard__pill--tier.is-medium {
-  color: #9e5d10;
+  color: #91520e;
 }
 .carcard__pill--tier.is-medium .dot {
-  background: #d18b25;
+  background: #91520e;
 }
 .carcard__pill--tier.is-high {
-  color: #a83c39;
+  color: #a63b38;
 }
 .carcard__pill--tier.is-high .dot {
-  background: #bd5350;
+  background: #a63b38;
 }
 .carcard__pill--rating {
   right: 12px;

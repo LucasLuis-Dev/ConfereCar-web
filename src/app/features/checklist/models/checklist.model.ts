@@ -1,5 +1,7 @@
 import { ChecklistCategory, ChecklistPriority } from '../../../shared/models/vehicle-enums.model';
 
+export type ChecklistItemStatus = 'PENDING' | 'OK' | 'ISSUE';
+
 export interface ChecklistItem {
   readonly id: string;
   readonly category: ChecklistCategory;
