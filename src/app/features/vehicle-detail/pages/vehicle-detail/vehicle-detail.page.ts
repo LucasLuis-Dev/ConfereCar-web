@@ -8,6 +8,7 @@ import {
 } from '../../../../core/utils/formatters.util';
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
+import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
 import { MaintenanceTierPipe } from '../../../../shared/pipes/maintenance-tier.pipe';
 import { DefectsListComponent } from '../../components/defects-list/defects-list.component';
 import { FipeRangeCardComponent } from '../../components/fipe-range-card/fipe-range-card.component';
@@ -24,6 +25,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
     RouterLink,
     SpinnerComponent,
     EmptyStateComponent,
+    ScrollRevealDirective,
     MaintenanceTierPipe,
     DefectsListComponent,
     MaintenanceBasketComponent,
@@ -109,7 +111,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
             </header>
 
             <div class="cc-bento-top">
-              <section class="cc-panel-card">
+              <section class="cc-panel-card" ccReveal>
                 <div class="cc-panel-head">
                   <span class="cc-panel-icon" aria-hidden="true">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -167,7 +169,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
               }
             </div>
 
-            <section class="cc-panel-card">
+            <section class="cc-panel-card" ccReveal>
               <div class="cc-panel-head">
                 <span class="cc-panel-icon" aria-hidden="true">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -201,10 +203,11 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
               </div>
             </section>
 
-            <cc-defects-list [defects]="detail.chronicDefects" />
+            <cc-defects-list [defects]="detail.chronicDefects" ccReveal />
 
             @if (detail.maintenanceBasket) {
               <cc-maintenance-basket
+                ccReveal
                 [basket]="detail.maintenanceBasket"
                 [fipePriceBrl]="detail.fipeReference?.fipePriceBrl ?? detail.summary.fipePriceBrl"
               />
@@ -212,13 +215,14 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
 
             @if (detail.reviewConsensus || detail.ownerReviews.length > 0) {
               <cc-owner-reviews
+                ccReveal
                 [consensus]="detail.reviewConsensus"
                 [reviews]="detail.ownerReviews"
               />
             }
 
             @if (detail.reviewVideos.length > 0) {
-              <cc-review-videos [videos]="detail.reviewVideos" />
+              <cc-review-videos ccReveal [videos]="detail.reviewVideos" />
             }
           </article>
         }

@@ -1839,3 +1839,245 @@ a {
 .cc-breadcrumb strong {
   color: #0d2430;
 }
+
+/* Global motion system & micro-interactions */
+@keyframes ccFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ccFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ccCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ccDetailsOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cc-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.cc-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered Home hero entrance */
+.cc-hero-band__title {
+  animation: ccFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cc-hero-band__subtitle {
+  animation: ccFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.cc-glass-search {
+  animation: ccFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.cc-cat-block {
+  animation: ccFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.cc-showcase-block__title,
+.cc-showcase-head__link {
+  animation: ccFadeIn 0.6s ease 0.28s both;
+}
+
+.cc-showcase-card {
+  animation: ccCardIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.cc-showcase-card:nth-child(1) { animation-delay: 0.30s; }
+.cc-showcase-card:nth-child(2) { animation-delay: 0.37s; }
+.cc-showcase-card:nth-child(3) { animation-delay: 0.44s; }
+.cc-showcase-card:nth-child(4) { animation-delay: 0.51s; }
+
+.cc-showcase-card img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-showcase-card:hover {
+  transform: translateY(-4px);
+}
+
+.cc-showcase-card:hover img {
+  transform: scale(1.06);
+}
+
+.cc-showcase-card__arrow {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-showcase-card:hover .cc-showcase-card__arrow {
+  transform: translateX(4px);
+}
+
+/* Staggered Guide hero entrance */
+.cc-guide-hero {
+  animation: ccFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cc-guide-hero__eyebrow {
+  animation: ccFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.cc-guide-hero h1 {
+  animation: ccFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.cc-guide-hero__lead {
+  animation: ccFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+.cc-guide-hero__actions {
+  animation: ccFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+/* Smooth details accordion expansion */
+.cc-guide-details[open] > :not(summary) {
+  animation: ccDetailsOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cc-guide-details summary::after {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.cc-guide-details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+/* Elevated interactive card hover transitions */
+.cc-guide-card,
+.cc-guide-scam-item {
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.cc-guide-card:hover {
+  transform: translateY(-3px);
+  border-color: #c8dcd3;
+  box-shadow: 0 10px 26px rgba(13, 36, 48, 0.07);
+}
+
+.cc-guide-scam-item:hover {
+  transform: translateY(-2px);
+  border-color: #eabfb5;
+  box-shadow: 0 8px 20px rgba(166, 50, 34, 0.07);
+}
+
+.cc-guide-source-row {
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-guide-source-row:hover {
+  transform: translateX(3px);
+}
+
+.cc-guide-play {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.cc-guide-source-row:hover .cc-guide-play {
+  transform: scale(1.08);
+  background: #d3f2e3;
+}
+
+.cc-guide-source-cta {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-guide-source-row:hover .cc-guide-source-cta {
+  transform: translate(2px, -1px);
+}
+
+.cc-engine-table-row {
+  transition: background-color 0.18s ease;
+}
+
+.cc-engine-table-row:hover {
+  background: #f8fbf9;
+}
+
+.cc-guide-nav-item {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-guide-nav-item:hover {
+  transform: translateX(2px);
+}
+
+/* Tactile press feedback on interactive controls */
+.cc-btn:active,
+.cc-glass-search__btn:active,
+.cc-cat-item:active,
+.cc-budget-pill:active,
+.cc-guide-calc__pill:active,
+.cc-guide-hero__btn-mint:active,
+.cc-guide-hero__btn-ghost:active,
+.cc-guide-cta__btn:active,
+.channels__tab:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cc-reveal,
+  .cc-reveal.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

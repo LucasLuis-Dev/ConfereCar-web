@@ -102,7 +102,10 @@ import { filter } from 'rxjs';
     .brand__icon {
       color: #ffffff;
       opacity: 0.94;
-      transition: color 0.2s ease;
+      transition: color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .brand:hover .brand__icon {
+      transform: scale(1.08) rotate(-5deg);
     }
     .brand__text {
       font-family: var(--cc-font-display);
@@ -131,17 +134,38 @@ import { filter } from 'rxjs';
       gap: 26px;
     }
     .navlinks a {
+      position: relative;
       font-size: 13.5px;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.82);
       white-space: nowrap;
-      transition: color 0.15s ease;
+      padding: 4px 0;
+      transition: color 0.18s ease;
+    }
+    .navlinks a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--cc-mint);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+    .navlinks a:hover::after {
+      transform: scaleX(1);
     }
     .navlinks a:hover {
       color: #ffffff;
     }
     .topbar--light .navlinks a {
       color: #334155;
+    }
+    .topbar--light .navlinks a::after {
+      background: var(--cc-primary);
     }
     .topbar--light .navlinks a:hover {
       color: #0d2430;

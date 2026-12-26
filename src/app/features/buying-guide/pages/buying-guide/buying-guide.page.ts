@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
+import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 
 interface NavStep {
@@ -20,7 +21,7 @@ interface SourceVideo {
 @Component({
   selector: 'cc-buying-guide-page',
   standalone: true,
-  imports: [RouterLink, BrlCurrencyPipe],
+  imports: [RouterLink, BrlCurrencyPipe, ScrollRevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cc-detail-page">
@@ -201,7 +202,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="etapa-02">
+            <section class="cc-guide-step" id="etapa-02" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">02</span>
                 <div>
@@ -336,7 +337,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="etapa-03">
+            <section class="cc-guide-step" id="etapa-03" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">03</span>
                 <div>
@@ -407,7 +408,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="etapa-04">
+            <section class="cc-guide-step" id="etapa-04" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">04</span>
                 <div>
@@ -436,7 +437,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="etapa-05">
+            <section class="cc-guide-step" id="etapa-05" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">05</span>
                 <div>
@@ -484,7 +485,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="etapa-06">
+            <section class="cc-guide-step" id="etapa-06" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">06</span>
                 <div>
@@ -571,7 +572,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="etapa-07">
+            <section class="cc-guide-step" id="etapa-07" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">07</span>
                 <div>
@@ -645,7 +646,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="etapa-08">
+            <section class="cc-guide-step" id="etapa-08" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">08</span>
                 <div>
@@ -708,7 +709,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-sources" id="fontes">
+            <section class="cc-guide-sources" id="fontes" ccReveal>
               <span class="cc-guide-sources__eyebrow">Fontes do guia</span>
               <h2>Vídeos para aprofundar</h2>
               <p class="cc-guide-sources__lead">
@@ -741,7 +742,7 @@ interface SourceVideo {
               </div>
             </section>
 
-            <section class="cc-guide-cta" aria-label="Explorar modelos do catálogo">
+            <section class="cc-guide-cta" aria-label="Explorar modelos do catálogo" ccReveal>
               <div>
                 <h2>Já sabe o que procurar?</h2>
                 <p>Compare a FIPE e os custos dos modelos do catálogo.</p>

@@ -117,12 +117,13 @@ import { VehicleCardSummary } from '../../models/catalog.model';
       display: flex;
       flex-direction: column;
       box-shadow: 0 4px 16px rgba(13, 36, 48, 0.04);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      animation: ccCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.22s ease;
     }
     .carcard:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 14px 32px rgba(13, 36, 48, 0.09);
-      border-color: #d0dce5;
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px rgba(13, 36, 48, 0.1);
+      border-color: #c5d6df;
     }
     .carcard__media {
       position: relative;
@@ -136,6 +137,10 @@ import { VehicleCardSummary } from '../../models/catalog.model';
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .carcard:hover .carcard__media img {
+      transform: scale(1.05);
     }
     .carcard__placeholder {
       height: 100%;
@@ -283,11 +288,12 @@ import { VehicleCardSummary } from '../../models/catalog.model';
       font-size: 16px;
       font-weight: 700;
       color: var(--cc-text-muted);
-      transition: transform 0.15s ease, color 0.15s ease;
+      display: inline-block;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
     }
     .carcard:hover .carcard__arrow {
-      color: #0d2430;
-      transform: translateX(3px);
+      color: var(--cc-primary);
+      transform: translateX(5px);
     }
   `,
 })

@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
   apiBaseUrl: '',
-  siteUrl: 'https://conferecar-web.vercel.app',
+  siteUrl: 'https://confere-car-web.vercel.app',
 };

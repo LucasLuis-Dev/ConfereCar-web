@@ -9,6 +9,7 @@ import {
 } from '../../../../core/utils/formatters.util';
 import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
+import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
 import { TransmissionType, UsageProfile } from '../../../../shared/models/vehicle-enums.model';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { AboutOriginComponent } from '../../components/about-origin/about-origin.component';
@@ -94,6 +95,7 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
     AboutOriginComponent,
     SpinnerComponent,
     EmptyStateComponent,
+    ScrollRevealDirective,
     BrlCurrencyPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -247,7 +249,7 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
     </section>
 
     <div class="cc-container">
-      <section class="cc-budget-strip" id="orcamento" aria-label="Encontre pelo seu orçamento">
+      <section class="cc-budget-strip" id="orcamento" aria-label="Encontre pelo seu orçamento" ccReveal>
         <div class="cc-budget-strip__info">
           <span class="cc-budget-strip__icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -276,7 +278,7 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
       </section>
 
       <section class="cc-home-section catalog-results" id="modelos">
-        <div class="catalog-head">
+        <div class="catalog-head" ccReveal>
           <h2>Explore os modelos</h2>
           <p>
             @if (!facade.loading() && !facade.error()) {
@@ -381,8 +383,8 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
         }
       </section>
 
-      <cc-enthusiast-channels />
-      <cc-about-origin />
+      <cc-enthusiast-channels ccReveal />
+      <cc-about-origin ccReveal />
     </div>
   `,
   styles: `

@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
+import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
 
 type SyncType = 'CHAIN' | 'BELT' | 'WET_BELT';
 
@@ -24,7 +25,7 @@ interface EngineRow {
 @Component({
   selector: 'cc-engine-guide-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, ScrollRevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cc-detail-page">
@@ -171,7 +172,7 @@ interface EngineRow {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="motor-ford">
+            <section class="cc-guide-step" id="motor-ford" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">02</span>
                 <div>
@@ -242,7 +243,7 @@ interface EngineRow {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="motor-renault">
+            <section class="cc-guide-step" id="motor-renault" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">03</span>
                 <div>
@@ -301,7 +302,7 @@ interface EngineRow {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="motor-gm">
+            <section class="cc-guide-step" id="motor-gm" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">04</span>
                 <div>
@@ -373,7 +374,7 @@ interface EngineRow {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="motor-fiat">
+            <section class="cc-guide-step" id="motor-fiat" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">05</span>
                 <div>
@@ -432,7 +433,7 @@ interface EngineRow {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="motor-japoneses">
+            <section class="cc-guide-step" id="motor-japoneses" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">06</span>
                 <div>
@@ -491,7 +492,7 @@ interface EngineRow {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="motor-coreanos-franceses">
+            <section class="cc-guide-step" id="motor-coreanos-franceses" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">07</span>
                 <div>
@@ -550,7 +551,7 @@ interface EngineRow {
               </div>
             </section>
 
-            <section class="cc-guide-step" id="comparativo-rapido">
+            <section class="cc-guide-step" id="comparativo-rapido" ccReveal>
               <div class="cc-guide-step__head">
                 <span class="cc-guide-step__num">08</span>
                 <div>
@@ -672,7 +673,7 @@ interface EngineRow {
               </details>
             </section>
 
-            <section class="cc-guide-cta" aria-label="Explorar modelos do catálogo">
+            <section class="cc-guide-cta" aria-label="Explorar modelos do catálogo" ccReveal>
               <div>
                 <h2>Pronto para comparar no catálogo?</h2>
                 <p>Veja fichas por geração, FIPE, cesta de peças e defeitos crônicos de cada modelo.</p>

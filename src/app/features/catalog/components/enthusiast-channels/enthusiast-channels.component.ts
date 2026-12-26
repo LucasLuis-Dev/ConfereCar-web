@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
-type ChannelCategory = 'all' | 'reviews' | 'mecanica' | 'humor';
+type ChannelCategory = 'all' | 'reviews' | 'mecanica';
 
 interface AutomotiveChannel {
   readonly name: string;
@@ -24,6 +24,15 @@ const CHANNELS: readonly AutomotiveChannel[] = [
     avatarUrl: '/images/channels/carrochefe.jpg',
     subscribers: '1,75 mi',
     description: 'Avaliações diárias e análises do mercado automotivo.',
+    category: 'reviews',
+    categoryLabel: 'Reviews e usados',
+  },
+  {
+    name: 'Meu Carro LifeStyle',
+    handle: '@meucarrolifestyle',
+    avatarUrl: '/images/channels/meucarrolifestyle.jpg',
+    subscribers: '1,69 mi',
+    description: 'Análises, custo-benefício, comparativos e dicas práticas sobre carros usados no Brasil.',
     category: 'reviews',
     categoryLabel: 'Reviews e usados',
   },
@@ -108,24 +117,6 @@ const CHANNELS: readonly AutomotiveChannel[] = [
     category: 'mecanica',
     categoryLabel: 'Mecânica e entusiastas',
   },
-  {
-    name: 'Erechim Rally Brasil',
-    handle: '@ErechimRallyBrasil',
-    avatarUrl: '/images/channels/erechimrallybrasil.jpg',
-    subscribers: '5,94 mil',
-    description: 'Conteúdo de rally e pilotagem.',
-    category: 'mecanica',
-    categoryLabel: 'Mecânica e entusiastas',
-  },
-  {
-    name: 'Alfa Morreu',
-    handle: '@alfamorreu',
-    avatarUrl: '/images/channels/alfamorreu.jpg',
-    subscribers: '104 mil',
-    description: 'Vídeos de humor sobre carros.',
-    category: 'humor',
-    categoryLabel: 'Humor',
-  },
 ];
 
 @Component({
@@ -137,7 +128,7 @@ const CHANNELS: readonly AutomotiveChannel[] = [
       <div class="channels__head">
         <div>
           <h2>Canais automotivos recomendados</h2>
-          <p>Curadoria para entusiastas aprofundarem em reviews, mecânica, projetos e humor.</p>
+          <p>Curadoria para entusiastas aprofundarem em reviews, mercado, mecânica e projetos.</p>
         </div>
 
         <div class="channels__tabs" role="tablist" aria-label="Filtrar canais por categoria">
@@ -259,12 +250,13 @@ const CHANNELS: readonly AutomotiveChannel[] = [
       flex-direction: column;
       gap: 12px;
       box-shadow: 0 4px 14px rgba(13, 36, 48, 0.03);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      animation: ccCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .ch-card:hover {
-      transform: translateY(-2px);
-      border-color: #cbd5e1;
-      box-shadow: 0 12px 28px rgba(13, 36, 48, 0.08);
+      transform: translateY(-4px);
+      border-color: #bfd3cb;
+      box-shadow: 0 14px 30px rgba(13, 36, 48, 0.09);
     }
     .ch-card__top {
       display: flex;
@@ -279,6 +271,10 @@ const CHANNELS: readonly AutomotiveChannel[] = [
       border: 1px solid #e6edf2;
       background: #f1f5f8;
       flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ch-card:hover .ch-card__avatar {
+      transform: scale(1.08);
     }
     .ch-card__identity {
       min-width: 0;
@@ -335,6 +331,11 @@ const CHANNELS: readonly AutomotiveChannel[] = [
       font-size: 12px;
       font-weight: 700;
       color: var(--cc-primary);
+      display: inline-block;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ch-card:hover .ch-card__cta {
+      transform: translate(2px, -1px);
     }
     @media (max-width: 1000px) {
       .channels__grid {
@@ -352,10 +353,9 @@ export class EnthusiastChannelsComponent {
   protected readonly activeCategory = signal<ChannelCategory>('all');
 
   protected readonly tabs: readonly CategoryTab[] = [
-    { id: 'all', label: 'Todos (12)' },
+    { id: 'all', label: 'Todos (11)' },
     { id: 'reviews', label: 'Reviews e usados' },
     { id: 'mecanica', label: 'Mecânica e entusiastas' },
-    { id: 'humor', label: 'Humor' },
   ];
 
   protected readonly filteredChannels = computed(() => {

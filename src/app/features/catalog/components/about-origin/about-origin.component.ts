@@ -181,6 +181,13 @@ import { RouterLink } from '@angular/router';
       background: #0f6845;
       transform: translateY(-1px);
     }
+    .about__cta span {
+      display: inline-block;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .about__cta:hover span {
+      transform: translateX(4px);
+    }
     .about__panel {
       position: relative;
       overflow: hidden;
@@ -218,6 +225,10 @@ import { RouterLink } from '@angular/router';
       gap: 16px;
       padding: 20px 0;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pillar:hover {
+      transform: translateX(4px);
     }
     .pillar:first-child {
       padding-top: 0;
