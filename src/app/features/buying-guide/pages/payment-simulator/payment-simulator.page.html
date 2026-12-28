@@ -1,0 +1,84 @@
+<div class="cc-detail-page">
+  <div class="cc-container cc-page-pad">
+    <nav class="cc-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Descobrir</a>
+      <span>›</span>
+      <a routerLink="/guia-de-compra">Guia de compra</a>
+      <span>›</span>
+      <strong>Simulador de pagamento</strong>
+    </nav>
+
+    <header class="cc-guide-hero">
+      <div class="cc-guide-hero__main">
+        <span class="cc-guide-hero__eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <line x1="8" y1="6" x2="16" y2="6" />
+            <line x1="8" y1="10" x2="16" y2="10" />
+            <line x1="8" y1="14" x2="12" y2="14" />
+          </svg>
+          Simulador financeiro
+        </span>
+        <h1>
+          Financiamento, consórcio
+          <span class="cc-guide-hero__accent">ou juntar à vista?</span>
+        </h1>
+        <p class="cc-guide-hero__lead">
+          Parcela "barata" costuma esconder juros compostos, taxa de administração e reajuste
+          anual da carta. Simule o valor total real antes de assinar qualquer contrato.
+        </p>
+      </div>
+
+      <div class="cc-guide-hero__meta">
+        <span>Cálculo pela Tabela Price</span>
+        <span>Reajuste anual do consórcio</span>
+        <span>Tempo para juntar à vista</span>
+      </div>
+    </header>
+
+    <div class="cc-sim-page-wrap">
+      <cc-payment-simulator />
+
+      <section class="cc-guide-step cc-cmp-step" ccReveal>
+        <div class="cc-guide-step__head">
+          <span class="cc-guide-step__num">!</span>
+          <div>
+            <h2>3 armadilhas comuns na hora de pagar</h2>
+            <p>O que vendedores costumam omitir quando apresentam apenas o valor da parcela.</p>
+          </div>
+        </div>
+        <div class="cc-guide-cards cc-guide-cards--3">
+          <article class="cc-guide-card">
+            <h3>Olhar só a parcela</h3>
+            <p>
+              Esticar de 36x para 60x reduz a parcela mensal, mas quase dobra o valor total pago
+              em juros compostos.
+            </p>
+          </article>
+          <article class="cc-guide-card">
+            <h3>"Consórcio sem juros"</h3>
+            <p>
+              Não há juros bancários, mas existem taxa de administração, fundo de reserva e
+              reajuste anual do crédito que elevam todas as parcelas seguintes.
+            </p>
+          </article>
+          <article class="cc-guide-card">
+            <h3>Esquecer da reserva</h3>
+            <p>
+              Dar 100% da economia na entrada e ficar zerado para transferência, seguro e primeira
+              revisão é o atalho mais rápido para se enrolar no cartão.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="cc-guide-cta" aria-label="Próximos passos" ccReveal>
+        <div>
+          <h2>Já definiu como vai pagar?</h2>
+          <p>Descubra os 3 carros que melhor cabem no seu orçamento real com o quiz rápido.</p>
+        </div>
+        <a routerLink="/descobrir-carro" class="cc-guide-cta__btn">Fazer quiz →</a>
+      </section>
+    </div>
+  </div>
+</div>

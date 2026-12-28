@@ -18,8 +18,10 @@ import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reve
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { MaintenanceTierPipe } from '../../../../shared/pipes/maintenance-tier.pipe';
 import { DefectsListComponent } from '../../components/defects-list/defects-list.component';
+import { FipeHistoryChartComponent } from '../../components/fipe-history-chart/fipe-history-chart.component';
 import { FipeRangeCardComponent } from '../../components/fipe-range-card/fipe-range-card.component';
 import { MaintenanceBasketComponent } from '../../components/maintenance-basket/maintenance-basket.component';
+import { MonthlyCostCalculatorComponent } from '../../components/monthly-cost-calculator/monthly-cost-calculator.component';
 import { OwnerReviewsComponent } from '../../components/owner-reviews/owner-reviews.component';
 import { ReviewVideosComponent } from '../../components/review-videos/review-videos.component';
 import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
@@ -37,6 +39,8 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
     MaintenanceTierPipe,
     DefectsListComponent,
     MaintenanceBasketComponent,
+    MonthlyCostCalculatorComponent,
+    FipeHistoryChartComponent,
     FipeRangeCardComponent,
     OwnerReviewsComponent,
     ReviewVideosComponent,
@@ -82,6 +86,10 @@ export class VehicleDetailPage implements OnInit {
 
   protected scrollToDefects(): void {
     this.document.getElementById('defeitos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  protected scrollToMonthlyCost(): void {
+    this.document.getElementById('custo-mensal')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected isInCompare(detail: VehicleDetail): boolean {

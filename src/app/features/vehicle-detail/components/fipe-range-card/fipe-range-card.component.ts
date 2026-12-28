@@ -12,4 +12,13 @@ import { FipeReferenceSnapshot } from '../../models/vehicle-detail.model';
 })
 export class FipeRangeCardComponent {
   readonly fipe = input.required<FipeReferenceSnapshot>();
+  readonly hasHistory = input<boolean>(false);
+
+  protected scrollToHistory(event: Event): void {
+    const target = document.getElementById('historico-fipe');
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 }

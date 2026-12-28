@@ -56,6 +56,13 @@ export interface FipeReferenceSnapshot {
   readonly updatedAt: string | null;
 }
 
+export interface FipeHistoryPoint {
+  readonly referenceMonth: string;
+  readonly monthDate: string;
+  readonly fipePriceBrl: number;
+  readonly source: string;
+}
+
 export interface DetailChecklistItem {
   readonly id: string;
   readonly category: ChecklistCategory;
@@ -97,6 +104,7 @@ export interface VehicleDetail {
   readonly chronicDefects: readonly ChronicDefect[];
   readonly maintenanceBasket: MaintenanceBasketSnapshot | null;
   readonly fipeReference: FipeReferenceSnapshot | null;
+  readonly fipeHistory?: readonly FipeHistoryPoint[];
   readonly checklistItems: readonly DetailChecklistItem[];
   readonly reviewConsensus: string | null;
   readonly ownerReviews: readonly OwnerReview[];

@@ -12,12 +12,14 @@
       <a routerLink="/" (click)="scrollToTopIfHome($event)">Descobrir</a>
       <a routerLink="/guia-de-compra">Guia de compra</a>
       <a routerLink="/guia-de-motores">Guia de motores</a>
+      <a routerLink="/guia-de-cambios">Guia de câmbios</a>
       <a routerLink="/comparar" class="cc-nav-cmp-link">
         Comparar
         @if (compareState.count() > 0) {
           <span class="cc-nav-cmp-badge">{{ compareState.count() }}</span>
         }
       </a>
+      <a routerLink="/descobrir-carro">Qual carro?</a>
     </nav>
 
     <button
@@ -96,6 +98,26 @@
         <span>Guia de motores</span>
       </a>
 
+      <a routerLink="/guia-de-cambios" (click)="closeMenu()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="5" cy="6" r="2" />
+          <circle cx="12" cy="6" r="2" />
+          <circle cx="19" cy="6" r="2" />
+          <path d="M5 8v8M12 8v8M19 8v4H5" />
+        </svg>
+        <span>Guia de câmbios</span>
+      </a>
+
+      <a routerLink="/simulador-pagamento" (click)="closeMenu()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <line x1="8" y1="6" x2="16" y2="6" />
+          <line x1="8" y1="10" x2="16" y2="10" />
+          <line x1="8" y1="14" x2="12" y2="14" />
+        </svg>
+        <span>Simulador de pagamento</span>
+      </a>
+
       <a routerLink="/comparar" (click)="closeMenu()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="7" height="16" rx="1.5" />
@@ -105,6 +127,14 @@
         @if (compareState.count() > 0) {
           <span class="cc-nav-cmp-badge">{{ compareState.count() }}</span>
         }
+      </a>
+
+      <a routerLink="/descobrir-carro" (click)="closeMenu()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+        </svg>
+        <span>Qual carro combina comigo?</span>
       </a>
 
       <a routerLink="/" fragment="sobre" (click)="scrollIfHome($event, 'sobre')">

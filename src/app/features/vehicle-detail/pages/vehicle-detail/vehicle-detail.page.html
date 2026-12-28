@@ -88,7 +88,9 @@
                     <strong class="summary-tile__value">
                       {{ basket.totalMedianBrl | brlCurrency }}
                     </strong>
-                    <span class="summary-tile__hint">{{ detail.summary.maintenanceTier | maintenanceTier }}</span>
+                    <button type="button" class="summary-alerts__link cc-tco-jump-link" (click)="scrollToMonthlyCost()">
+                      Simular custo mensal ↓
+                    </button>
                   </div>
                 }
               </div>
@@ -203,9 +205,22 @@
           </section>
 
           @if (detail.fipeReference) {
-            <cc-fipe-range-card [fipe]="detail.fipeReference" />
+            <cc-fipe-range-card
+              [fipe]="detail.fipeReference"
+              [hasHistory]="(detail.fipeHistory?.length ?? 0) >= 2"
+            />
           }
         </div>
+
+        @if ((detail.fipeHistory?.length ?? 0) >= 2) {
+          <cc-fipe-history-chart
+            id="historico-fipe"
+            [history]="detail.fipeHistory ?? []"
+            [currentFipe]="detail.fipeReference"
+            [modelName]="detail.summary.brandName + ' ' + detail.summary.modelName"
+            ccReveal
+          />
+        }
 
         <section class="cc-panel-card" ccReveal>
           <div class="cc-panel-head">
@@ -250,6 +265,8 @@
             [fipePriceBrl]="detail.fipeReference?.fipePriceBrl ?? detail.summary.fipePriceBrl"
           />
         }
+
+        <cc-monthly-cost-calculator [detail]="detail" ccReveal />
 
         @if (detail.reviewConsensus || detail.ownerReviews.length > 0) {
           <cc-owner-reviews

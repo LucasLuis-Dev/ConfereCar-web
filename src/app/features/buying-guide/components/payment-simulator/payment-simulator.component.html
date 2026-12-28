@@ -1,0 +1,201 @@
+<div class="cc-sim" id="simulador-pagamento" aria-label="Simulador Financiamento versus Consórcio versus À Vista">
+  <div class="cc-sim__head">
+    <div>
+      <span class="cc-guide-calc__eyebrow">Simulador educativo</span>
+      <h3>Financiamento vs. Consórcio vs. À Vista</h3>
+      <p>Veja quanto você realmente paga no final do contrato, além do valor da parcela.</p>
+    </div>
+  </div>
+
+  <div class="cc-sim__controls">
+    <div class="cc-tco__field">
+      <div class="cc-tco__label-row">
+        <label class="cc-tco__label" for="sim-car-price">Valor do carro</label>
+        <strong class="cc-tco__value-pill">{{ carPrice() | brlCurrency }}</strong>
+      </div>
+      <input
+        id="sim-car-price"
+        type="range"
+        min="15000"
+        max="120000"
+        step="1000"
+        [value]="carPrice()"
+        (input)="onCarPriceSlider($event)"
+        class="cc-tco__slider"
+      />
+      <div class="cc-tco__pills">
+        @for (p of pricePresets; track p) {
+          <button type="button" class="cc-tco__pill" [class.is-active]="carPrice() === p" (click)="carPrice.set(p)">
+            R$ {{ p / 1000 }} mil
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="cc-tco__field">
+      <div class="cc-tco__label-row">
+        <label class="cc-tco__label" for="sim-down-pct">Entrada / Lance disponível</label>
+        <strong class="cc-tco__value-pill">{{ downPaymentBrl() | brlCurrency }} ({{ downPaymentPct() }}%)</strong>
+      </div>
+      <input
+        id="sim-down-pct"
+        type="range"
+        min="0"
+        max="70"
+        step="5"
+        [value]="downPaymentPct()"
+        (input)="onDownPctSlider($event)"
+        class="cc-tco__slider"
+      />
+      <div class="cc-tco__pills">
+        @for (d of downPresets; track d.pct) {
+          <button type="button" class="cc-tco__pill" [class.is-active]="downPaymentPct() === d.pct" (click)="downPaymentPct.set(d.pct)">
+            {{ d.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="cc-sim__row-2">
+      <div class="cc-tco__field">
+        <span class="cc-tco__label">Prazo</span>
+        <div class="cc-tco__pills">
+          @for (m of termPresets; track m) {
+            <button type="button" class="cc-tco__pill" [class.is-active]="months() === m" (click)="months.set(m)">
+              {{ m }}x
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="cc-tco__field">
+        <span class="cc-tco__label">Juros do financiamento</span>
+        <div class="cc-tco__pills">
+          @for (r of ratePresets; track r.value) {
+            <button type="button" class="cc-tco__pill" [class.is-active]="financingRate() === r.value" (click)="financingRate.set(r.value)">
+              {{ r.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <details class="cc-sim__advanced">
+      <summary>Personalizar taxas de financiamento e consórcio</summary>
+      <div class="cc-sim__advanced-grid">
+        <label class="cc-tco__field">
+          <span class="cc-tco__label">Juros financ. (% a.m.)</span>
+          <input type="number" step="0.05" min="0" max="6" class="cc-tco__input" [value]="financingRate()" (input)="updateNumber(financingRate, $event)" />
+        </label>
+        <label class="cc-tco__field">
+          <span class="cc-tco__label">IOF + taxas financ. (%)</span>
+          <input type="number" step="0.5" min="0" max="15" class="cc-tco__input" [value]="financingFee()" (input)="updateNumber(financingFee, $event)" />
+        </label>
+        <label class="cc-tco__field">
+          <span class="cc-tco__label">Taxa adm. consórcio (%)</span>
+          <input type="number" step="0.5" min="0" max="40" class="cc-tco__input" [value]="consortiumAdminFee()" (input)="updateNumber(consortiumAdminFee, $event)" />
+        </label>
+        <label class="cc-tco__field">
+          <span class="cc-tco__label">Fundo de reserva (%)</span>
+          <input type="number" step="0.5" min="0" max="10" class="cc-tco__input" [value]="consortiumReserveFund()" (input)="updateNumber(consortiumReserveFund, $event)" />
+        </label>
+        <label class="cc-tco__field">
+          <span class="cc-tco__label">Reajuste anual carta (%)</span>
+          <input type="number" step="0.5" min="0" max="15" class="cc-tco__input" [value]="consortiumReadjustment()" (input)="updateNumber(consortiumReadjustment, $event)" />
+        </label>
+        <label class="cc-tco__field">
+          <span class="cc-tco__label">Rendimento renda fixa (% a.m.)</span>
+          <input type="number" step="0.05" min="0" max="3" class="cc-tco__input" [value]="savingsYield()" (input)="updateNumber(savingsYield, $event)" />
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <div class="cc-sim__cards">
+    <article class="cc-sim__card cc-sim__card--cash">
+      <div class="cc-sim__card-top">
+        <h4>À vista</h4>
+        <span class="cc-trans-pill cc-trans-pill--reliable">Menor custo</span>
+      </div>
+      <strong class="cc-sim__total">{{ result().cash.totalPaidBrl | brlCurrency }}</strong>
+      <span class="cc-sim__extra cc-sim__extra--ok">R$ 0 em juros ou taxas</span>
+
+      <p class="cc-sim__detail">
+        @if (result().cash.monthsToSaveAtFinancingInstallment === 0) {
+          Você já possui o valor integral para negociar desconto à vista.
+        } @else if (result().cash.monthsToSaveAtFinancingInstallment; as m) {
+          Guardando a mesma parcela do financiamento, você compra à vista em <strong>{{ m }} meses</strong> (com ~{{ result().cash.savingsYieldEarnedBrl | brlCurrency }} de rendimento).
+        } @else {
+          Sem juros nem vínculo com banco ou administradora.
+        }
+      </p>
+    </article>
+
+    <article class="cc-sim__card cc-sim__card--consortium">
+      <div class="cc-sim__card-top">
+        <h4>Consórcio</h4>
+        <span class="cc-trans-pill cc-trans-pill--caution">Aguarda sorteio</span>
+      </div>
+      <strong class="cc-sim__total">{{ result().consortium.totalPaidBrl | brlCurrency }}</strong>
+      <span class="cc-sim__extra cc-sim__extra--warn">
+        +{{ result().consortium.extraCostBrl | brlCurrency }} em taxas e reajustes ({{ formatMultiplier(result().consortium.carEquivalent) }})
+      </span>
+
+      <p class="cc-sim__installment">
+        Parcelas de <strong>{{ result().consortium.firstInstallmentBrl | brlCurrency }}</strong> até <strong>{{ result().consortium.lastInstallmentBrl | brlCurrency }}</strong>
+      </p>
+      <p class="cc-sim__detail">
+        A carta sofre reajuste anual (ex.: IPCA/FIPE) e a entrega depende de sorteio ou lance. Desconfie de promessa de contemplação garantida.
+      </p>
+    </article>
+
+    <article class="cc-sim__card cc-sim__card--financing">
+      <div class="cc-sim__card-top">
+        <h4>Financiamento</h4>
+        <span class="cc-trans-pill cc-trans-pill--avoid">Mais caro</span>
+      </div>
+      <strong class="cc-sim__total">{{ result().financing.totalPaidBrl | brlCurrency }}</strong>
+      <span class="cc-sim__extra cc-sim__extra--bad">
+        +{{ result().financing.extraCostBrl | brlCurrency }} em juros e IOF ({{ formatMultiplier(result().financing.carEquivalent) }})
+      </span>
+
+      <p class="cc-sim__installment">
+        {{ months() }}x de <strong>{{ result().financing.monthlyInstallmentBrl | brlCurrency }}</strong> + entrada
+      </p>
+      <p class="cc-sim__detail">
+        Entrega imediata, mas em prazos longos o custo total pode passar de uma vez e meia o valor do carro.
+      </p>
+    </article>
+  </div>
+
+  <div class="cc-sim__bars" aria-label="Comparativo visual do valor total pago">
+    <div class="cc-sim__bar-row">
+      <span>À vista</span>
+      <div class="cc-sim__bar-track">
+        <div class="cc-sim__bar-base" [style.width.%]="barPercent(carPrice())"></div>
+      </div>
+      <strong>{{ result().cash.totalPaidBrl | brlCurrency }}</strong>
+    </div>
+    <div class="cc-sim__bar-row">
+      <span>Consórcio</span>
+      <div class="cc-sim__bar-track">
+        <div class="cc-sim__bar-base" [style.width.%]="barPercent(carPrice())"></div>
+        <div class="cc-sim__bar-fee cc-sim__bar-fee--warn" [style.width.%]="barPercent(result().consortium.extraCostBrl)"></div>
+      </div>
+      <strong>{{ result().consortium.totalPaidBrl | brlCurrency }}</strong>
+    </div>
+    <div class="cc-sim__bar-row">
+      <span>Financiamento</span>
+      <div class="cc-sim__bar-track">
+        <div class="cc-sim__bar-base" [style.width.%]="barPercent(carPrice())"></div>
+        <div class="cc-sim__bar-fee cc-sim__bar-fee--bad" [style.width.%]="barPercent(result().financing.extraCostBrl)"></div>
+      </div>
+      <strong>{{ result().financing.totalPaidBrl | brlCurrency }}</strong>
+    </div>
+  </div>
+
+  <div class="cc-sim__callout" role="status">
+    <strong>Resumo real:</strong>
+    comprando à vista você economiza <strong>{{ result().savingsVsFinancingBrl | brlCurrency }}</strong> frente ao financiamento ({{ formatPct(result().financing.extraCostPct) }} a mais no total) e <strong>{{ result().savingsVsConsortiumBrl | brlCurrency }}</strong> frente ao consórcio com reajuste anual.
+  </div>
+</div>

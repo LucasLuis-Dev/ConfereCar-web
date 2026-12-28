@@ -17,9 +17,28 @@ export const routes: Routes = [
       import('./features/engine-guide/engine-guide.routes').then((m) => m.ENGINE_GUIDE_ROUTES),
   },
   {
+    path: 'guia-de-cambios',
+    loadChildren: () =>
+      import('./features/transmission-guide/transmission-guide.routes').then(
+        (m) => m.TRANSMISSION_GUIDE_ROUTES,
+      ),
+  },
+  {
+    path: 'simulador-pagamento',
+    loadComponent: () =>
+      import('./features/buying-guide/pages/payment-simulator/payment-simulator.page').then(
+        (m) => m.PaymentSimulatorPage,
+      ),
+  },
+  {
     path: 'comparar',
     loadChildren: () =>
       import('./features/compare/compare.routes').then((m) => m.COMPARE_ROUTES),
+  },
+  {
+    path: 'descobrir-carro',
+    loadChildren: () =>
+      import('./features/car-quiz/car-quiz.routes').then((m) => m.CAR_QUIZ_ROUTES),
   },
   {
     path: 'carros/:brandSlug/:generationSlug/checklist',

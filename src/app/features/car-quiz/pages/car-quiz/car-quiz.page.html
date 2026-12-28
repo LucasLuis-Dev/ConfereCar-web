@@ -1,0 +1,294 @@
+<div class="cc-detail-page">
+  <div class="cc-container cc-page-pad">
+    <nav class="cc-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Descobrir</a>
+      <span>›</span>
+      <strong>Quiz de escolha</strong>
+    </nav>
+
+    <header class="cc-guide-hero">
+      <div class="cc-guide-hero__main">
+        <span class="cc-guide-hero__eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+          Quiz rápido
+        </span>
+        <h1>
+          Qual carro usado
+          <span class="cc-guide-hero__accent">combina com você?</span>
+        </h1>
+        <p class="cc-guide-hero__lead">
+          Responda 4 perguntas simples e veja os 3 modelos mais adequados ao seu orçamento real
+          (já separando reserva para documentação e revisão).
+        </p>
+      </div>
+
+      <div class="cc-guide-hero__meta">
+        <span>4 perguntas rápidas</span>
+        <span>Reserva já descontada</span>
+        <span>Comparativo direto em 1 clique</span>
+      </div>
+    </header>
+
+    <div class="cc-quiz-shell">
+      @if (step() < 5) {
+        <div class="cc-quiz-card">
+          <div class="cc-quiz-progress-head">
+            <span class="cc-quiz-step-label">Pergunta {{ step() }} de 4</span>
+            <span class="cc-quiz-progress-pct">{{ progressPercent() }}%</span>
+          </div>
+          <div class="cc-quiz-progress-track" aria-hidden="true">
+            <div class="cc-quiz-progress-fill" [style.width.%]="progressPercent()"></div>
+          </div>
+
+          @switch (step()) {
+            @case (1) {
+              <div class="cc-quiz-question">
+                <h2>Qual é o valor total disponível para comprar à vista?</h2>
+                <p>Já calculamos automaticamente uma margem para transferência e primeira revisão.</p>
+              </div>
+              <div class="cc-quiz-options cc-quiz-options--2">
+                @for (opt of budgetOptions; track opt.id) {
+                  <button
+                    type="button"
+                    class="cc-quiz-option"
+                    [class.is-selected]="budgetId() === opt.id"
+                    (click)="chooseBudget(opt.id)"
+                  >
+                    <strong>{{ opt.label }}</strong>
+                    <span>{{ opt.hint }}</span>
+                  </button>
+                }
+              </div>
+            }
+
+            @case (2) {
+              <div class="cc-quiz-question">
+                <h2>Qual tipo de câmbio você prefere?</h2>
+                <p>Não recomendamos câmbios automatizados problemáticos para quem busca paz na oficina.</p>
+              </div>
+              <div class="cc-quiz-options cc-quiz-options--3">
+                @for (opt of transmissionOptions; track opt.id) {
+                  <button
+                    type="button"
+                    class="cc-quiz-option"
+                    [class.is-selected]="transmission() === opt.id"
+                    (click)="chooseTransmission(opt.id)"
+                  >
+                    @if (opt.tag) {
+                      <span class="cc-quiz-opt-tag">{{ opt.tag }}</span>
+                    }
+                    <strong>{{ opt.label }}</strong>
+                    <span>{{ opt.description }}</span>
+                  </button>
+                }
+              </div>
+            }
+
+            @case (3) {
+              <div class="cc-quiz-question">
+                <h2>Qual vai ser o uso principal do carro?</h2>
+                <p>Isso ajuda a equilibrar consumo, tamanho de porta-malas e robustez.</p>
+              </div>
+              <div class="cc-quiz-options cc-quiz-options--2">
+                @for (opt of usageOptions; track opt.id) {
+                  <button
+                    type="button"
+                    class="cc-quiz-option"
+                    [class.is-selected]="usage() === opt.id"
+                    (click)="chooseUsage(opt.id)"
+                  >
+                    <strong>{{ opt.label }}</strong>
+                    <span>{{ opt.description }}</span>
+                  </button>
+                }
+              </div>
+            }
+
+            @case (4) {
+              <div class="cc-quiz-question">
+                <h2>Quanto você topa gastar com manutenção?</h2>
+                <p>Cruza com a cesta de peças básicas de marcas confiáveis de cada versão.</p>
+              </div>
+              <div class="cc-quiz-options cc-quiz-options--3">
+                @for (opt of maintenanceOptions; track opt.id) {
+                  <button
+                    type="button"
+                    class="cc-quiz-option"
+                    [class.is-selected]="maintenance() === opt.id"
+                    (click)="chooseMaintenance(opt.id)"
+                  >
+                    @if (opt.tag) {
+                      <span class="cc-quiz-opt-tag">{{ opt.tag }}</span>
+                    }
+                    <strong>{{ opt.label }}</strong>
+                    <span>{{ opt.description }}</span>
+                  </button>
+                }
+              </div>
+            }
+          }
+
+          <div class="cc-quiz-nav">
+            @if (step() > 1) {
+              <button type="button" class="cc-btn cc-btn-outline" (click)="goBack()">
+                ← Pergunta anterior
+              </button>
+            } @else {
+              <a routerLink="/" class="cc-quiz-skip">Prefiro navegar pelo catálogo →</a>
+            }
+          </div>
+        </div>
+      } @else {
+        <section class="cc-quiz-results" aria-label="Melhores recomendações">
+          <div class="cc-quiz-summary">
+            <div class="cc-quiz-summary__chips">
+              <span>{{ selectedBudget().label }}</span>
+              <span>{{ selectedTransmissionLabel() }}</span>
+              <span>{{ selectedUsageLabel() }}</span>
+              <span>{{ selectedMaintenanceLabel() }}</span>
+            </div>
+            <button type="button" class="cc-btn cc-btn-outline cc-quiz-restart" (click)="restart()">
+              Refazer quiz
+            </button>
+          </div>
+
+          @if (catalogLoading()) {
+            <cc-spinner label="Selecionando os 3 carros que mais combinam com você..." />
+          } @else if (catalogError()) {
+            <cc-empty-state title="Catálogo indisponível" [description]="catalogError()!">
+              <button type="button" class="cc-btn cc-btn-primary" (click)="loadCatalog()">
+                Tentar novamente
+              </button>
+            </cc-empty-state>
+          } @else if (recommendations().length === 0) {
+            <cc-empty-state
+              title="Nenhuma recomendação encontrada"
+              description="Tente ajustar seu orçamento ou preferência de câmbio."
+            >
+              <button type="button" class="cc-btn cc-btn-primary" (click)="restart()">
+                Ajustar respostas
+              </button>
+            </cc-empty-state>
+          } @else {
+            <div class="cc-quiz-compare-cta">
+              <div>
+                <span class="cc-cmp-eyebrow">SEUS 3 MELHORES CANDIDATOS</span>
+                <h2>Encontramos os modelos ideais para o seu perfil</h2>
+                <p>
+                  @if (selectedBudget().maxCarPriceBrl; as cap) {
+                    Priorizando carros até <strong>{{ formatCurrency(cap) }}</strong> para deixar ~<strong>{{ formatCurrency(selectedBudget().reserveBrl) }}</strong> de reserva.
+                  } @else {
+                    Priorizando modelos de ótimo custo-benefício para o perfil selecionado.
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                class="cc-btn cc-btn-primary cc-quiz-compare-btn"
+                (click)="compareTopThree()"
+              >
+                Comparar esses {{ recommendations().length }} →
+              </button>
+            </div>
+
+            <div class="cc-quiz-rec-grid">
+              @for (rec of recommendations(); track rec.vehicle.id; let i = $index) {
+                <article class="cc-quiz-rec-card" [class.is-top]="i === 0">
+                  <div class="cc-quiz-rec-media">
+                    @if (rec.vehicle.thumbnailUrl) {
+                      <picture>
+                        @if (toWebp(rec.vehicle.thumbnailUrl); as webp) {
+                          <source [attr.srcset]="webp" type="image/webp" />
+                        }
+                        <img
+                          [src]="rec.vehicle.thumbnailUrl"
+                          [alt]="rec.vehicle.brandName + ' ' + rec.vehicle.displayName"
+                          width="480"
+                          height="300"
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </picture>
+                    } @else {
+                      <div class="cc-cmp-slot-placeholder">
+                        <span>{{ rec.vehicle.brandName }}</span>
+                      </div>
+                    }
+                    <span class="cc-quiz-rank-badge">{{ rec.rankLabel }}</span>
+                    <span class="cc-quiz-match-badge">{{ rec.matchPercent }}% compatível</span>
+                  </div>
+
+                  <div class="cc-quiz-rec-body">
+                    <div class="cc-quiz-rec-head">
+                      <h3>{{ rec.vehicle.brandName }} {{ rec.vehicle.modelName }}</h3>
+                      <p>{{ versionSubtitle(rec.vehicle.displayName, rec.vehicle.modelName, rec.vehicle.engineCode) }}</p>
+                      <span class="cc-quiz-rec-meta">
+                        {{ rec.vehicle.yearStart }}–{{ rec.vehicle.yearEnd }} · {{ formatTransmission(rec.vehicle.transmission) }}
+                      </span>
+                    </div>
+
+                    <div class="cc-quiz-rec-prices">
+                      <div>
+                        <span>Preço FIPE</span>
+                        <strong class="fipe">{{ rec.vehicle.fipePriceBrl | brlCurrency }}</strong>
+                      </div>
+                      <div>
+                        <span>Cesta de peças</span>
+                        <strong>{{ rec.vehicle.maintenanceBasketBrl | brlCurrency }}</strong>
+                      </div>
+                    </div>
+
+                    <div class="cc-quiz-rec-tier">
+                      <span class="tier-pill" [class]="'tier-pill--' + rec.vehicle.maintenanceTier.toLowerCase()">
+                        {{ rec.vehicle.maintenanceTier | maintenanceTier }}
+                      </span>
+                    </div>
+
+                    <ul class="cc-quiz-reasons">
+                      @for (reason of rec.reasons; track reason) {
+                        <li>
+                          <span class="cc-quiz-check" aria-hidden="true">✓</span>
+                          <span>{{ reason }}</span>
+                        </li>
+                      }
+                    </ul>
+
+                    <div class="cc-quiz-rec-actions">
+                      <a
+                        class="cc-btn cc-btn-primary"
+                        [routerLink]="['/carros', rec.vehicle.brandSlug, rec.vehicle.generationSlug]"
+                      >
+                        Ver Raio-X →
+                      </a>
+                      <button
+                        type="button"
+                        class="cc-card-cmp-btn"
+                        [class.is-active]="isCompared(rec.vehicle)"
+                        (click)="toggleCompare(rec.vehicle)"
+                      >
+                        {{ isCompared(rec.vehicle) ? '✓ Comparando' : '+ Comparar' }}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+
+            <section class="cc-guide-cta" aria-label="Explorar mais opções">
+              <div>
+                <h2>Quer ver mais opções parecidas?</h2>
+                <p>Abrimos o catálogo completo já filtrado com base nas suas respostas.</p>
+              </div>
+              <a routerLink="/" [queryParams]="catalogQueryParams()" class="cc-guide-cta__btn">
+                Ver mais modelos →
+              </a>
+            </section>
+          }
+        </section>
+      }
+    </div>
+  </div>
+</div>

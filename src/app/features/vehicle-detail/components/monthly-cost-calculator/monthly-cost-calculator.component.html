@@ -1,0 +1,223 @@
+<section class="cc-panel-card cc-tco" id="custo-mensal" aria-label="Calculadora de custo real mensal">
+  <div class="cc-panel-head">
+    <span class="cc-panel-icon" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <line x1="8" y1="6" x2="16" y2="6" />
+        <line x1="8" y1="10" x2="8" y2="10.01" />
+        <line x1="12" y1="10" x2="12" y2="10.01" />
+        <line x1="16" y1="10" x2="16" y2="10.01" />
+        <line x1="8" y1="14" x2="8" y2="14.01" />
+        <line x1="12" y1="14" x2="12" y2="14.01" />
+        <line x1="16" y1="14" x2="16" y2="14.01" />
+        <line x1="8" y1="18" x2="16" y2="18" />
+      </svg>
+    </span>
+    <div>
+      <h2>Consigo manter este carro?</h2>
+      <p class="cc-tco__subtitle">
+        Simule o custo real por mês usando a FIPE ({{ vehicleYear() }}), o consumo real, o IPVA do seu estado e a cesta de manutenção.
+      </p>
+    </div>
+  </div>
+
+  <div class="cc-tco__grid">
+    <div class="cc-tco__controls">
+      <div class="cc-tco__field">
+        <span class="cc-tco__label">Seu estado (regra de IPVA)</span>
+        <cc-select
+          variant="light"
+          [options]="stateOptions"
+          [value]="stateUf()"
+          placeholder="Selecione seu estado"
+          ariaLabel="Estado para cálculo do IPVA"
+          (valueChange)="onStateChange($event)"
+        />
+      </div>
+
+      <div class="cc-tco__field">
+        <div class="cc-tco__label-row">
+          <label class="cc-tco__label" for="tco-km-slider">Km rodados por mês</label>
+          <strong class="cc-tco__value-pill">{{ kmPerMonth().toLocaleString('pt-BR') }} km</strong>
+        </div>
+        <input
+          id="tco-km-slider"
+          type="range"
+          min="200"
+          max="3000"
+          step="100"
+          [value]="kmPerMonth()"
+          (input)="onKmSliderChange($event)"
+          class="cc-tco__slider"
+        />
+        <div class="cc-tco__pills">
+          @for (km of kmPresets; track km) {
+            <button
+              type="button"
+              class="cc-tco__pill"
+              [class.is-active]="kmPerMonth() === km"
+              (click)="kmPerMonth.set(km)"
+            >
+              {{ km.toLocaleString('pt-BR') }} km
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="cc-tco__row-2">
+        <div class="cc-tco__field">
+          <span class="cc-tco__label">Trajeto predominante</span>
+          <div class="cc-tco__pills">
+            @for (mix of driveMixOptions; track mix.id) {
+              <button
+                type="button"
+                class="cc-tco__pill"
+                [class.is-active]="driveMix() === mix.id"
+                (click)="driveMix.set(mix.id)"
+              >
+                {{ mix.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="cc-tco__field">
+          <label class="cc-tco__label" for="tco-fuel-price">{{ fuelLabel() }}</label>
+          <input
+            id="tco-fuel-price"
+            type="number"
+            min="1"
+            max="20"
+            step="0.05"
+            [value]="fuelPrice()"
+            (input)="onFuelPriceChange($event)"
+            class="cc-tco__input"
+          />
+        </div>
+      </div>
+
+      <div class="cc-tco__field">
+        <span class="cc-tco__label">Perfil de seguro estimado</span>
+        <div class="cc-tco__pills">
+          @for (opt of insuranceOptions; track opt.id) {
+            <button
+              type="button"
+              class="cc-tco__pill"
+              [class.is-active]="insuranceProfile() === opt.id"
+              (click)="insuranceProfile.set(opt.id)"
+            >
+              {{ opt.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="cc-tco__field">
+        <label class="cc-tco__label" for="tco-income">Sua renda mensal (opcional)</label>
+        <div class="cc-tco__pills">
+          @for (preset of incomePresets; track preset.label) {
+            <button
+              type="button"
+              class="cc-tco__pill"
+              [class.is-active]="monthlyIncome() === preset.value"
+              (click)="setIncomePreset(preset.value)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
+        <input
+          id="tco-income"
+          type="number"
+          min="0"
+          step="100"
+          placeholder="Ou digite sua renda em R$"
+          [value]="monthlyIncome() ?? ''"
+          (input)="onIncomeChange($event)"
+          class="cc-tco__input"
+        />
+      </div>
+    </div>
+
+    <div class="cc-tco__result">
+      <div class="cc-tco__total-box">
+        <span class="cc-tco__total-eyebrow">Custo mensal estimado</span>
+        <strong class="cc-tco__total-value">
+          {{ breakdown().monthlyTotalBrl | brlCurrency }}<span>/mês</span>
+        </strong>
+        <div class="cc-tco__total-meta">
+          <span><strong>{{ breakdown().annualTotalBrl | brlCurrency }}</strong> por ano</span>
+          <span>·</span>
+          <span><strong>{{ breakdown().costPerKmBrl | brlCurrency }}</strong> por km</span>
+        </div>
+      </div>
+
+      @if (breakdown().affordabilityStatus; as status) {
+        <div
+          class="cc-tco__verdict"
+          [class]="'cc-tco__verdict--' + status.toLowerCase()"
+          role="status"
+        >
+          <strong>{{ affordabilityTitle() }}</strong>
+          <span>{{ affordabilityHint() }}</span>
+        </div>
+      }
+
+      <div class="cc-tco__bar" aria-label="Proporção de custos mensais">
+        <span class="seg-fuel" [style.width.%]="breakdown().shares.fuelPct" title="Combustível"></span>
+        <span class="seg-ipva" [style.width.%]="breakdown().shares.ipvaPct" title="IPVA e licenciamento"></span>
+        <span class="seg-maint" [style.width.%]="breakdown().shares.maintenancePct" title="Reserva de manutenção"></span>
+        <span class="seg-ins" [style.width.%]="breakdown().shares.insurancePct" title="Seguro estimado"></span>
+      </div>
+
+      <div class="cc-tco__breakdown">
+        <div class="cc-tco__item">
+          <div class="cc-tco__item-head">
+            <span class="dot seg-fuel" aria-hidden="true"></span>
+            <strong>Combustível</strong>
+          </div>
+          <span class="cc-tco__item-val">{{ breakdown().fuelMonthlyBrl | brlCurrency }}</span>
+          <span class="cc-tco__item-sub">~{{ formattedLiters() }} L · média {{ formattedEffectiveKmL() }} km/L</span>
+        </div>
+
+        <div class="cc-tco__item">
+          <div class="cc-tco__item-head">
+            <span class="dot seg-ipva" aria-hidden="true"></span>
+            <strong>IPVA + licenciamento</strong>
+          </div>
+          <span class="cc-tco__item-val">{{ breakdown().ipvaMonthlyBrl | brlCurrency }}</span>
+          @if (breakdown().isIpvaExempt) {
+            <span class="cc-tco__exempt-badge">Isento de IPVA em {{ stateUf() }}!</span>
+            <span class="cc-tco__item-sub">Inclui apenas licenciamento ({{ breakdown().licensingAnnualBrl | brlCurrency }}/ano)</span>
+          } @else {
+            <span class="cc-tco__item-sub">
+              {{ breakdown().ipvaAnnualBrl | brlCurrency }} ({{ formattedRate() }}% em {{ stateUf() }}) + {{ breakdown().licensingAnnualBrl | brlCurrency }}/ano
+            </span>
+          }
+        </div>
+
+        <div class="cc-tco__item">
+          <div class="cc-tco__item-head">
+            <span class="dot seg-maint" aria-hidden="true"></span>
+            <strong>Reserva de manutenção</strong>
+          </div>
+          <span class="cc-tco__item-val">{{ breakdown().maintenanceMonthlyBrl | brlCurrency }}</span>
+          <span class="cc-tco__item-sub">Provisão mensal com base na cesta de peças</span>
+        </div>
+
+        <div class="cc-tco__item">
+          <div class="cc-tco__item-head">
+            <span class="dot seg-ins" aria-hidden="true"></span>
+            <strong>Seguro estimado</strong>
+          </div>
+          <span class="cc-tco__item-val">{{ breakdown().insuranceMonthlyBrl | brlCurrency }}</span>
+          <span class="cc-tco__item-sub">~{{ breakdown().insuranceAnnualBrl | brlCurrency }}/ano (varia por CEP e bônus)</span>
+        </div>
+      </div>
+
+      <p class="cc-tco__disclaimer">
+        Estimativa informativa para planejamento. Não inclui estacionamento, pedágios, multas ou parcela de financiamento.
+      </p>
+    </div>
+  </div>
+</section>

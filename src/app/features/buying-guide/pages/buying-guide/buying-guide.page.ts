@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { SeoService } from '../../../../core/services/seo.service';
 import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
+import { PaymentSimulatorComponent } from '../../components/payment-simulator/payment-simulator.component';
 
 interface NavStep {
   readonly id: string;
@@ -21,7 +22,7 @@ interface SourceVideo {
 @Component({
   selector: 'cc-buying-guide-page',
   standalone: true,
-  imports: [RouterLink, BrlCurrencyPipe, ScrollRevealDirective],
+  imports: [RouterLink, BrlCurrencyPipe, ScrollRevealDirective, PaymentSimulatorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './buying-guide.page.html',
   styleUrl: './buying-guide.page.scss',

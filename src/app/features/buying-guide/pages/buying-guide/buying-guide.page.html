@@ -270,94 +270,11 @@
               <span>Preço negociado à vista, taxas e reajustes do consórcio ou CET do financiamento.</span>
             </div>
           </div>
-          <div class="cc-guide-calc" aria-label="Simulador comparativo de pagamento">
-            <div class="cc-guide-calc__head">
-              <div>
-                <h3>Simulador ilustrativo: quanto você paga no final</h3>
-                <p>Compare o impacto da entrada e do prazo no custo total de um carro do mesmo valor.</p>
-              </div>
-              <strong class="cc-guide-calc__badge">{{ simCarPrice() | brlCurrency }}</strong>
-            </div>
-
-            <div class="cc-guide-calc__controls">
-              <div class="cc-guide-calc__slider-row">
-                <label for="cc-sim-price" class="cc-guide-calc__label">Valor do carro desejado</label>
-                <input
-                  id="cc-sim-price"
-                  type="range"
-                  class="cc-guide-calc__range"
-                  min="20000"
-                  max="120000"
-                  step="1000"
-                  [value]="simCarPrice()"
-                  (input)="onSimCarPriceChange($event)"
-                />
-                <div class="cc-guide-calc__bounds">
-                  <span>R$ 20 mil</span>
-                  <span>R$ 120 mil</span>
-                </div>
-              </div>
-              <div class="cc-guide-calc__pill-groups">
-                <div>
-                  <span class="cc-guide-calc__label">Entrada (financiamento)</span>
-                  <div class="cc-guide-calc__pills" role="group" aria-label="Percentual de entrada">
-                    @for (pct of downPaymentOptions; track pct) {
-                      <button
-                        type="button"
-                        class="cc-guide-calc__pill"
-                        [class.is-active]="simDownPaymentPct() === pct"
-                        (click)="simDownPaymentPct.set(pct)"
-                      >
-                        {{ pct }}%
-                      </button>
-                    }
-                  </div>
-                </div>
-                <div>
-                  <span class="cc-guide-calc__label">Prazo</span>
-                  <div class="cc-guide-calc__pills" role="group" aria-label="Prazo em meses">
-                    @for (months of termOptions; track months) {
-                      <button
-                        type="button"
-                        class="cc-guide-calc__pill"
-                        [class.is-active]="simMonths() === months"
-                        (click)="simMonths.set(months)"
-                      >
-                        {{ months }}x
-                      </button>
-                    }
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="cc-guide-calc__results">
-              <div class="cc-guide-calc__metric cc-guide-calc__metric--highlight">
-                <span>À vista</span>
-                <strong>{{ simCarPrice() | brlCurrency }}</strong>
-                <small>Parcela: sem parcelas · Custo extra: R$ 0,00</small>
-              </div>
-              <div class="cc-guide-calc__metric">
-                <span>Consórcio ({{ simMonths() }}x)</span>
-                <strong>{{ consortiumTotal() | brlCurrency }}</strong>
-                <small>
-                  {{ consortiumMonthly() | brlCurrency }}/mês · +{{ consortiumExtra() | brlCurrency }} em taxas
-                </small>
-              </div>
-              <div class="cc-guide-calc__metric cc-guide-calc__metric--warn">
-                <span>Financiamento ({{ simMonths() }}x)</span>
-                <strong>{{ financingTotal() | brlCurrency }}</strong>
-                <small>
-                  {{ financingMonthly() | brlCurrency }}/mês (ent. {{ downPaymentAmount() | brlCurrency }}) · +{{ financingExtra() | brlCurrency }} em juros
-                </small>
-              </div>
-            </div>
-
-            <p class="cc-guide-calc__note">
-              Simulação ilustrativa: financiamento na Tabela Price com taxa de 1,99% a.m. (sem
-              IOF e tarifas); consórcio com 18% de taxa administrativa e 2% de fundo de reserva
-              (sem reajustes anuais da carta). Sempre compare o CET real no contrato.
-            </p>
+          <cc-payment-simulator />
+          <div class="cc-guide-links">
+            <a class="cc-guide-link" routerLink="/simulador-pagamento">
+              Abrir simulador em tela cheia →
+            </a>
           </div>
         </section>
 
@@ -401,6 +318,11 @@
                 avaliação se houver trancos excessivos ou alertas.
               </p>
             </article>
+          </div>
+          <div class="cc-guide-links">
+            <a class="cc-guide-link" routerLink="/guia-de-cambios">
+              Abrir Guia completo de câmbios (custos e alertas) →
+            </a>
           </div>
           <details class="cc-guide-details">
             <summary>Ver exemplos práticos de câmbios no mercado brasileiro</summary>

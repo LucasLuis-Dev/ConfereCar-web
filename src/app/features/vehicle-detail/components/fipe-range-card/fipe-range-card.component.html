@@ -23,6 +23,16 @@
     </strong>
   </div>
 
+  @if (hasHistory()) {
+    <a
+      class="fipe-card__link"
+      href="#historico-fipe"
+      (click)="scrollToHistory($event)"
+    >
+      Ver gráfico de desvalorização ↓
+    </a>
+  }
+
   <a
     class="fipe-card__link"
     href="https://veiculos.fipe.org.br/"

@@ -1,0 +1,154 @@
+@if (summary(); as chart) {
+  <section class="cc-panel-card cc-fipe-hist" aria-label="Histórico FIPE e desvalorização">
+    <div class="cc-fipe-hist__head">
+      <div class="cc-panel-head">
+        <span class="cc-panel-icon cc-fipe-hist__icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="m19 9-5 5-4-4-3 3" />
+          </svg>
+        </span>
+        <div>
+          <h2>Histórico FIPE e desvalorização</h2>
+          <p class="cc-fipe-hist__subtitle">
+            Evolução mensal de referência{{ modelName() ? ' para ' + modelName() : '' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="cc-fipe-hist__controls">
+        <span class="cc-fipe-hist__trend" [class]="'cc-fipe-hist__trend--' + chart.trendTone">
+          {{ chart.trendLabel }}
+        </span>
+        <div class="cc-fipe-hist__toggle" role="group" aria-label="Período do histórico FIPE">
+          <button
+            type="button"
+            [class.is-active]="period() === 6"
+            (click)="setPeriod(6)"
+          >
+            6 meses
+          </button>
+          <button
+            type="button"
+            [class.is-active]="period() === 12"
+            (click)="setPeriod(12)"
+          >
+            12 meses
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cc-fipe-hist__kpis">
+      <div class="cc-fipe-hist__kpi">
+        <span>Variação ({{ period() }} meses)</span>
+        <strong [class.is-down]="chart.deltaBrl < 0" [class.is-up]="chart.deltaBrl > 0">
+          {{ formatSignedPercent(chart.deltaPct) }}
+        </strong>
+        <small>{{ formatSignedBrl(chart.deltaBrl) }} no período</small>
+      </div>
+
+      <div class="cc-fipe-hist__kpi">
+        <span>Menor e maior cotação</span>
+        <strong>
+          {{ chart.minPoint.fipePriceBrl | brlCurrency }}
+        </strong>
+        <small>Pico de {{ chart.maxPoint.fipePriceBrl | brlCurrency }}</small>
+      </div>
+
+      <div class="cc-fipe-hist__kpi">
+        <span>Média mensal</span>
+        <strong>{{ formatSignedBrl(chart.monthlyAvgBrl) }}/mês</strong>
+        <small>Ritmo anualizado: {{ formatSignedPercent(chart.annualizedPct) }}</small>
+      </div>
+    </div>
+
+    @if (activePoint(); as point) {
+      <div class="cc-fipe-hist__readout" aria-live="polite">
+        <span class="cc-fipe-hist__readout-month">{{ point.referenceMonth }}</span>
+        <strong class="cc-fipe-hist__readout-val">{{ point.fipePriceBrl | brlCurrency }}</strong>
+        <span
+          class="cc-fipe-hist__readout-delta"
+          [class.is-down]="point.deltaFromStartBrl < 0"
+          [class.is-up]="point.deltaFromStartBrl > 0"
+        >
+          {{ formatSignedPercent(point.deltaFromStartPct) }} vs início
+        </span>
+      </div>
+    }
+
+    <div class="cc-fipe-hist__chart-wrap">
+      <svg
+        class="cc-fipe-hist__svg"
+        [attr.viewBox]="'0 0 ' + chart.viewBoxWidth + ' ' + chart.viewBoxHeight"
+        role="img"
+        [attr.aria-label]="'Gráfico de evolução da Tabela FIPE nos últimos ' + period() + ' meses'"
+      >
+        <defs>
+          <linearGradient id="ccFipeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3458bd" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#3458bd" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+
+        @for (tick of chart.yTicks; track tick.y) {
+          <line
+            x1="60"
+            [attr.y1]="tick.y"
+            [attr.x2]="chart.viewBoxWidth - 16"
+            [attr.y2]="tick.y"
+            class="cc-fipe-hist__gridline"
+          />
+          <text
+            x="54"
+            [attr.y]="tick.y + 4"
+            text-anchor="end"
+            class="cc-fipe-hist__axis-label"
+          >
+            {{ tick.label }}
+          </text>
+        }
+
+        <path [attr.d]="chart.areaPath" fill="url(#ccFipeAreaGrad)" />
+        <path [attr.d]="chart.linePath" class="cc-fipe-hist__line" fill="none" />
+
+        @for (pt of chart.points; track pt.monthDate) {
+          @if (shouldShowXLabel(pt.index, chart.points.length)) {
+            <text
+              [attr.x]="pt.x"
+              [attr.y]="chart.viewBoxHeight - 10"
+              text-anchor="middle"
+              class="cc-fipe-hist__axis-label"
+            >
+              {{ pt.shortLabel }}
+            </text>
+          }
+
+          <g
+            class="cc-fipe-hist__point"
+            [class.is-active]="activePoint()?.index === pt.index"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="pt.referenceMonth + ': ' + (pt.fipePriceBrl | brlCurrency)"
+            (mouseenter)="selectPoint(pt.index)"
+            (focus)="selectPoint(pt.index)"
+            (click)="selectPoint(pt.index)"
+          >
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="12" fill="transparent" />
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4.5" class="cc-fipe-hist__dot" />
+          </g>
+        }
+      </svg>
+    </div>
+
+    <p class="cc-fipe-hist__note">
+      @if (chart.hasApiData && chart.hasSeedData) {
+        Série combinando coletas automáticas mensais da Tabela FIPE e curva inicial calibrada na cotação atual.
+      } @else if (chart.hasApiData) {
+        Série consolidada automaticamente pela rotina mensal da Tabela FIPE (worker ConfereCar).
+      } @else {
+        Curva inicial calibrada a partir da cotação FIPE atual; será atualizada mensalmente pelas coletas automáticas do worker.
+      }
+    </p>
+  </section>
+}

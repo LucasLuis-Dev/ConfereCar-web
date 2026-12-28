@@ -23,7 +23,13 @@ export class CompareBarComponent implements OnInit {
 
   protected readonly hiddenOnRoute = computed(() => {
     const path = this.currentUrl().split('?')[0].split('#')[0];
-    return path === '/comparar' || path.startsWith('/comparar/') || path.endsWith('/checklist');
+    return (
+      path === '/comparar' ||
+      path.startsWith('/comparar/') ||
+      path === '/descobrir-carro' ||
+      path.startsWith('/descobrir-carro/') ||
+      path.endsWith('/checklist')
+    );
   });
 
   protected readonly visible = computed(
