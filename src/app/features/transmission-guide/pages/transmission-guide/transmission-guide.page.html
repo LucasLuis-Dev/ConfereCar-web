@@ -265,7 +265,7 @@
               </thead>
               <tbody>
                 @for (row of filteredTableRows(); track row.id) {
-                  <tr class="cc-engine-table-row">
+                  <tr class="cc-trans-table__row">
                     <td>
                       <strong>{{ row.name }}</strong>
                       <small>{{ row.typeLabel }}</small>
@@ -278,6 +278,10 @@
                     <td>{{ row.models }}</td>
                     <td>{{ row.fluidCost }}</td>
                     <td><strong>{{ row.repairCost }}</strong></td>
+                  </tr>
+                } @empty {
+                  <tr class="cc-trans-table__empty-row">
+                    <td colspan="5">Nenhum câmbio encontrado para esse filtro.</td>
                   </tr>
                 }
               </tbody>
