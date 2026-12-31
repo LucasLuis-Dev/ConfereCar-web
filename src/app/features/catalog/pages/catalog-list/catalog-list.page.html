@@ -9,19 +9,80 @@
     </p>
 
     <form class="cc-glass-search" (ngSubmit)="submitHeroSearch()" role="search">
-      <label class="cc-glass-search__field">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.3-4.3" />
-        </svg>
-        <input
-          type="search"
-          name="heroQuery"
-          [(ngModel)]="heroQuery"
-          placeholder="Buscar marca ou modelo"
-          aria-label="Buscar marca ou modelo"
-        />
-      </label>
+      <div class="cc-glass-search__input-wrap">
+        <label class="cc-glass-search__field">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            name="heroQuery"
+            autocomplete="off"
+            [ngModel]="heroQuery"
+            (ngModelChange)="onHeroQueryChange($event)"
+            (focus)="onHeroQueryFocus()"
+            (blur)="onHeroQueryBlur()"
+            (keydown)="onHeroQueryKeydown($event)"
+            placeholder="Buscar marca ou modelo"
+            aria-label="Buscar marca ou modelo"
+            aria-autocomplete="list"
+            [attr.aria-expanded]="autocompleteOpen() && heroQuery.trim().length >= 2"
+          />
+        </label>
+
+        @if (autocompleteOpen() && heroQuery.trim().length >= 2) {
+          <div class="cc-autocomplete" role="listbox" aria-label="Sugestões de veículos">
+            @if (autocompleteLoading()) {
+              <div class="cc-autocomplete__status">Buscando modelos...</div>
+            } @else if (autocompleteSuggestions().length === 0) {
+              <div class="cc-autocomplete__status">
+                Nenhum modelo encontrado para "{{ heroQuery.trim() }}"
+              </div>
+            } @else {
+              @for (item of autocompleteSuggestions(); track item.brandSlug + '/' + item.generationSlug) {
+                <button
+                  type="button"
+                  role="option"
+                  class="cc-autocomplete__item"
+                  [class.is-active]="$index === activeSuggestionIndex()"
+                  [attr.aria-selected]="$index === activeSuggestionIndex()"
+                  (mousedown)="$event.preventDefault(); selectSuggestion(item)"
+                >
+                  @if (item.thumbnailUrl) {
+                    <img
+                      class="cc-autocomplete__thumb"
+                      [src]="item.thumbnailUrl"
+                      [alt]="item.title"
+                      width="48"
+                      height="32"
+                      loading="lazy"
+                    />
+                  } @else {
+                    <span class="cc-autocomplete__thumb cc-autocomplete__thumb--empty" aria-hidden="true"></span>
+                  }
+                  <span class="cc-autocomplete__info">
+                    <strong>{{ item.title }}</strong>
+                    @if (item.version) {
+                      <small>{{ item.version }}</small>
+                    }
+                  </span>
+                  @if (item.fipePriceBrl !== null) {
+                    <span class="cc-autocomplete__price">{{ item.fipePriceBrl | brlCurrency }}</span>
+                  }
+                </button>
+              }
+              <button
+                type="button"
+                class="cc-autocomplete__footer"
+                (mousedown)="$event.preventDefault(); submitHeroSearch()"
+              >
+                Ver todos os resultados para "{{ heroQuery.trim() }}" →
+              </button>
+            }
+          </div>
+        }
+      </div>
 
       <div class="cc-glass-search__extras" [class.is-open]="heroFiltersOpen()">
         <span class="cc-glass-search__sep" aria-hidden="true"></span>
@@ -238,22 +299,48 @@
         <p>Responda 4 perguntas rápidas e veja os 3 carros que mais combinam com seu bolso e uso.</p>
       </div>
     </div>
-    <a routerLink="/descobrir-carro" class="cc-home-quiz-banner__cta">
-      Fazer quiz →
-    </a>
+    <div class="cc-home-quiz-banner__actions">
+      <a routerLink="/descobrir-carro" class="cc-home-quiz-banner__cta">
+        Fazer quiz →
+      </a>
+      <a routerLink="/simulador-pagamento" class="cc-home-quiz-banner__secondary">
+        Simular financiamento
+      </a>
+    </div>
   </section>
 
   <section class="cc-home-section catalog-results" id="modelos">
     <div class="catalog-head" ccReveal>
-      <h2>Explore os modelos</h2>
-      <p>
-        @if (!facade.loading() && !facade.error()) {
-          <strong>{{ facade.totalElements() }}</strong>
-          {{ facade.totalElements() === 1 ? 'veículo encontrado' : 'veículos encontrados' }}
-        } @else {
-          Fichas isoladas por geração e motorização
+      <div>
+        <h2>{{ showFavoritesOnly() ? 'Meus favoritos' : 'Explore os modelos' }}</h2>
+        <p>
+          @if (showFavoritesOnly()) {
+            <strong>{{ favoritesState.count() }}</strong>
+            {{ favoritesState.count() === 1 ? 'veículo salvo' : 'veículos salvos' }} neste dispositivo
+          } @else if (!facade.loading() && !facade.error()) {
+            <strong>{{ facade.totalElements() }}</strong>
+            {{ facade.totalElements() === 1 ? 'veículo encontrado' : 'veículos encontrados' }}
+          } @else {
+            Fichas isoladas por geração e motorização
+          }
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="cc-fav-filter-btn"
+        [class.is-active]="showFavoritesOnly()"
+        [attr.aria-pressed]="showFavoritesOnly()"
+        (click)="toggleFavoritesView()"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" [attr.fill]="showFavoritesOnly() || favoritesState.count() > 0 ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+        <span>Favoritos</span>
+        @if (favoritesState.count() > 0) {
+          <span class="cc-fav-filter-btn__badge">{{ favoritesState.count() }}</span>
         }
-      </p>
+      </button>
     </div>
 
     <div class="catalog-filters">
@@ -279,8 +366,29 @@
       </div>
     }
 
-    @if (facade.loading()) {
-      <cc-spinner label="Buscando fichas técnicas..." />
+    @if (showFavoritesOnly()) {
+      @if (favoritesState.count() === 0) {
+        <cc-empty-state
+          title="Nenhum carro salvo nos favoritos"
+          description="Toque no ícone de coração nos cards do catálogo para salvar modelos e revisar depois."
+        >
+          <button type="button" class="cc-btn cc-btn-primary" (click)="showFavoritesOnly.set(false)">
+            Ver todos os modelos
+          </button>
+        </cc-empty-state>
+      } @else {
+        <div class="cargrid">
+          @for (vehicle of favoritesState.items(); track vehicle.id) {
+            <cc-vehicle-card [vehicle]="vehicle" />
+          }
+        </div>
+      }
+    } @else if (facade.loading()) {
+      <div class="cargrid" aria-busy="true" aria-label="Carregando veículos">
+        @for (item of skeletonItems; track item) {
+          <cc-vehicle-card-skeleton />
+        }
+      </div>
     } @else if (facade.error()) {
       <cc-empty-state
         title="Não foi possível carregar o catálogo"
@@ -306,7 +414,7 @@
         }
       </div>
 
-      @if (facade.totalPages() > 1) {
+      @if (!showFavoritesOnly() && facade.totalPages() > 1) {
         <nav class="pagination" aria-label="Paginação do catálogo">
           <p class="pagination__info">
             Mostrando <strong>{{ pageStart() }}–{{ pageEnd() }}</strong> de

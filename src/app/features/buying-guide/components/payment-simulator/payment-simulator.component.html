@@ -5,6 +5,13 @@
       <h3>Financiamento vs. Consórcio vs. À Vista</h3>
       <p>Veja quanto você realmente paga no final do contrato, além do valor da parcela.</p>
     </div>
+    <button type="button" class="cc-share-btn" (click)="copySimulationLink()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      </svg>
+      <span>Copiar link</span>
+    </button>
   </div>
 
   <div class="cc-sim__controls">
@@ -85,27 +92,27 @@
       <div class="cc-sim__advanced-grid">
         <label class="cc-tco__field">
           <span class="cc-tco__label">Juros financ. (% a.m.)</span>
-          <input type="number" step="0.05" min="0" max="6" class="cc-tco__input" [value]="financingRate()" (input)="updateNumber(financingRate, $event)" />
+          <input type="number" inputmode="decimal" step="0.05" min="0" max="6" class="cc-tco__input" [value]="financingRate()" (input)="updateNumber(financingRate, $event)" />
         </label>
         <label class="cc-tco__field">
           <span class="cc-tco__label">IOF + taxas financ. (%)</span>
-          <input type="number" step="0.5" min="0" max="15" class="cc-tco__input" [value]="financingFee()" (input)="updateNumber(financingFee, $event)" />
+          <input type="number" inputmode="decimal" step="0.5" min="0" max="15" class="cc-tco__input" [value]="financingFee()" (input)="updateNumber(financingFee, $event)" />
         </label>
         <label class="cc-tco__field">
           <span class="cc-tco__label">Taxa adm. consórcio (%)</span>
-          <input type="number" step="0.5" min="0" max="40" class="cc-tco__input" [value]="consortiumAdminFee()" (input)="updateNumber(consortiumAdminFee, $event)" />
+          <input type="number" inputmode="decimal" step="0.5" min="0" max="40" class="cc-tco__input" [value]="consortiumAdminFee()" (input)="updateNumber(consortiumAdminFee, $event)" />
         </label>
         <label class="cc-tco__field">
           <span class="cc-tco__label">Fundo de reserva (%)</span>
-          <input type="number" step="0.5" min="0" max="10" class="cc-tco__input" [value]="consortiumReserveFund()" (input)="updateNumber(consortiumReserveFund, $event)" />
+          <input type="number" inputmode="decimal" step="0.5" min="0" max="10" class="cc-tco__input" [value]="consortiumReserveFund()" (input)="updateNumber(consortiumReserveFund, $event)" />
         </label>
         <label class="cc-tco__field">
           <span class="cc-tco__label">Reajuste anual carta (%)</span>
-          <input type="number" step="0.5" min="0" max="15" class="cc-tco__input" [value]="consortiumReadjustment()" (input)="updateNumber(consortiumReadjustment, $event)" />
+          <input type="number" inputmode="decimal" step="0.5" min="0" max="15" class="cc-tco__input" [value]="consortiumReadjustment()" (input)="updateNumber(consortiumReadjustment, $event)" />
         </label>
         <label class="cc-tco__field">
           <span class="cc-tco__label">Rendimento renda fixa (% a.m.)</span>
-          <input type="number" step="0.05" min="0" max="3" class="cc-tco__input" [value]="savingsYield()" (input)="updateNumber(savingsYield, $event)" />
+          <input type="number" inputmode="decimal" step="0.05" min="0" max="3" class="cc-tco__input" [value]="savingsYield()" (input)="updateNumber(savingsYield, $event)" />
         </label>
       </div>
     </details>

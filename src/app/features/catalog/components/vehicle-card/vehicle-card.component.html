@@ -1,9 +1,10 @@
 <article class="carcard">
-  <a
-    class="carcard__media"
-    [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
-    [attr.aria-label]="'Ver Raio-X de ' + vehicle().brandName + ' ' + vehicle().displayName"
-  >
+  <div class="carcard__media-wrap">
+    <a
+      class="carcard__media"
+      [routerLink]="['/carros', vehicle().brandSlug, vehicle().generationSlug]"
+      [attr.aria-label]="'Ver Raio-X de ' + vehicle().brandName + ' ' + vehicle().displayName"
+    >
     @if (vehicle().thumbnailUrl) {
       <picture>
         @if (webpUrl(); as webp) {
@@ -35,7 +36,31 @@
         {{ formattedRating() }}
       </span>
     }
-  </a>
+    </a>
+
+    <button
+      type="button"
+      class="carcard__fav-btn"
+      [class.is-active]="isFavorite()"
+      [attr.aria-pressed]="isFavorite()"
+      [attr.aria-label]="(isFavorite() ? 'Remover ' : 'Salvar ') + vehicle().brandName + ' ' + vehicle().modelName + (isFavorite() ? ' dos favoritos' : ' nos favoritos')"
+      (click)="toggleFavorite($event)"
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        [attr.fill]="isFavorite() ? 'currentColor' : 'none'"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+      </svg>
+    </button>
+  </div>
 
   <div class="carcard__body">
     <div class="carcard__head">

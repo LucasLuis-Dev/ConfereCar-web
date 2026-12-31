@@ -10,9 +10,87 @@
 
     <nav class="navlinks" aria-label="Navegação principal">
       <a routerLink="/" (click)="scrollToTopIfHome($event)">Descobrir</a>
-      <a routerLink="/guia-de-compra">Guia de compra</a>
-      <a routerLink="/guia-de-motores">Guia de motores</a>
-      <a routerLink="/guia-de-cambios">Guia de câmbios</a>
+
+      <div class="cc-nav-dropdown">
+        <button
+          type="button"
+          class="cc-nav-dropdown__trigger"
+          [class.is-open]="guidesOpen()"
+          [class.is-active]="isGuideRoute()"
+          [attr.aria-expanded]="guidesOpen()"
+          aria-haspopup="menu"
+          aria-controls="cc-guides-menu"
+          (click)="toggleGuides($event)"
+        >
+          <span>Guias</span>
+          <svg
+            class="cc-nav-dropdown__chev"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        @if (guidesOpen()) {
+          <div
+            id="cc-guides-menu"
+            class="cc-nav-dropdown__menu"
+            [class.cc-nav-dropdown__menu--light]="!isHome()"
+            role="menu"
+            aria-label="Guias do ConfereCar"
+          >
+            @for (guide of guideLinks; track guide.path) {
+              <a
+                [routerLink]="guide.path"
+                role="menuitem"
+                class="cc-nav-dropdown__item"
+                [class.is-active]="currentPath().startsWith(guide.path)"
+                (click)="closeGuides()"
+              >
+                <span class="cc-nav-dropdown__icon" aria-hidden="true">
+                  @switch (guide.icon) {
+                    @case ('doc') {
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 2v6h6" />
+                        <path d="M8 13h8M8 17h5" />
+                      </svg>
+                    }
+                    @case ('engine') {
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+                      </svg>
+                    }
+                    @default {
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="5" cy="6" r="2" />
+                        <circle cx="12" cy="6" r="2" />
+                        <circle cx="19" cy="6" r="2" />
+                        <path d="M5 8v8M12 8v8M19 8v4H5" />
+                      </svg>
+                    }
+                  }
+                </span>
+                <span class="cc-nav-dropdown__text">
+                  <strong>{{ guide.label }}</strong>
+                  <span>{{ guide.description }}</span>
+                </span>
+              </a>
+            }
+          </div>
+        }
+      </div>
+
+      <a routerLink="/simulador-pagamento">Simulador</a>
       <a routerLink="/comparar" class="cc-nav-cmp-link">
         Comparar
         @if (compareState.count() > 0) {
@@ -81,32 +159,74 @@
         <span>Descobrir</span>
       </a>
 
-      <a routerLink="/guia-de-compra" (click)="closeMenu()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <path d="M14 2v6h6" />
-          <path d="M8 13h8M8 17h5" />
-        </svg>
-        <span>Guia de compra</span>
-      </a>
+      <div class="cc-drawer-group">
+        <button
+          type="button"
+          class="cc-drawer-group__trigger"
+          [class.is-open]="mobileGuidesOpen()"
+          [attr.aria-expanded]="mobileGuidesOpen()"
+          (click)="toggleMobileGuides()"
+        >
+          <span class="cc-drawer-group__label">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+            <span>Guias</span>
+          </span>
+          <svg
+            class="cc-drawer-group__chev"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
 
-      <a routerLink="/guia-de-motores" (click)="closeMenu()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
-        </svg>
-        <span>Guia de motores</span>
-      </a>
-
-      <a routerLink="/guia-de-cambios" (click)="closeMenu()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="5" cy="6" r="2" />
-          <circle cx="12" cy="6" r="2" />
-          <circle cx="19" cy="6" r="2" />
-          <path d="M5 8v8M12 8v8M19 8v4H5" />
-        </svg>
-        <span>Guia de câmbios</span>
-      </a>
+        @if (mobileGuidesOpen()) {
+          <div class="cc-drawer-group__list">
+            @for (guide of guideLinks; track guide.path) {
+              <a
+                [routerLink]="guide.path"
+                [class.is-active]="currentPath().startsWith(guide.path)"
+                (click)="closeMenu()"
+              >
+                @switch (guide.icon) {
+                  @case ('doc') {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                      <path d="M8 13h8M8 17h5" />
+                    </svg>
+                  }
+                  @case ('engine') {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+                    </svg>
+                  }
+                  @default {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="5" cy="6" r="2" />
+                      <circle cx="12" cy="6" r="2" />
+                      <circle cx="19" cy="6" r="2" />
+                      <path d="M5 8v8M12 8v8M19 8v4H5" />
+                    </svg>
+                  }
+                }
+                <span>{{ guide.label }}</span>
+              </a>
+            }
+          </div>
+        }
+      </div>
 
       <a routerLink="/simulador-pagamento" (click)="closeMenu()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

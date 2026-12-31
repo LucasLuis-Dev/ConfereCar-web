@@ -12,6 +12,30 @@
     </div>
   </div>
 
+  @if (breakdownItems().length > 0) {
+    <div class="cc-basket-breakdown" aria-label="Peso de cada peça na cesta">
+      <div class="cc-basket-breakdown__head">
+        <strong>Composição da cesta de peças</strong>
+        <span>Quanto cada item pesa no total estimado</span>
+      </div>
+      <div class="cc-basket-breakdown__list">
+        @for (bar of breakdownItems(); track bar.partCategory) {
+          <div class="cc-basket-bar">
+            <div class="cc-basket-bar__meta">
+              <span class="cc-basket-bar__name">{{ bar.partName }}</span>
+              <span class="cc-basket-bar__val">
+                <strong>{{ bar.shareLabel }}</strong> · {{ bar.medianPriceBrl | brlCurrency }}
+              </span>
+            </div>
+            <div class="cc-basket-bar__track" aria-hidden="true">
+              <div class="cc-basket-bar__fill" [style.width.%]="bar.barWidthPct"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
   <div class="tablewrap">
     <table class="basket-table">
       <thead>
@@ -25,10 +49,10 @@
       <tbody>
         @for (item of basket().items; track item.partCategory) {
           <tr>
-            <td><strong>{{ item.partName }}</strong></td>
-            <td class="muted">{{ item.trustedBrands.join(', ') }}</td>
-            <td class="muted">{{ item.sampleSize }} anúncios</td>
-            <td class="align-right price-cell">{{ item.medianPriceBrl | brlCurrency }}</td>
+            <td data-label="Peça"><strong>{{ item.partName }}</strong></td>
+            <td data-label="Marcas" class="muted">{{ item.trustedBrands.join(', ') }}</td>
+            <td data-label="Amostras" class="muted">{{ item.sampleSize }} anúncios</td>
+            <td data-label="Preço médio" class="align-right price-cell">{{ item.medianPriceBrl | brlCurrency }}</td>
           </tr>
         }
       </tbody>

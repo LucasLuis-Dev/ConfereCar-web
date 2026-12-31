@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CompareStateService } from '../../../../core/services/compare-state.service';
+import { FavoritesStateService } from '../../../../core/services/favorites-state.service';
+import { ToastService } from '../../../../core/services/toast.service';
 import {
   formatShortFipeMonth,
   formatTransmissionLabel,
@@ -21,10 +23,16 @@ import { VehicleCardSummary } from '../../models/catalog.model';
 })
 export class VehicleCardComponent {
   private readonly compareState = inject(CompareStateService);
+  private readonly favoritesState = inject(FavoritesStateService);
+  private readonly toast = inject(ToastService);
   readonly vehicle = input.required<VehicleCardSummary>();
 
   protected readonly isCompared = computed(() =>
     this.compareState.isSelected(this.vehicle().brandSlug, this.vehicle().generationSlug),
+  );
+
+  protected readonly isFavorite = computed(() =>
+    this.favoritesState.isFavorite(this.vehicle().brandSlug, this.vehicle().generationSlug),
   );
 
   protected toggleCompare(event: Event): void {
@@ -40,6 +48,16 @@ export class VehicleCardComponent {
       thumbnailUrl: v.thumbnailUrl,
       fipePriceBrl: v.fipePriceBrl,
     });
+  }
+
+  protected toggleFavorite(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const added = this.favoritesState.toggle(this.vehicle());
+    this.toast.show(
+      added ? 'Salvo nos favoritos' : 'Removido dos favoritos',
+      added ? 'success' : 'info',
+    );
   }
 
   protected readonly webpUrl = computed(() => toWebpUrl(this.vehicle().thumbnailUrl));

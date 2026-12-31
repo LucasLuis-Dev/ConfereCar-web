@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  PLATFORM_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastService } from '../../../../core/services/toast.service';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { simulatePaymentOptions } from './payment-simulator.util';
 
@@ -10,7 +21,12 @@ import { simulatePaymentOptions } from './payment-simulator.util';
   templateUrl: './payment-simulator.component.html',
   styleUrl: './payment-simulator.component.scss',
 })
-export class PaymentSimulatorComponent {
+export class PaymentSimulatorComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
   protected readonly carPrice = signal(45000);
   protected readonly downPaymentPct = signal(20);
   protected readonly months = signal(48);
@@ -58,6 +74,57 @@ export class PaymentSimulatorComponent {
     const r = this.result();
     return Math.max(r.cash.totalPaidBrl, r.consortium.totalPaidBrl, r.financing.totalPaidBrl, 1);
   });
+
+  ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const rawValor = Number(params.get('valor'));
+    if (params.has('valor') && !Number.isNaN(rawValor)) {
+      this.carPrice.set(Math.min(120000, Math.max(15000, Math.round(rawValor))));
+    }
+    const rawEntrada = Number(params.get('entrada'));
+    if (params.has('entrada') && !Number.isNaN(rawEntrada)) {
+      this.downPaymentPct.set(Math.min(70, Math.max(0, Math.round(rawEntrada))));
+    }
+    const rawPrazo = Number(params.get('prazo'));
+    if (params.has('prazo') && !Number.isNaN(rawPrazo)) {
+      this.months.set(Math.min(72, Math.max(12, Math.round(rawPrazo))));
+    }
+    const rawJuros = Number(params.get('juros'));
+    if (params.has('juros') && !Number.isNaN(rawJuros)) {
+      this.financingRate.set(Math.min(6, Math.max(0, rawJuros)));
+    }
+  }
+
+  protected copySimulationLink(): void {
+    const queryParams = {
+      valor: this.carPrice(),
+      entrada: this.downPaymentPct(),
+      prazo: this.months(),
+      juros: this.financingRate(),
+    };
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+
+    if (this.isBrowser) {
+      const search = new URLSearchParams({
+        valor: String(queryParams.valor),
+        entrada: String(queryParams.entrada),
+        prazo: String(queryParams.prazo),
+        juros: String(queryParams.juros),
+      });
+      const url = `${window.location.origin}${window.location.pathname}?${search.toString()}`;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+    }
+
+    this.toast.show('Link da simulação copiado!', 'success');
+  }
 
   protected barPercent(amount: number): number {
     return Math.max(0, Math.min(100, (amount / this.maxTotal()) * 100));

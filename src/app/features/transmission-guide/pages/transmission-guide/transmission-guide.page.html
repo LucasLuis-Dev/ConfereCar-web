@@ -102,7 +102,7 @@
         </a>
       </aside>
 
-      <main class="cc-guide-content">
+      <div class="cc-guide-content">
         <section class="cc-engine-finder" aria-label="Descubra o câmbio do seu carro">
           <div class="cc-engine-finder__head">
             <span class="cc-guide-calc__eyebrow">Comece por aqui</span>
@@ -266,18 +266,18 @@
               <tbody>
                 @for (row of filteredTableRows(); track row.id) {
                   <tr class="cc-trans-table__row">
-                    <td>
+                    <td data-label="Câmbio">
                       <strong>{{ row.name }}</strong>
                       <small>{{ row.typeLabel }}</small>
                     </td>
-                    <td>
+                    <td data-label="Veredito">
                       <span class="cc-trans-pill" [class]="'cc-trans-pill--' + row.verdict.toLowerCase()">
                         {{ row.verdictLabel }}
                       </span>
                     </td>
-                    <td>{{ row.models }}</td>
-                    <td>{{ row.fluidCost }}</td>
-                    <td><strong>{{ row.repairCost }}</strong></td>
+                    <td data-label="Principais modelos">{{ row.models }}</td>
+                    <td data-label="Fluido">{{ row.fluidCost }}</td>
+                    <td data-label="Reparo médio"><strong>{{ row.repairCost }}</strong></td>
                   </tr>
                 } @empty {
                   <tr class="cc-trans-table__empty-row">
@@ -299,7 +299,7 @@
             <a routerLink="/guia-de-motores" class="cc-guide-hero__btn-ghost">Guia de motores</a>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   </div>
 </div>

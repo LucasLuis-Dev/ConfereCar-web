@@ -3,9 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   HostListener,
   OnInit,
   PLATFORM_ID,
+  computed,
   effect,
   inject,
   signal,
@@ -28,11 +30,39 @@ export class NavbarComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly compareState = inject(CompareStateService);
 
+  protected readonly guideLinks = [
+    {
+      path: '/guia-de-compra',
+      label: 'Guia de compra',
+      description: 'Do orçamento à vistoria presencial',
+      icon: 'doc' as const,
+    },
+    {
+      path: '/guia-de-motores',
+      label: 'Guia de motores',
+      description: 'Famílias de motores e pontos críticos',
+      icon: 'engine' as const,
+    },
+    {
+      path: '/guia-de-cambios',
+      label: 'Guia de câmbios',
+      description: 'Quais comprar e quais evitar',
+      icon: 'gearbox' as const,
+    },
+  ] as const;
+
+  protected readonly currentPath = signal('/');
   protected readonly isHome = signal(true);
   protected readonly isScrolled = signal(false);
   protected readonly menuOpen = signal(false);
+  protected readonly guidesOpen = signal(false);
+  protected readonly mobileGuidesOpen = signal(false);
+  protected readonly isGuideRoute = computed(() =>
+    this.guideLinks.some((g) => this.currentPath().startsWith(g.path)),
+  );
 
   constructor() {
     effect(() => {
@@ -56,6 +86,7 @@ export class NavbarComponent implements OnInit {
         this.syncRouteState(event.urlAfterRedirects);
         this.syncScrollState();
         this.menuOpen.set(false);
+        this.guidesOpen.set(false);
       });
     this.syncScrollState();
   }
@@ -75,18 +106,50 @@ export class NavbarComponent implements OnInit {
   @HostListener('document:keydown.escape')
   protected onEscape(): void {
     this.menuOpen.set(false);
+    this.guidesOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    if (!this.guidesOpen()) {
+      return;
+    }
+    const target = event.target as Node | null;
+    const dropdown = this.host.nativeElement.querySelector('.cc-nav-dropdown');
+    if (dropdown && target && !dropdown.contains(target)) {
+      this.guidesOpen.set(false);
+    }
   }
 
   protected toggleMenu(): void {
-    this.menuOpen.update((open) => !open);
+    const next = !this.menuOpen();
+    this.menuOpen.set(next);
+    if (next && this.isGuideRoute()) {
+      this.mobileGuidesOpen.set(true);
+    }
   }
 
   protected closeMenu(): void {
     this.menuOpen.set(false);
+    this.guidesOpen.set(false);
+  }
+
+  protected toggleGuides(event: Event): void {
+    event.stopPropagation();
+    this.guidesOpen.update((open) => !open);
+  }
+
+  protected closeGuides(): void {
+    this.guidesOpen.set(false);
+  }
+
+  protected toggleMobileGuides(): void {
+    this.mobileGuidesOpen.update((open) => !open);
   }
 
   private syncRouteState(url: string): void {
     const path = url.split('?')[0].split('#')[0];
+    this.currentPath.set(path || '/');
     this.isHome.set(path === '/' || path === '');
   }
 

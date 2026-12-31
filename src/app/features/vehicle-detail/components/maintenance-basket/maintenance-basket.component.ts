@@ -23,4 +23,29 @@ export class MaintenanceBasketComponent {
     }
     return ((this.basket().totalMedianBrl / fipe) * 100).toFixed(1).replace('.', ',');
   });
+
+  protected readonly breakdownItems = computed(() => {
+    const items = this.basket().items;
+    const total =
+      this.basket().totalMedianBrl ||
+      items.reduce((sum, item) => sum + item.medianPriceBrl, 0);
+    if (total <= 0 || items.length === 0) {
+      return [];
+    }
+
+    return [...items]
+      .sort((a, b) => b.medianPriceBrl - a.medianPriceBrl)
+      .map((item) => {
+        const rawPct = (item.medianPriceBrl / total) * 100;
+        const sharePct = Math.round(rawPct * 10) / 10;
+        return {
+          partCategory: item.partCategory,
+          partName: item.partName,
+          medianPriceBrl: item.medianPriceBrl,
+          sharePct,
+          shareLabel: `${sharePct.toFixed(sharePct >= 10 ? 0 : 1).replace('.', ',')}%`,
+          barWidthPct: Math.max(4, Math.min(100, rawPct)),
+        };
+      });
+  });
 }

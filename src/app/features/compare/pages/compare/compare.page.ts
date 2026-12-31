@@ -12,6 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CompareStateService } from '../../../../core/services/compare-state.service';
+import { ToastService } from '../../../../core/services/toast.service';
 import {
   formatBrl,
   formatDefectSeverityLabel,
@@ -69,6 +70,7 @@ export class ComparePage implements OnInit {
 
   protected readonly compareState = inject(CompareStateService);
   protected readonly facade = inject(CompareFacade);
+  private readonly toast = inject(ToastService);
 
   protected readonly popularComparisons = POPULAR_COMPARISONS;
   protected readonly maxVehicles = MAX_COMPARE_VEHICLES;
@@ -284,6 +286,7 @@ export class ComparePage implements OnInit {
 
   private flashCopied(): void {
     this.linkCopied.set(true);
+    this.toast.show('Link da comparação copiado!', 'success');
     if (this.copyTimer) {
       clearTimeout(this.copyTimer);
     }

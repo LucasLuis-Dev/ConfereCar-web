@@ -1,7 +1,19 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
+import { FavoritesStateService } from '../../../../core/services/favorites-state.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import {
   formatShortFipeMonth,
@@ -9,7 +21,6 @@ import {
   formatUsageProfileLabel,
   toWebpUrl,
 } from '../../../../core/utils/formatters.util';
-import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import {
   CustomSelectComponent,
   SelectOption,
@@ -20,10 +31,12 @@ import { TransmissionType, UsageProfile } from '../../../../shared/models/vehicl
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
 import { AboutOriginComponent } from '../../components/about-origin/about-origin.component';
 import { EnthusiastChannelsComponent } from '../../components/enthusiast-channels/enthusiast-channels.component';
+import { VehicleCardSkeletonComponent } from '../../components/vehicle-card-skeleton/vehicle-card-skeleton.component';
 import { VehicleCardComponent } from '../../components/vehicle-card/vehicle-card.component';
 import { VehicleFiltersComponent } from '../../components/vehicle-filters/vehicle-filters.component';
 import { CatalogFacade } from '../../facades/catalog.facade';
 import { VehicleCardSummary, VehicleSearchParams } from '../../models/catalog.model';
+import { CatalogApiService } from '../../services/catalog-api.service';
 
 interface BudgetPreset {
   readonly id: string;
@@ -54,6 +67,15 @@ interface ShowcaseCard {
 interface ActiveFilterChip {
   readonly key: string;
   readonly label: string;
+}
+
+interface AutocompleteSuggestion {
+  readonly brandSlug: string;
+  readonly generationSlug: string;
+  readonly title: string;
+  readonly version: string;
+  readonly fipePriceBrl: number | null;
+  readonly thumbnailUrl: string | null;
 }
 
 const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
@@ -112,9 +134,9 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
     RouterLink,
     VehicleFiltersComponent,
     VehicleCardComponent,
+    VehicleCardSkeletonComponent,
     EnthusiastChannelsComponent,
     AboutOriginComponent,
-    SpinnerComponent,
     CustomSelectComponent,
     EmptyStateComponent,
     ScrollRevealDirective,
@@ -126,16 +148,30 @@ const FALLBACK_SHOWCASE: readonly ShowcaseCard[] = [
 })
 export class CatalogListPage implements OnInit {
   protected readonly facade = inject(CatalogFacade);
+  protected readonly favoritesState = inject(FavoritesStateService);
   protected readonly toWebp = toWebpUrl;
+  protected readonly skeletonItems = [0, 1, 2, 3, 4, 5] as const;
+
   private readonly seo = inject(SeoService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly catalogApi = inject(CatalogApiService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly queryInput$ = new Subject<string>();
+  private blurCloseTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected heroQuery = '';
   protected readonly heroBudget = signal('');
   protected readonly heroTransmission = signal('');
   protected readonly heroProfile = signal('');
   protected readonly heroFiltersOpen = signal(false);
+  protected readonly showFavoritesOnly = signal(false);
+
+  protected readonly autocompleteSuggestions = signal<readonly AutocompleteSuggestion[]>([]);
+  protected readonly autocompleteOpen = signal(false);
+  protected readonly autocompleteLoading = signal(false);
+  protected readonly activeSuggestionIndex = signal(-1);
 
   protected readonly activeHeroFiltersCount = computed(() => {
     let count = 0;
@@ -306,6 +342,55 @@ export class CatalogListPage implements OnInit {
         'Confira a FIPE, o custo de manutenção e os pontos de atenção antes de fechar negócio.',
     });
 
+    this.destroyRef.onDestroy(() => {
+      if (this.blurCloseTimer) {
+        clearTimeout(this.blurCloseTimer);
+      }
+    });
+
+    this.queryInput$
+      .pipe(
+        debounceTime(220),
+        distinctUntilChanged(),
+        switchMap((rawTerm) => {
+          const term = rawTerm.trim();
+          if (term.length < 2) {
+            this.autocompleteLoading.set(false);
+            this.autocompleteSuggestions.set([]);
+            this.autocompleteOpen.set(false);
+            this.activeSuggestionIndex.set(-1);
+            return of(null);
+          }
+          this.autocompleteLoading.set(true);
+          this.autocompleteOpen.set(true);
+          return this.catalogApi.searchVehicles({ q: term, size: 6 }).pipe(
+            catchError(() => of('OFFLINE' as const)),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((res) => {
+        if (res === null) {
+          return;
+        }
+        this.autocompleteLoading.set(false);
+        this.activeSuggestionIndex.set(-1);
+        const term = this.heroQuery.trim();
+        if (term.length < 2) {
+          this.autocompleteSuggestions.set([]);
+          this.autocompleteOpen.set(false);
+          return;
+        }
+        if (res === 'OFFLINE') {
+          this.autocompleteSuggestions.set(this.buildFallbackSuggestions(term));
+          return;
+        }
+        const items = res.content ?? [];
+        this.autocompleteSuggestions.set(
+          items.map((car) => this.mapVehicleToSuggestion(car)),
+        );
+      });
+
     this.route.queryParamMap.subscribe((params) => {
       const q = params.get('q')?.trim() ?? '';
       const rawMax = params.get('maxPrice');
@@ -326,8 +411,137 @@ export class CatalogListPage implements OnInit {
   }
 
   protected onFiltersChange(filters: Partial<VehicleSearchParams>): void {
+    this.showFavoritesOnly.set(false);
     this.selectedProfileId.set('all');
     this.facade.applyFilters(filters);
+  }
+
+  protected toggleFavoritesView(): void {
+    this.showFavoritesOnly.update((prev) => !prev);
+  }
+
+  protected onHeroQueryChange(value: string): void {
+    this.heroQuery = value;
+    this.activeSuggestionIndex.set(-1);
+    if (value.trim().length < 2) {
+      this.autocompleteSuggestions.set([]);
+      this.autocompleteOpen.set(false);
+      this.autocompleteLoading.set(false);
+    } else {
+      this.autocompleteOpen.set(true);
+    }
+    this.queryInput$.next(value);
+  }
+
+  protected onHeroQueryFocus(): void {
+    if (this.blurCloseTimer) {
+      clearTimeout(this.blurCloseTimer);
+      this.blurCloseTimer = null;
+    }
+    if (this.heroQuery.trim().length >= 2) {
+      this.autocompleteOpen.set(true);
+      if (this.autocompleteSuggestions().length === 0 && !this.autocompleteLoading()) {
+        this.queryInput$.next(this.heroQuery);
+      }
+    }
+  }
+
+  protected onHeroQueryBlur(): void {
+    if (this.blurCloseTimer) {
+      clearTimeout(this.blurCloseTimer);
+    }
+    this.blurCloseTimer = setTimeout(() => {
+      this.autocompleteOpen.set(false);
+      this.activeSuggestionIndex.set(-1);
+    }, 160);
+  }
+
+  protected onHeroQueryKeydown(event: KeyboardEvent): void {
+    const list = this.autocompleteSuggestions();
+    if (!this.autocompleteOpen() || list.length === 0) {
+      if (event.key === 'Escape') {
+        this.autocompleteOpen.set(false);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.activeSuggestionIndex.update((i) => (i + 1) % list.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.activeSuggestionIndex.update((i) => (i <= 0 ? list.length - 1 : i - 1));
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      this.autocompleteOpen.set(false);
+      this.activeSuggestionIndex.set(-1);
+    } else if (event.key === 'Enter' && this.activeSuggestionIndex() >= 0) {
+      event.preventDefault();
+      const target = list[this.activeSuggestionIndex()];
+      if (target) {
+        this.selectSuggestion(target);
+      }
+    }
+  }
+
+  protected selectSuggestion(suggestion: AutocompleteSuggestion): void {
+    this.autocompleteOpen.set(false);
+    this.activeSuggestionIndex.set(-1);
+    void this.router.navigate(['/carros', suggestion.brandSlug, suggestion.generationSlug]);
+  }
+
+  private mapVehicleToSuggestion(car: VehicleCardSummary): AutocompleteSuggestion {
+    const clean = car.displayName.replace(/\s*\(\d{4}[–-]\d{4}\)\s*$/, '').trim();
+    const version = clean.startsWith(car.modelName)
+      ? clean.slice(car.modelName.length).trim()
+      : clean;
+    return {
+      brandSlug: car.brandSlug,
+      generationSlug: car.generationSlug,
+      title: `${car.brandName} ${car.modelName}`,
+      version: version || (car.engineCode ?? ''),
+      fipePriceBrl: car.fipePriceBrl,
+      thumbnailUrl: car.thumbnailUrl,
+    };
+  }
+
+  private buildFallbackSuggestions(term: string): readonly AutocompleteSuggestion[] {
+    const q = term.toLowerCase();
+    const seen = new Set<string>();
+    const results: AutocompleteSuggestion[] = [];
+
+    for (const car of this.facade.vehicles()) {
+      const hay = `${car.brandName} ${car.modelName} ${car.displayName} ${car.engineCode ?? ''}`.toLowerCase();
+      if (hay.includes(q)) {
+        const key = `${car.brandSlug}/${car.generationSlug}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          results.push(this.mapVehicleToSuggestion(car));
+          if (results.length >= 6) return results;
+        }
+      }
+    }
+
+    for (const car of FALLBACK_SHOWCASE) {
+      const hay = `${car.title} ${car.version}`.toLowerCase();
+      if (hay.includes(q)) {
+        const key = `${car.brandSlug}/${car.generationSlug}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          results.push({
+            brandSlug: car.brandSlug,
+            generationSlug: car.generationSlug,
+            title: car.title,
+            version: car.version,
+            fipePriceBrl: car.fipePriceBrl,
+            thumbnailUrl: car.thumbnailUrl,
+          });
+          if (results.length >= 6) return results;
+        }
+      }
+    }
+
+    return results;
   }
 
   protected removeFilterChip(key: string): void {
@@ -358,6 +572,9 @@ export class CatalogListPage implements OnInit {
   }
 
   protected submitHeroSearch(): void {
+    this.autocompleteOpen.set(false);
+    this.activeSuggestionIndex.set(-1);
+    this.showFavoritesOnly.set(false);
     this.selectedProfileId.set('all');
     const preset = this.budgetPresets.find((p) => p.id === this.heroBudget());
     this.selectedBudgetId.set(preset?.id ?? null);
@@ -373,6 +590,7 @@ export class CatalogListPage implements OnInit {
   }
 
   protected selectProfile(item: ProfileItem): void {
+    this.showFavoritesOnly.set(false);
     this.selectedProfileId.set(item.id);
     if (item.id === 'all') {
       this.resetAll();
@@ -388,6 +606,7 @@ export class CatalogListPage implements OnInit {
   }
 
   protected selectBudget(preset: BudgetPreset): void {
+    this.showFavoritesOnly.set(false);
     if (this.selectedBudgetId() === preset.id) {
       this.selectedBudgetId.set(null);
       this.heroBudget.set('');
@@ -432,6 +651,10 @@ export class CatalogListPage implements OnInit {
 
   protected resetAll(): void {
     this.heroQuery = '';
+    this.autocompleteSuggestions.set([]);
+    this.autocompleteOpen.set(false);
+    this.activeSuggestionIndex.set(-1);
+    this.showFavoritesOnly.set(false);
     this.heroBudget.set('');
     this.heroTransmission.set('');
     this.heroProfile.set('');

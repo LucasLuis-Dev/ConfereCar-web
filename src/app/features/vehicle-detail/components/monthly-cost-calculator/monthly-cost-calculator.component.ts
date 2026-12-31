@@ -1,11 +1,17 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
+  PLATFORM_ID,
   computed,
   effect,
+  inject,
   input,
   signal,
 } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastService } from '../../../../core/services/toast.service';
 import {
   CustomSelectComponent,
   SelectOption,
@@ -30,7 +36,12 @@ import {
   templateUrl: './monthly-cost-calculator.component.html',
   styleUrl: './monthly-cost-calculator.component.scss',
 })
-export class MonthlyCostCalculatorComponent {
+export class MonthlyCostCalculatorComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
   readonly detail = input.required<VehicleDetail>();
 
   protected readonly stateUf = signal('SP');
@@ -67,6 +78,66 @@ export class MonthlyCostCalculatorComponent {
         this.fuelPrice.set(defaultFuelPriceForType(fuelType));
       }
     });
+  }
+
+  ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const rawUf = params.get('uf')?.toUpperCase();
+    if (rawUf && BRAZIL_IPVA_RULES.some((r) => r.uf === rawUf)) {
+      this.stateUf.set(rawUf);
+    }
+    const rawKm = Number(params.get('km'));
+    if (params.has('km') && !Number.isNaN(rawKm)) {
+      this.kmPerMonth.set(Math.min(3000, Math.max(200, Math.round(rawKm))));
+    }
+    const rawTrajeto = params.get('trajeto')?.toUpperCase();
+    if (rawTrajeto === 'URBAN' || rawTrajeto === 'MIXED' || rawTrajeto === 'HIGHWAY') {
+      this.driveMix.set(rawTrajeto);
+    }
+    const rawSeguro = params.get('seguro')?.toUpperCase();
+    if (rawSeguro === 'BASIC' || rawSeguro === 'STANDARD' || rawSeguro === 'YOUNG') {
+      this.insuranceProfile.set(rawSeguro);
+    }
+    const rawRenda = Number(params.get('renda'));
+    if (params.has('renda') && !Number.isNaN(rawRenda) && rawRenda > 0) {
+      this.monthlyIncome.set(Math.round(rawRenda));
+    }
+  }
+
+  protected copyCalculationLink(): void {
+    const queryParams: Record<string, string | number | null> = {
+      uf: this.stateUf(),
+      km: this.kmPerMonth(),
+      trajeto: this.driveMix(),
+      seguro: this.insuranceProfile(),
+      renda: this.monthlyIncome() ?? null,
+    };
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      queryParamsHandling: 'merge',
+      fragment: 'custo-mensal',
+      replaceUrl: true,
+    });
+
+    if (this.isBrowser) {
+      const search = new URLSearchParams({
+        uf: this.stateUf(),
+        km: String(this.kmPerMonth()),
+        trajeto: this.driveMix(),
+        seguro: this.insuranceProfile(),
+      });
+      if (this.monthlyIncome() !== null) {
+        search.set('renda', String(this.monthlyIncome()));
+      }
+      const url = `${window.location.origin}${window.location.pathname}?${search.toString()}#custo-mensal`;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+    }
+
+    this.toast.show('Link do cálculo copiado!', 'success');
   }
 
   protected readonly vehicleYear = computed(() => {
