@@ -12,7 +12,6 @@ import {
   formatTransmissionLabel,
   toWebpUrl,
 } from '../../../../core/utils/formatters.util';
-import { SpinnerComponent } from '../../../../shared/components/atoms/spinner/spinner.component';
 import { EmptyStateComponent } from '../../../../shared/components/molecules/empty-state/empty-state.component';
 import { ScrollRevealDirective } from '../../../../shared/directives/scroll-reveal.directive';
 import { BrlCurrencyPipe } from '../../../../shared/pipes/brl-currency.pipe';
@@ -24,6 +23,7 @@ import { MaintenanceBasketComponent } from '../../components/maintenance-basket/
 import { MonthlyCostCalculatorComponent } from '../../components/monthly-cost-calculator/monthly-cost-calculator.component';
 import { OwnerReviewsComponent } from '../../components/owner-reviews/owner-reviews.component';
 import { ReviewVideosComponent } from '../../components/review-videos/review-videos.component';
+import { VehicleDetailSkeletonComponent } from '../../components/vehicle-detail-skeleton/vehicle-detail-skeleton.component';
 import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
 
 @Component({
@@ -32,7 +32,6 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
   providers: [VehicleDetailFacade],
   imports: [
     RouterLink,
-    SpinnerComponent,
     EmptyStateComponent,
     ScrollRevealDirective,
     BrlCurrencyPipe,
@@ -44,6 +43,7 @@ import { VehicleDetailFacade } from '../../facades/vehicle-detail.facade';
     FipeRangeCardComponent,
     OwnerReviewsComponent,
     ReviewVideosComponent,
+    VehicleDetailSkeletonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vehicle-detail.page.html',

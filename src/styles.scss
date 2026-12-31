@@ -6357,6 +6357,317 @@ a {
   color: var(--da);
 }
 
+/* ==========================================================================
+   Raio-X Vehicle Detail Skeleton
+   ========================================================================== */
+.cc-detail-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cc-detail-skel__wake {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #edf2ff;
+  border: 1px solid #cbd7f8;
+  color: #102c3d;
+  font-size: 13px;
+  font-weight: 600;
+  animation: ccFadeIn 0.25s ease both;
+}
+
+.cc-detail-skel__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--cc-blue);
+  flex-shrink: 0;
+  animation: ccWakePulse 1.3s ease-in-out infinite;
+}
+
+@keyframes ccWakePulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.cc-detail-skel__crumb {
+  width: 170px;
+  height: 14px;
+}
+
+.cc-detail-skel__hero {
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: stretch;
+}
+
+.cc-detail-skel__media {
+  aspect-ratio: auto;
+  min-height: 360px;
+  width: 100%;
+  height: 100%;
+}
+
+.cc-detail-skel__overview {
+  padding: 34px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cc-detail-skel__eyebrow {
+  width: 112px;
+  height: 11px;
+}
+
+.cc-detail-skel__title {
+  width: 68%;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.cc-detail-skel__subtitle {
+  width: 48%;
+  height: 15px;
+}
+
+.cc-detail-skel__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 2px 0;
+}
+
+.cc-detail-skel__meta-pill--sm {
+  width: 82px;
+  height: 24px;
+}
+
+.cc-detail-skel__meta-pill--xs {
+  width: 74px;
+  height: 24px;
+}
+
+.cc-detail-skel__meta-pill--md {
+  width: 112px;
+  height: 24px;
+}
+
+.cc-detail-skel__summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cc-detail-skel__tile {
+  padding: 13px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e3eaf0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cc-detail-skel__tile--fipe {
+  background: #edf2ff;
+  border-color: #cbd7f8;
+}
+
+.cc-detail-skel__tile-label {
+  width: 62%;
+  height: 10px;
+}
+
+.cc-detail-skel__tile-value {
+  width: 74%;
+  height: 20px;
+}
+
+.cc-detail-skel__tile-hint {
+  width: 86%;
+  height: 10px;
+}
+
+.cc-detail-skel__alerts {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fffaf1;
+  border: 1px solid #f2e4c8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cc-detail-skel__alerts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cc-detail-skel__alerts-label {
+  width: 106px;
+  height: 11px;
+}
+
+.cc-detail-skel__alerts-link {
+  width: 72px;
+  height: 11px;
+}
+
+.cc-detail-skel__alerts-row {
+  width: 92%;
+  height: 13px;
+}
+
+.cc-detail-skel__alerts-row--short {
+  width: 76%;
+}
+
+.cc-detail-skel__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.cc-detail-skel__btn {
+  height: 44px;
+  border-radius: 10px;
+}
+
+.cc-detail-skel__btn--primary {
+  width: 220px;
+}
+
+.cc-detail-skel__btn--secondary {
+  width: 190px;
+}
+
+.cc-detail-skel__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cc-detail-skel__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.cc-detail-skel__head-title {
+  width: 190px;
+  height: 20px;
+}
+
+.cc-detail-skel__spec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 68px;
+  justify-content: center;
+}
+
+.cc-detail-skel__spec-label {
+  width: 58%;
+  height: 10px;
+}
+
+.cc-detail-skel__spec-value {
+  width: 72%;
+  height: 16px;
+}
+
+.cc-detail-skel__fipe-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cc-detail-skel__fipe-meta {
+  width: 66%;
+  height: 12px;
+}
+
+.cc-detail-skel__fipe-value {
+  width: 58%;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.cc-detail-skel__fipe-box {
+  padding: 14px;
+  border-radius: 12px;
+  background: #edf2ff;
+  border: 1px solid #cbd7f8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cc-detail-skel__fipe-box-label {
+  width: 52%;
+  height: 11px;
+}
+
+.cc-detail-skel__fipe-box-value {
+  width: 78%;
+  height: 18px;
+}
+
+.cc-detail-skel__fipe-btn {
+  width: 160px;
+  height: 16px;
+  margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+  .cc-detail-skel__hero {
+    grid-template-columns: 1fr;
+  }
+  .cc-detail-skel__media {
+    aspect-ratio: 16 / 9;
+    min-height: 170px;
+    max-height: 210px;
+  }
+  .cc-detail-skel__overview {
+    padding: 18px 18px 20px;
+  }
+  .cc-detail-skel__actions {
+    flex-direction: column;
+  }
+  .cc-detail-skel__btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .cc-detail-skel__summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

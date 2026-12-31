@@ -1,7 +1,7 @@
 <div class="cc-detail-page">
   <div class="cc-container cc-page-pad">
     @if (facade.loading()) {
-      <cc-spinner label="Carregando Raio-X completo..." />
+      <cc-vehicle-detail-skeleton />
     } @else if (facade.error()) {
       <cc-empty-state title="Ficha indisponível" [description]="facade.error()!">
         <a routerLink="/" class="cc-btn cc-btn-primary">Voltar ao catálogo</a>

@@ -1,0 +1,85 @@
+<div class="cc-detail-skel" aria-busy="true" aria-label="Carregando Raio-X completo do veículo">
+  @if (slowLoading()) {
+    <div class="cc-detail-skel__wake" role="status">
+      <span class="cc-detail-skel__dot" aria-hidden="true"></span>
+      <span>Servidor iniciando após pausa. A ficha completa aparece em instantes...</span>
+    </div>
+  }
+
+  <div class="cc-skel-line cc-detail-skel__crumb" aria-hidden="true"></div>
+
+  <div class="cc-panel-card cc-detail-skel__hero" aria-hidden="true">
+    <div class="cc-skel-media cc-detail-skel__media"></div>
+
+    <div class="cc-detail-skel__overview">
+      <div class="cc-skel-line cc-detail-skel__eyebrow"></div>
+      <div class="cc-skel-line cc-detail-skel__title"></div>
+      <div class="cc-skel-line cc-detail-skel__subtitle"></div>
+
+      <div class="cc-detail-skel__meta">
+        <span class="cc-skel-pill cc-detail-skel__meta-pill--sm"></span>
+        <span class="cc-skel-pill cc-detail-skel__meta-pill--xs"></span>
+        <span class="cc-skel-pill cc-detail-skel__meta-pill--md"></span>
+      </div>
+
+      <div class="cc-detail-skel__summary-grid">
+        <div class="cc-detail-skel__tile cc-detail-skel__tile--fipe">
+          <div class="cc-skel-line cc-detail-skel__tile-label"></div>
+          <div class="cc-skel-line cc-detail-skel__tile-value"></div>
+          <div class="cc-skel-line cc-detail-skel__tile-hint"></div>
+        </div>
+        <div class="cc-detail-skel__tile">
+          <div class="cc-skel-line cc-detail-skel__tile-label"></div>
+          <div class="cc-skel-line cc-detail-skel__tile-value"></div>
+          <div class="cc-skel-line cc-detail-skel__tile-hint"></div>
+        </div>
+      </div>
+
+      <div class="cc-detail-skel__alerts">
+        <div class="cc-detail-skel__alerts-head">
+          <div class="cc-skel-line cc-detail-skel__alerts-label"></div>
+          <div class="cc-skel-line cc-detail-skel__alerts-link"></div>
+        </div>
+        <div class="cc-skel-line cc-detail-skel__alerts-row"></div>
+        <div class="cc-skel-line cc-detail-skel__alerts-row cc-detail-skel__alerts-row--short"></div>
+      </div>
+
+      <div class="cc-detail-skel__actions">
+        <div class="cc-skel-line cc-detail-skel__btn cc-detail-skel__btn--primary"></div>
+        <div class="cc-skel-line cc-detail-skel__btn cc-detail-skel__btn--secondary"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cc-bento-top" aria-hidden="true">
+    <section class="cc-panel-card">
+      <div class="cc-detail-skel__head">
+        <span class="cc-skel-line cc-detail-skel__icon"></span>
+        <span class="cc-skel-line cc-detail-skel__head-title"></span>
+      </div>
+
+      <div class="cc-specs-grid">
+        @for (slot of specPlaceholders; track slot) {
+          <div class="cc-spec-tile cc-detail-skel__spec">
+            <div class="cc-skel-line cc-detail-skel__spec-label"></div>
+            <div class="cc-skel-line cc-detail-skel__spec-value"></div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="cc-panel-card cc-detail-skel__fipe-card">
+      <div class="cc-detail-skel__head">
+        <span class="cc-skel-line cc-detail-skel__icon"></span>
+        <span class="cc-skel-line cc-detail-skel__head-title"></span>
+      </div>
+      <div class="cc-skel-line cc-detail-skel__fipe-meta"></div>
+      <div class="cc-skel-line cc-detail-skel__fipe-value"></div>
+      <div class="cc-detail-skel__fipe-box">
+        <div class="cc-skel-line cc-detail-skel__fipe-box-label"></div>
+        <div class="cc-skel-line cc-detail-skel__fipe-box-value"></div>
+      </div>
+      <div class="cc-skel-line cc-detail-skel__fipe-btn"></div>
+    </section>
+  </div>
+</div>
